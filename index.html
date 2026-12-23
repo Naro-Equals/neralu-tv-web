@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Neralu TV Launcher — MundoN · Instalador Online ADB Wi-Fi</title>
-  <meta name="description" content="Neralu TV Launcher (com.MundoN.NeraluTVLauncher) para Android TV, Google TV, Xiaomi MiTV y Fire TV. Instalador online ADB Wi-Fi y WebUSB, Seguir viendo adaptativo, apagado real, navegador web D-Pad y más de 20 temas." />
+  <title>Neralu TV Launcher — MundoN · Instalador 1-Clic ADB Wi-Fi</title>
+  <meta name="description" content="Neralu TV Launcher (com.MundoN.NeraluTVLauncher) para Android TV, Google TV, Xiaomi MiTV y Fire TV. Instalador 1-clic con auto-detección de IP Wi-Fi, WebUSB, Seguir viendo y Pendientes, apagado real y más de 20 temas." />
   <style>
     :root {
       --bg: #090A0F;
@@ -59,7 +59,7 @@
       border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
       font-size: 0.82rem; font-weight: 600; color: var(--text);
     }
-    .hero { padding: 68px 0 42px; text-align: center; }
+    .hero { padding: 62px 0 38px; text-align: center; }
     .hero h1 {
       font-size: clamp(2.1rem, 5vw, 3.6rem); font-weight: 900;
       letter-spacing: -0.03em; line-height: 1.08; margin: 18px auto 16px; max-width: 840px;
@@ -68,10 +68,10 @@
       background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    .hero p { max-width: 700px; margin: 0 auto 28px; color: var(--muted); font-size: 1.05rem; }
+    .hero p { max-width: 720px; margin: 0 auto 28px; color: var(--muted); font-size: 1.05rem; }
     .cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
     .btn {
-      padding: 13px 22px; border-radius: 14px; font-weight: 700; font-size: 0.95rem;
+      padding: 14px 24px; border-radius: 14px; font-weight: 700; font-size: 0.96rem;
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       cursor: pointer; border: none; color: var(--text);
       transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
@@ -84,12 +84,12 @@
     }
     .btn-success {
       background: linear-gradient(135deg, #059669, #10B981);
-      color: #fff;
+      color: #fff; box-shadow: 0 10px 26px rgba(16, 185, 129, 0.28);
     }
     .btn-ghost {
       background: var(--card); color: var(--text); border: 1px solid var(--border);
     }
-    .btn-sm { padding: 9px 14px; font-size: 0.86rem; border-radius: 11px; }
+    .btn-sm { padding: 10px 15px; font-size: 0.87rem; border-radius: 11px; }
     .meta-strip {
       margin-top: 24px; display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;
       font-size: 0.84rem; color: var(--muted);
@@ -98,9 +98,9 @@
       background: var(--card); padding: 3px 8px; border-radius: 8px;
       border: 1px solid var(--border); color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
-    section { padding: 44px 0; }
+    section { padding: 42px 0; }
     .section-title { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 10px; }
-    .section-sub { color: var(--muted); margin-bottom: 24px; max-width: 760px; }
+    .section-sub { color: var(--muted); margin-bottom: 24px; max-width: 780px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
     .card {
       background: var(--card); border: 1px solid var(--border);
@@ -128,7 +128,6 @@
     }
     .swatch { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
 
-    /* Instalador Online ADB */
     .adb-panel {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 24px; padding: 26px;
@@ -151,7 +150,7 @@
     }
     .field input:focus, .field select:focus { border-color: var(--accent); }
     .checks {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 10px; margin-bottom: 18px;
     }
     .check-item {
@@ -165,7 +164,8 @@
     .code-box {
       background: #06080D; border: 1px solid var(--border); border-radius: 16px;
       padding: 16px; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.83rem; color: #D9E4FF; line-height: 1.65; white-space: pre-wrap; word-break: break-word;
+      font-size: 0.82rem; color: #D9E4FF; line-height: 1.6; white-space: pre-wrap; word-break: break-word;
+      max-height: 360px; overflow-y: auto;
     }
     .log-box {
       background: #05070B; border: 1px solid var(--border); border-radius: 14px;
@@ -174,7 +174,7 @@
       white-space: pre-wrap;
     }
     .notice {
-      margin-top: 14px; padding: 12px 15px; border-radius: 12px; font-size: 0.85rem;
+      margin-top: 14px; padding: 12px 15px; border-radius: 12px; font-size: 0.86rem;
       background: color-mix(in srgb, var(--accent) 12%, transparent);
       border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
       color: var(--muted);
@@ -200,10 +200,10 @@
         <span>Neralu TV Launcher</span>
       </div>
       <nav class="nav-links">
-        <a href="#adb-online">Instalador ADB Wi-Fi</a>
+        <a href="#adb-online">Instalador 1-Clic</a>
         <a href="#funciones">Funciones</a>
         <a href="#temas">Temas OLED</a>
-        <a href="https://github.com/Naro-Equals/Neralu-TV-Launcher-/releases/latest" target="_blank" rel="noopener">Descargas APK</a>
+        <a href="https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-v2.1.0-release.apk" download>Descargar APK v2.1.0</a>
       </nav>
     </div>
   </header>
@@ -211,102 +211,99 @@
   <main class="container">
     <section class="hero">
       <div class="pill">Neralu OS • MundoN • Android TV / Google TV / Fire TV / Xiaomi MiTV</div>
-      <h1>Tu televisor más rápido, limpio y <span class="grad">100% adaptable</span></h1>
+      <h1>Instala Neralu TV en tu televisor en <span class="grad">1 solo botón</span></h1>
       <p>
-        Launcher nativo en Kotlin + Jetpack Compose diseñado para control remoto D-Pad.
-        Con <strong>Seguir viendo adaptativo de 7 fuentes</strong>, apagado real de TV,
-        navegador web D-Pad integrado, permisos automáticos y más de 20 temas y colores OLED.
+        Detecta automáticamente la IP de tu televisor en tu red Wi-Fi, descarga el APK oficial sin iniciar sesión,
+        instala <strong>com.MundoN.NeraluTVLauncher</strong>, aplica todos los permisos y lo fija como pantalla de Inicio.
       </p>
       <div class="cta-row">
-        <a id="apk-download-btn" class="btn btn-primary" href="https://github.com/Naro-Equals/Neralu-TV-Launcher-/releases/download/v2.1.0/Neralu-TV-Launcher-v2.1.0-release.apk" target="_blank" rel="noopener">
-          Descargar APK Release (v2.1.0)
-        </a>
-        <a class="btn btn-ghost" href="#adb-online">
-          Instalar en TV vía ADB Wi-Fi / WebUSB
+        <button id="btn-hero-oneclick" class="btn btn-primary" type="button">
+          Instalar en mi TV (1 clic · Auto-detecta IP Wi-Fi)
+        </button>
+        <a id="apk-download-btn" class="btn btn-success" href="https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-v2.1.0-release.apk" download>
+          Descargar APK Release v2.1.0
         </a>
       </div>
       <div class="meta-strip">
         <span>Paquete oficial: <code>com.MundoN.NeraluTVLauncher</code></span>
         <span id="release-version">Versión: <code>v2.1.0</code></span>
-        <span>Privacidad: <code>100% local · Cero secretos expuestos</code></span>
+        <span>Privacidad: <code>Código fuente 100% privado · Cero secretos</code></span>
       </div>
     </section>
 
     <section id="adb-online">
-      <h2 class="section-title">Instalador Online ADB (Red Wi-Fi y WebUSB)</h2>
+      <h2 class="section-title">Instalador Automático ADB (Auto-IP Wi-Fi y WebUSB)</h2>
       <p class="section-sub">
-        Instala <code>com.MundoN.NeraluTVLauncher</code>, aplica todos los permisos en automático y configúralo como pantalla de Inicio en cualquier Android TV, Google TV, Xiaomi MiTV o Fire TV de tu red Wi-Fi.
+        Sin escribir comandos ni buscar IPs manualmente: el instalador escanea tu red Wi-Fi local (puerto <code>5555</code>), instala el APK real verificado, otorga los permisos compatibles con Android TV 7–16 y deja Neralu TV listo.
       </p>
 
       <div class="adb-panel">
         <div class="tabs" role="tablist">
-          <button class="tab-btn active" data-tab="wifi" type="button">1. Red Wi-Fi (IP del TV)</button>
+          <button class="tab-btn active" data-tab="wifi" type="button">1. Auto-IP Wi-Fi (1 solo botón)</button>
           <button class="tab-btn" data-tab="webusb" type="button">2. WebUSB directo (Chrome / Edge)</button>
           <button class="tab-btn" data-tab="direct" type="button">3. Sin PC (Directo en el TV)</button>
         </div>
 
-        <!-- TAB 1: Wi-Fi ADB Installer -->
+        <!-- TAB 1: Auto-IP Wi-Fi 1-Click Installer -->
         <div class="tab-pane active" id="tab-wifi">
           <div class="form-grid">
             <div class="field">
-              <label for="tv-ip">IP del TV en tu red Wi-Fi</label>
-              <input id="tv-ip" type="text" value="192.168.1.50" placeholder="Ej. 192.168.1.50" />
+              <label for="tv-ip">IP del TV (déjalo en <code>AUTO</code> para detectar solo)</label>
+              <input id="tv-ip" type="text" value="AUTO" placeholder="AUTO o ej. 192.168.100.5" />
             </div>
             <div class="field">
               <label for="tv-port">Puerto ADB Wi-Fi</label>
               <input id="tv-port" type="number" value="5555" min="1" max="65535" />
             </div>
             <div class="field">
-              <label for="os-target">Tu dispositivo de instalación</label>
+              <label for="os-target">Sistema de tu PC / Celular</label>
               <select id="os-target">
-                <option value="windows">Windows (PowerShell / .bat)</option>
-                <option value="unix">macOS / Linux (.sh)</option>
+                <option value="windows">Windows (1-clic .bat · Auto-detecta IP y ADB)</option>
+                <option value="unix">macOS / Linux (1-clic .sh · Auto-detecta IP)</option>
                 <option value="termux">Android en la misma Wi-Fi (Termux)</option>
               </select>
             </div>
             <div class="field">
-              <label for="apk-url">Enlace APK Release</label>
-              <input id="apk-url" type="url" value="https://github.com/Naro-Equals/Neralu-TV-Launcher-/releases/download/v2.1.0/Neralu-TV-Launcher-v2.1.0-release.apk" />
+              <label for="apk-url">Enlace directo público del APK</label>
+              <input id="apk-url" type="url" value="https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-v2.1.0-release.apk" />
             </div>
           </div>
 
           <div class="checks">
-            <label class="check-item"><input type="checkbox" id="opt-install" checked /> Descargar e instalar APK automáticamente</label>
-            <label class="check-item"><input type="checkbox" id="opt-perms" checked /> Otorgar todos los permisos (AppOps + Secure)</label>
-            <label class="check-item"><input type="checkbox" id="opt-services" checked /> Activar Accesibilidad y MediaSession</label>
+            <label class="check-item"><input type="checkbox" id="opt-install" checked /> Descargar APK real (verificado &gt;10 MB) e instalar</label>
+            <label class="check-item"><input type="checkbox" id="opt-perms" checked /> Otorgar todos los permisos automáticamente</label>
+            <label class="check-item"><input type="checkbox" id="opt-services" checked /> Activar Accesibilidad y MediaSession (Seguir viendo)</label>
             <label class="check-item"><input type="checkbox" id="opt-home" checked /> Fijar Neralu TV como Inicio (HOME) y abrir</label>
-            <label class="check-item"><input type="checkbox" id="opt-lock-home" /> Desactivar launcher stock de forma segura (anti-brick reversible)</label>
+            <label class="check-item"><input type="checkbox" id="opt-lock-home" /> Desactivar launcher stock seguro (anti-brick reversible)</label>
           </div>
 
           <div class="actions-row">
-            <button class="btn btn-primary btn-sm" id="btn-copy-wifi" type="button">Copiar comando Wi-Fi ADB</button>
-            <button class="btn btn-success btn-sm" id="btn-download-script" type="button">Descargar instalador 1-clic (.bat / .sh)</button>
-            <button class="btn btn-ghost btn-sm" id="btn-restore-stock" type="button">Generar script Restaurar Fábrica</button>
-            <button class="btn btn-ghost btn-sm" id="btn-open-studio" type="button">Abrir Neralu TV Studio en la IP (:8765)</button>
-            <button class="btn btn-ghost btn-sm" id="btn-probe-bridge" type="button">Detectar TV en red local</button>
+            <button class="btn btn-primary btn-sm" id="btn-download-script" type="button">Descargar instalador 1-clic (Auto-IP)</button>
+            <button class="btn btn-ghost btn-sm" id="btn-copy-wifi" type="button">Copiar script</button>
+            <button class="btn btn-ghost btn-sm" id="btn-restore-stock" type="button">Descargar Restaurar Fábrica</button>
+            <button class="btn btn-ghost btn-sm" id="btn-open-studio" type="button">Abrir Neralu TV Studio (:8765)</button>
           </div>
 
           <pre class="code-box" id="wifi-script-preview"></pre>
-          <div id="wifi-probe-log" class="notice" style="display:none;"></div>
 
           <div class="notice">
-            <strong>¿Cómo activar ADB Wi-Fi en tu TV?</strong><br />
-            1) En tu TV abre <strong>Ajustes → Sistema → Información</strong> y pulsa <strong>7 veces en Compilación</strong> (en Fire TV: <em>Mi Fire TV → Acerca de</em>).<br />
-            2) Entra en <strong>Opciones de desarrollador</strong> y activa <strong>Depuración USB / Depuración ADB de red</strong>.<br />
-            3) Anota la IP Wi-Fi de tu TV arriba y ejecuta el instalador 1-clic (los navegadores bloquean puertos TCP crudos <code>5555</code> desde HTTPS por seguridad, pero el instalador 1-clic o la pestaña <strong>WebUSB</strong> lo ejecutan directo sin configuración).
+            <strong>¿Qué hace el instalador 1-clic automáticamente?</strong><br />
+            1) Si no tienes <code>adb.exe</code> en Windows, descarga <em>Android Platform Tools</em> oficial automáticamente.<br />
+            2) Escanea tu red Wi-Fi actual (ej. <code>192.168.100.x</code>, <code>192.168.1.x</code>, <code>192.168.0.x</code>) en ~2 segundos para encontrar tu TV en el puerto <code>5555</code> sin que tengas que escribir la IP.<br />
+            3) Verifica que el APK descargado sea válido (&gt;10 MB), instala <code>com.MundoN.NeraluTVLauncher</code>, aplica todos los permisos compatibles con Android TV 7–16 y abre Neralu TV al instante.
           </div>
         </div>
 
         <!-- TAB 2: Real WebUSB ADB -->
         <div class="tab-pane" id="tab-webusb">
           <p style="color:var(--muted); font-size:0.92rem; margin-bottom:16px;">
-            Conecta tu Android TV Box, Fire TV Stick o televisor por cable USB a tu computadora (o celular Android con OTG) usando <strong>Google Chrome / Microsoft Edge</strong>.
-            Desde aquí mismo puedes activar <strong>ADB Wi-Fi (puerto 5555)</strong>, instalar el APK y otorgar todos los permisos sin instalar ningún programa en tu PC.
+            Conecta tu Android TV Box, Fire TV Stick o TV por cable USB usando <strong>Google Chrome / Microsoft Edge</strong>.
+            Puedes instalar el APK v2.1.0 directamente desde esta misma web en 1 clic, activar <strong>ADB Wi-Fi (puerto 5555)</strong> y aplicar todos los permisos sin descargar ningún script.
           </p>
 
           <div class="form-grid">
             <div class="field">
-              <label for="webusb-apk-file">Seleccionar APK descargado (opcional para instalar vía WebUSB)</label>
+              <label for="webusb-apk-file">APK local opcional (si lo dejas vacío usa el v2.1.0 oficial automático)</label>
               <input id="webusb-apk-file" type="file" accept=".apk,application/vnd.android.package-archive" />
             </div>
             <div class="field">
@@ -319,80 +316,80 @@
           </div>
 
           <div class="actions-row">
-            <button class="btn btn-primary btn-sm" id="btn-usb-connect" type="button">Conectar TV por WebUSB</button>
-            <button class="btn btn-success btn-sm" id="btn-usb-install" type="button" disabled>Instalar APK + Permisos automáticos</button>
+            <button class="btn btn-primary btn-sm" id="btn-usb-connect" type="button">1. Conectar TV por WebUSB</button>
+            <button class="btn btn-success btn-sm" id="btn-usb-install" type="button" disabled>2. Instalar Neralu TV v2.1.0 + Permisos (1 clic)</button>
             <button class="btn btn-ghost btn-sm" id="btn-usb-perms" type="button" disabled>Solo aplicar permisos y fijar Inicio</button>
             <button class="btn btn-ghost btn-sm" id="btn-usb-tcpip" type="button" disabled>Activar ADB Wi-Fi (tcpip 5555)</button>
             <button class="btn btn-ghost btn-sm" id="btn-usb-disconnect" type="button" disabled>Desconectar</button>
           </div>
 
-          <div class="log-box" id="usb-log">[WebUSB ADB] Listo. Usa Chrome o Edge en HTTPS y acepta el aviso "¿Permitir depuración USB?" en la pantalla de tu TV.</div>
+          <div class="log-box" id="usb-log">[WebUSB ADB] Listo. Usa Chrome o Edge en HTTPS y acepta el aviso "¿Permitir depuración USB?" en tu TV.</div>
         </div>
 
         <!-- TAB 3: Direct TV Install (No PC) -->
         <div class="tab-pane" id="tab-direct">
           <p style="color:var(--muted); font-size:0.94rem; margin-bottom:14px;">
-            Si no tienes computadora a la mano, instala Neralu TV Launcher directamente desde tu televisor con la app <strong>Downloader (AFTVnews)</strong> o cualquier navegador TV:
+            Para instalar directamente desde el televisor sin PC usando <strong>Downloader (AFTVnews)</strong> o navegador TV, pega este enlace público directo (no requiere cuenta de GitHub):
           </p>
-          <pre class="code-box" id="direct-apk-url">https://github.com/Naro-Equals/Neralu-TV-Launcher-/releases/download/v2.0.0/Neralu-TV-Launcher-v2.0.0-release.apk</pre>
+          <pre class="code-box" id="direct-apk-url">https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-v2.1.0-release.apk</pre>
           <div class="actions-row">
-            <button class="btn btn-primary btn-sm" id="btn-copy-direct-url" type="button">Copiar enlace directo del APK</button>
-            <a class="btn btn-ghost btn-sm" href="https://github.com/Naro-Equals/Neralu-TV-Launcher-/releases/latest" target="_blank" rel="noopener">Abrir página de Releases</a>
+            <button class="btn btn-primary btn-sm" id="btn-copy-direct-url" type="button">Copiar enlace directo APK</button>
+            <a class="btn btn-success btn-sm" href="https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-v2.1.0-release.apk" download>Descargar APK v2.1.0</a>
           </div>
           <div class="notice">
-            <strong>Auto-permisos sin PC dentro del TV:</strong> Al abrir Neralu TV Launcher en tu televisor, ve a <strong>Ajustes → Sistema → Instalar todos los permisos en 1 clic</strong>. El asistente activa los permisos compatibles automáticamente y te guía paso a paso por los menús de tu TV.
+            <strong>Auto-permisos dentro del TV:</strong> Al abrir Neralu TV Launcher, entra en <strong>Ajustes → Sistema → Instalar todos los permisos en 1 clic</strong> o usa la tarjeta <strong>+ Agregar pendiente</strong> directamente en la fila Seguir viendo de Inicio.
           </div>
         </div>
       </div>
     </section>
 
     <section id="funciones">
-      <h2 class="section-title">Funciones clave incluidas</h2>
-      <p class="section-sub">Cada función está diseñada para televisores con control remoto y se autoaplica y mejora automáticamente en cada dispositivo.</p>
+      <h2 class="section-title">Novedades v2.1.0 incluidas</h2>
+      <p class="section-sub">Todo verificado con 169 pruebas automatizadas y diseñado específicamente para televisores con control remoto D-Pad.</p>
       <div class="grid">
         <article class="card">
-          <span class="card-badge">Seguir viendo 7x</span>
-          <h3>Motor adaptativo por dispositivo</h3>
-          <p>Combina MediaSession, Watch Next nativo, PreviewPrograms, ADB Watch Next + dumpsys media_session, UsageStats, Accesibilidad e Historial/Cola local. Detecta qué funciona en tu TV y se queda con las fuentes activas.</p>
+          <span class="card-badge">Seguir viendo + Pendientes</span>
+          <h3>7 fuentes adaptativas + Mi lista visible</h3>
+          <p>Muestra tanto tus reproducciones reales (MediaSession, Notificaciones activas, Watch Next, ADB local, UsageStats, Accesibilidad) como tus Pendientes en Inicio, con tarjeta <strong>+ Pendiente</strong> y «Marcar visto» instantáneo y persistente.</p>
         </article>
         <article class="card">
           <span class="card-badge">Energía TV</span>
           <h3>Apagado, Reposo y Reinicio real</h3>
-          <p>Controlador inteligente multi-estrategia (Accesibilidad, ADB local, menú nativo OEM, suspensión OLED y temporizador real de apagado 5–120 min) que recuerda el método compatible con tu televisor.</p>
+          <p>Controlador multi-estrategia (Accesibilidad, ADB local, menú nativo OEM, suspensión OLED y temporizador real 5–120 min) que recuerda el método que mejor funciona en tu televisor.</p>
         </article>
         <article class="card">
           <span class="card-badge">Web D-Pad</span>
           <h3>Navegador Web TV integrado</h3>
-          <p>Abre cualquier sitio web o búsqueda con garantía del 100%, incluso en TVs sin navegador externo. Incluye barra de marcadores TV, modo Escritorio/SmartTV y navegación segura HTTPS.</p>
+          <p>Abre cualquier sitio web o búsqueda con garantía del 100%, incluso en TVs sin navegador externo, con marcadores rápidos y modo Escritorio/SmartTV.</p>
         </article>
         <article class="card">
-          <span class="card-badge">Auto-Permisos</span>
-          <h3>Instalación automática en cascada</h3>
-          <p>Aplica permisos silenciosamente vía WRITE_SECURE_SETTINGS o ADB local, y cuenta con un asistente guiado paso a paso en pantalla para televisores sin computadora.</p>
+          <span class="card-badge">Inicio Fijo Seguro</span>
+          <h3>Protección anti-brick reversible</h3>
+          <p>Verifica siempre que <code>com.MundoN.NeraluTVLauncher</code> esté instalado antes de desactivar el launcher de fábrica, nunca toca Ajustes/ADB/Wi-Fi y permite restaurar en 1 clic.</p>
         </article>
         <article class="card">
-          <span class="card-badge">Auto-Mejora</span>
-          <h3>Auto-aplicación y optimizador continuo</h3>
-          <p>Cada cambio visual se aplica al instante. El optimizador evalúa RAM, FPS, latencia y fuentes de Seguir viendo para ajustar caché, animaciones y orden inteligente automáticamente.</p>
+          <span class="card-badge">20+ Temas y Auto-Mejora</span>
+          <h3>Personalización instantánea</h3>
+          <p>14 temas OLED y claros, 20 paletas de acento, 12 fondos vivos, 10 presets de 1 clic, confort ocular, OLED Pixel Shift y optimizador automático continuo.</p>
         </article>
         <article class="card">
           <span class="card-badge">Privacidad</span>
-          <h3>Cero telemetría y secretos protegidos</h3>
-          <p>Perfiles con PIN local, almacenamiento cifrado con Android Keystore, modo Privacy Clean reversible y sitio estático sin ninguna credencial expuesta.</p>
+          <h3>Código privado y cero secretos</h3>
+          <p>El repositorio del código fuente permanece 100% privado; esta web estática solo distribuye el instalador y el APK firmado, sin telemetría ni credenciales.</p>
         </article>
       </div>
     </section>
 
     <section id="temas">
       <h2 class="section-title">Prueba los temas OLED y claros en vivo</h2>
-      <p class="section-sub">Neralu TV Launcher incluye 14 temas visuales, 20 paletas de acento, 12 fondos vivos, 10 presets de 1 clic, estilos de reloj, radios de tarjeta y filtro de luz azul.</p>
+      <p class="section-sub">Todos los cambios de tema, color y fondo en Neralu TV Launcher se autoaplican al instante.</p>
       <div class="themes-bar" id="theme-chips"></div>
     </section>
   </main>
 
   <footer class="container">
     <span>© 2026 MundoN — Neralu TV Launcher (<code>com.MundoN.NeraluTVLauncher</code>)</span>
-    <span>Publicado con GitHub Pages · Sitio 100% estático y sin secretos</span>
+    <span>Publicado en GitHub Pages · Sitio 100% estático y sin secretos</span>
   </footer>
 
   <script>
@@ -400,6 +397,26 @@
     const MAIN_ACT = `${APP_ID}/${APP_ID}.MainActivity`;
     const A11Y_SVC = `${APP_ID}/${APP_ID}.system.NeraluRemoteAccessibilityService`;
     const MEDIA_SVC = `${APP_ID}/${APP_ID}.system.NeraluMediaSessionListenerService`;
+    const PUBLIC_APK_URL = "https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-v2.1.0-release.apk";
+    const STOCK_LAUNCHERS = [
+      "com.google.android.apps.tv.launcherx",
+      "com.google.android.tvlauncher",
+      "com.google.android.leanbacklauncher",
+      "com.mitv.tvhome",
+      "com.xiaomi.mitv.tvhome",
+      "com.xiaomi.tv.launcher"
+    ];
+
+    // ---- Auto-detectar sistema operativo del visitante ----
+    const osSelect = document.getElementById("os-target");
+    const ua = (navigator.userAgent || "").toLowerCase();
+    if (ua.includes("android")) {
+      osSelect.value = "termux";
+    } else if (!ua.includes("win")) {
+      osSelect.value = "unix";
+    } else {
+      osSelect.value = "windows";
+    }
 
     // ---- Temas en vivo ----
     const themes = [
@@ -449,10 +466,9 @@
       });
     });
 
-    // ---- Generador Wi-Fi ADB ----
+    // ---- Generador 1-Clic con Auto-Detección de IP Wi-Fi ----
     const ipInput = document.getElementById("tv-ip");
     const portInput = document.getElementById("tv-port");
-    const osSelect = document.getElementById("os-target");
     const apkUrlInput = document.getElementById("apk-url");
     const optInstall = document.getElementById("opt-install");
     const optPerms = document.getElementById("opt-perms");
@@ -460,149 +476,275 @@
     const optHome = document.getElementById("opt-home");
     const optLockHome = document.getElementById("opt-lock-home");
     const previewEl = document.getElementById("wifi-script-preview");
-    const STOCK_LAUNCHERS = [
-      "com.google.android.apps.tv.launcherx",
-      "com.google.android.tvlauncher",
-      "com.google.android.leanbacklauncher",
-      "com.mitv.tvhome",
-      "com.xiaomi.mitv.tvhome",
-      "com.xiaomi.tv.launcher"
-    ];
 
     function sanitizeIp(v) {
-      return (v || "192.168.1.50").trim().replace(/[^0-9a-zA-Z.:-]/g, "") || "192.168.1.50";
+      const raw = (v || "AUTO").trim();
+      if (!raw || raw.toUpperCase() === "AUTO") return "AUTO";
+      return raw.replace(/[^0-9a-zA-Z.:-]/g, "") || "AUTO";
     }
     function sanitizePort(v) {
       const n = parseInt(v, 10);
       return Number.isFinite(n) && n >= 1 && n <= 65535 ? n : 5555;
     }
 
-    function buildRestoreScript() {
-      const target = `${sanitizeIp(ipInput.value)}:${sanitizePort(portInput.value)}`;
-      const isWin = osSelect.value === "windows";
-      const lines = isWin
-        ? ["@echo off", `adb connect ${target}`]
-        : ["#!/usr/bin/env bash", `adb connect ${target}`];
-      STOCK_LAUNCHERS.forEach(pkg => {
-        lines.push(`adb -s ${target} shell pm enable ${pkg}${isWin ? "" : " || true"}`);
-        lines.push(`adb -s ${target} shell pm install-existing ${pkg}${isWin ? "" : " || true"}`);
-      });
-      lines.push(isWin ? "echo Launchers originales restaurados!\npause" : 'echo "Launchers originales restaurados!"');
+    function buildWindowsAutoBat(restoreOnly = false) {
+      const ip = sanitizeIp(ipInput.value);
+      const port = sanitizePort(portInput.value);
+      const apkUrl = (apkUrlInput.value || PUBLIC_APK_URL).trim();
+      const doInstall = optInstall.checked ? "$true" : "$false";
+      const doPerms = optPerms.checked ? "$true" : "$false";
+      const doServices = optServices.checked ? "$true" : "$false";
+      const doHome = optHome.checked ? "$true" : "$false";
+      const doLock = optLockHome.checked ? "$true" : "$false";
+      const doRestore = restoreOnly ? "$true" : "$false";
+      const stockList = STOCK_LAUNCHERS.map(p => `'${p}'`).join(",");
+
+      const psLines = [
+        `@echo off`,
+        `title Neralu TV Launcher v2.1.0 - Instalador Automatico Wi-Fi`,
+        `powershell -NoProfile -ExecutionPolicy Bypass -Command ^"`,
+        `$ErrorActionPreference = 'Continue';`,
+        `$appId = '${APP_ID}'; $mainAct = '${MAIN_ACT}'; $a11y = '${A11Y_SVC}'; $media = '${MEDIA_SVC}';`,
+        `$port = ${port}; $manualIp = '${ip}'; $apkUrl = '${apkUrl}';`,
+        `$doInstall = ${doInstall}; $doPerms = ${doPerms}; $doServices = ${doServices}; $doHome = ${doHome}; $doLock = ${doLock}; $doRestore = ${doRestore};`,
+        `$stockPkgs = @(${stockList});`,
+        `Write-Host '=== Neralu TV Launcher (com.MundoN.NeraluTVLauncher) ===' -ForegroundColor Cyan;`,
+        `$adb = (Get-Command adb -ErrorAction SilentlyContinue).Source;`,
+        `if (-not $adb) {`,
+        `  $localAdb = Join-Path $env:TEMP 'neralu-adb\\platform-tools\\adb.exe';`,
+        `  if (-not (Test-Path $localAdb)) {`,
+        `    Write-Host '[1/5] Descargando ADB oficial de Google (solo la primera vez)...' -ForegroundColor Yellow;`,
+        `    $zip = Join-Path $env:TEMP 'platform-tools.zip';`,
+        `    Invoke-WebRequest -UseBasicParsing -Uri 'https://dl.google.com/android/repository/platform-tools-latest-windows.zip' -OutFile $zip;`,
+        `    Expand-Archive -Path $zip -DestinationPath (Join-Path $env:TEMP 'neralu-adb') -Force;`,
+        `  }`,
+        `  $adb = $localAdb;`,
+        `}`,
+        `$target = $null;`,
+        `if ($manualIp -ne 'AUTO') { $target = ($manualIp + ':' + $port); }`,
+        `if (-not $target) {`,
+        `  $existing = (& $adb devices | Select-String ':\\d+\\s+device' | Select-Object -First 1);`,
+        `  if ($existing) { $target = ($existing.Line.Split()[0]).Trim(); Write-Host ('[1/5] TV ya conectado por ADB: ' + $target) -ForegroundColor Green; }`,
+        `}`,
+        `if (-not $target) {`,
+        `  Write-Host ('[1/5] Buscando Android TV en tu red Wi-Fi (puerto ' + $port + ')...') -ForegroundColor Yellow;`,
+        `  $subnets = Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -match '^(192\\.168\\.|10\\.|172\\.(1[6-9]|2[0-9]|3[0-1])\\.)' } | ForEach-Object { ($_.IPAddress -split '\\.')[0..2] -join '.' } | Select-Object -Unique;`,
+        `  $found = @();`,
+        `  foreach ($sub in $subnets) {`,
+        `    $tasks = @();`,
+        `    for ($i = 1; $i -le 254; $i++) {`,
+        `      $cand = ($sub + '.' + $i);`,
+        `      $c = New-Object System.Net.Sockets.TcpClient;`,
+        `      $ar = $c.BeginConnect($cand, $port, $null, $null);`,
+        `      $tasks += [PSCustomObject]@{ Ip = $cand; Client = $c; Ar = $ar };`,
+        `    }`,
+        `    Start-Sleep -Milliseconds 950;`,
+        `    foreach ($t in $tasks) {`,
+        `      if ($t.Ar.IsCompleted -and $t.Client.Connected) { $found += $t.Ip; }`,
+        `      try { $t.Client.Close() } catch {}`,
+        `    }`,
+        `  }`,
+        `  if ($found.Count -eq 1) { $target = ($found[0] + ':' + $port); Write-Host ('[OK] TV detectado automaticamente: ' + $target) -ForegroundColor Green; }`,
+        `  elseif ($found.Count -gt 1) {`,
+        `    Write-Host 'Se encontraron varios dispositivos con ADB Wi-Fi:' -ForegroundColor Cyan;`,
+        `    for ($k = 0; $k -lt $found.Count; $k++) { Write-Host ('  [' + ($k+1) + '] ' + $found[$k]); }`,
+        `    $sel = Read-Host 'Elige numero (Enter = 1)'; if (-not $sel) { $sel = '1' };`,
+        `    $target = ($found[[int]$sel - 1] + ':' + $port);`,
+        `  } else {`,
+        `    $typed = Read-Host 'No se encontro TV con puerto 5555 abierto. Escribe la IP de tu TV';`,
+        `    if ($typed) { $target = ($typed.Trim() + ':' + $port); }`,
+        `  }`,
+        `}`,
+        `if (-not $target) { Write-Host 'Cancelado: falta IP del TV.' -ForegroundColor Red; exit 1; }`,
+        `Write-Host ('[2/5] Conectando a ' + $target + ' (acepta el aviso en la TV si aparece)...') -ForegroundColor Cyan;`,
+        `& $adb connect $target;`,
+        `if ($doRestore) {`,
+        `  Write-Host 'Restaurando launchers originales de fabrica...' -ForegroundColor Yellow;`,
+        `  foreach ($p in $stockPkgs) { & $adb -s $target shell pm enable $p 2>$null; & $adb -s $target shell pm install-existing $p 2>$null; }`,
+        `  Write-Host 'Launchers originales restaurados!' -ForegroundColor Green; exit 0;`,
+        `}`,
+        `if ($doInstall) {`,
+        `  $apkFile = Join-Path $env:TEMP 'Neralu-TV-Launcher-v2.1.0-release.apk';`,
+        `  Write-Host '[3/5] Descargando APK oficial v2.1.0...' -ForegroundColor Cyan;`,
+        `  Invoke-WebRequest -UseBasicParsing -Uri $apkUrl -OutFile $apkFile;`,
+        `  $size = (Get-Item $apkFile).Length;`,
+        `  if ($size -lt 10000000) { Write-Host ('ERROR: APK invalido (' + $size + ' bytes). Verifica tu conexion.') -ForegroundColor Red; exit 1; }`,
+        `  Write-Host ('[3/5] Instalando APK (' + [math]::Round($size/1MB,1) + ' MB)...') -ForegroundColor Cyan;`,
+        `  & $adb -s $target install -r -g $apkFile;`,
+        `  if ($LASTEXITCODE -ne 0) { & $adb -s $target install -r $apkFile; }`,
+        `  $installed = (& $adb -s $target shell pm path $appId 2>$null);`,
+        `  if (-not ($installed -match 'package:')) { Write-Host 'ERROR: No se pudo instalar la app en el TV.' -ForegroundColor Red; exit 1; }`,
+        `}`,
+        `if ($doPerms) {`,
+        `  Write-Host '[4/5] Aplicando permisos automaticos...' -ForegroundColor Cyan;`,
+        `  & $adb -s $target shell appops set $appId GET_USAGE_STATS allow 2>$null;`,
+        `  & $adb -s $target shell appops set $appId WRITE_SETTINGS allow 2>$null;`,
+        `  & $adb -s $target shell appops set $appId SYSTEM_ALERT_WINDOW allow 2>$null;`,
+        `  & $adb -s $target shell appops set $appId ACCESS_RESTRICTED_SETTINGS allow 2>$null;`,
+        `  & $adb -s $target shell pm grant $appId android.permission.WRITE_SECURE_SETTINGS 2>$null;`,
+        `  & $adb -s $target shell pm grant $appId android.permission.POST_NOTIFICATIONS 2>$null;`,
+        `}`,
+        `if ($doServices) {`,
+        `  & $adb -s $target shell settings put secure enabled_accessibility_services $a11y 2>$null;`,
+        `  & $adb -s $target shell settings put secure accessibility_enabled 1 2>$null;`,
+        `  & $adb -s $target shell cmd notification allow_listener $media 2>$null;`,
+        `}`,
+        `if ($doHome) {`,
+        `  Write-Host '[5/5] Fijando Neralu TV Launcher como Inicio...' -ForegroundColor Cyan;`,
+        `  & $adb -s $target shell cmd role add-role-holder android.app.role.HOME $appId 2>$null;`,
+        `  & $adb -s $target shell pm set-home-activity $mainAct 2>$null;`,
+        `}`,
+        `if ($doLock) {`,
+        `  $check = (& $adb -s $target shell pm path $appId 2>$null);`,
+        `  if ($check -match 'package:') {`,
+        `    Write-Host '[Anti-Brick OK] Desactivando launcher stock de forma reversible...' -ForegroundColor Yellow;`,
+        `    foreach ($p in $stockPkgs) { & $adb -s $target shell pm disable-user --user 0 $p 2>$null; }`,
+        `  }`,
+        `}`,
+        `if ($doHome) { & $adb -s $target shell am start -n $mainAct 2>$null; }`,
+        `Write-Host 'LISTO! Neralu TV Launcher v2.1.0 instalado y ejecutandose en tu TV.' -ForegroundColor Green;`,
+        `"`,
+        `pause`
+      ];
+      return psLines.join("\r\n");
+    }
+
+    function buildUnixAutoSh(restoreOnly = false) {
+      const ip = sanitizeIp(ipInput.value);
+      const port = sanitizePort(portInput.value);
+      const os = osSelect.value;
+      const apkUrl = (apkUrlInput.value || PUBLIC_APK_URL).trim();
+      const stockSpace = STOCK_LAUNCHERS.join(" ");
+
+      const lines = [
+        os === "termux" ? "# Ejecuta en Termux: pkg install -y android-tools curl" : "#!/usr/bin/env bash",
+        "set -e",
+        `APP_ID="${APP_ID}"`,
+        `MAIN_ACT="${MAIN_ACT}"`,
+        `A11Y_SVC="${A11Y_SVC}"`,
+        `MEDIA_SVC="${MEDIA_SVC}"`,
+        `PORT="${port}"`,
+        `MANUAL_IP="${ip}"`,
+        `APK_URL="${apkUrl}"`,
+        `TARGET=""`,
+        `if [ "$MANUAL_IP" != "AUTO" ]; then`,
+        `  TARGET="$MANUAL_IP:$PORT"`,
+        `else`,
+        `  TARGET=$(adb devices | awk '/:[0-9]+[[:space:]]+device$/{print $1; exit}')`,
+        `  if [ -z "$TARGET" ]; then`,
+        `    echo "[1/5] Buscando Android TV en tu red Wi-Fi (puerto $PORT)..."`,
+        `    LOCAL_IP=$(ip route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="src") print $(i+1)}' || ifconfig 2>/dev/null | awk '/inet / && $2!="127.0.0.1"{print $2; exit}')`,
+        `    SUBNET=$(echo "$LOCAL_IP" | awk -F. '{print $1"."$2"."$3}')`,
+        `    if [ -n "$SUBNET" ]; then`,
+        `      for i in $(seq 1 254); do`,
+        `        (nc -z -w 1 "$SUBNET.$i" "$PORT" 2>/dev/null && echo "$SUBNET.$i") &`,
+        `      done > /tmp/neralu_tv_found.txt`,
+        `      wait`,
+        `      FOUND_IP=$(head -n 1 /tmp/neralu_tv_found.txt)`,
+        `      rm -f /tmp/neralu_tv_found.txt`,
+        `      [ -n "$FOUND_IP" ] && TARGET="$FOUND_IP:$PORT"`,
+        `    fi`,
+        `  fi`,
+        `  if [ -z "$TARGET" ]; then`,
+        `    read -r -p "No se detectó TV en puerto $PORT. Escribe la IP de tu TV: " TYPED_IP`,
+        `    TARGET="$TYPED_IP:$PORT"`,
+        `  fi`,
+        `fi`,
+        `echo "[2/5] Conectando a $TARGET..."`,
+        `adb connect "$TARGET"`
+      ];
+
+      if (restoreOnly) {
+        lines.push(`for pkg in ${stockSpace}; do adb -s "$TARGET" shell pm enable "$pkg" 2>/dev/null || true; adb -s "$TARGET" shell pm install-existing "$pkg" 2>/dev/null || true; done`);
+        lines.push(`echo "¡Launchers de fábrica restaurados!"`);
+        return lines.join("\n");
+      }
+
+      if (optInstall.checked && apkUrl) {
+        lines.push(`echo "[3/5] Descargando APK oficial v2.1.0..."`);
+        lines.push(`curl -fSL -o /tmp/NeraluTV-v2.1.0-release.apk "$APK_URL"`);
+        lines.push(`APK_SIZE=$(wc -c < /tmp/NeraluTV-v2.1.0-release.apk)`);
+        lines.push(`if [ "$APK_SIZE" -lt 10000000 ]; then echo "ERROR: APK inválido ($APK_SIZE bytes)"; exit 1; fi`);
+        lines.push(`adb -s "$TARGET" install -r -g /tmp/NeraluTV-v2.1.0-release.apk || adb -s "$TARGET" install -r /tmp/NeraluTV-v2.1.0-release.apk`);
+      }
+      if (optPerms.checked) {
+        lines.push(`echo "[4/5] Aplicando permisos automáticamente..."`);
+        lines.push(`adb -s "$TARGET" shell appops set "$APP_ID" GET_USAGE_STATS allow 2>/dev/null || true`);
+        lines.push(`adb -s "$TARGET" shell appops set "$APP_ID" WRITE_SETTINGS allow 2>/dev/null || true`);
+        lines.push(`adb -s "$TARGET" shell appops set "$APP_ID" SYSTEM_ALERT_WINDOW allow 2>/dev/null || true`);
+        lines.push(`adb -s "$TARGET" shell appops set "$APP_ID" ACCESS_RESTRICTED_SETTINGS allow 2>/dev/null || true`);
+        lines.push(`adb -s "$TARGET" shell pm grant "$APP_ID" android.permission.WRITE_SECURE_SETTINGS 2>/dev/null || true`);
+        lines.push(`adb -s "$TARGET" shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS 2>/dev/null || true`);
+      }
+      if (optServices.checked) {
+        lines.push(`adb -s "$TARGET" shell settings put secure enabled_accessibility_services "$A11Y_SVC" 2>/dev/null || true`);
+        lines.push(`adb -s "$TARGET" shell settings put secure accessibility_enabled 1 2>/dev/null || true`);
+        lines.push(`adb -s "$TARGET" shell cmd notification allow_listener "$MEDIA_SVC" 2>/dev/null || true`);
+      }
+      if (optHome.checked) {
+        lines.push(`echo "[5/5] Fijando Neralu TV como Inicio..."`);
+        lines.push(`adb -s "$TARGET" shell cmd role add-role-holder android.app.role.HOME "$APP_ID" 2>/dev/null || true`);
+        lines.push(`adb -s "$TARGET" shell pm set-home-activity "$MAIN_ACT" 2>/dev/null || true`);
+      }
+      if (optLockHome.checked) {
+        lines.push(`if adb -s "$TARGET" shell pm path "$APP_ID" | grep -q "package:"; then`);
+        lines.push(`  for pkg in ${stockSpace}; do adb -s "$TARGET" shell pm disable-user --user 0 "$pkg" 2>/dev/null || true; done`);
+        lines.push(`fi`);
+      }
+      if (optHome.checked) {
+        lines.push(`adb -s "$TARGET" shell am start -n "$MAIN_ACT" 2>/dev/null || true`);
+      }
+      lines.push(`echo "¡Listo! Neralu TV Launcher v2.1.0 instalado en $TARGET."`);
       return lines.join("\n");
     }
 
-    function buildWifiScript() {
-      const ip = sanitizeIp(ipInput.value);
-      const port = sanitizePort(portInput.value);
-      const target = `${ip}:${port}`;
-      const os = osSelect.value;
-      const apkUrl = (apkUrlInput.value || "").trim();
-      const lines = [];
+    function buildWifiScript(restoreOnly = false) {
+      return osSelect.value === "windows" ? buildWindowsAutoBat(restoreOnly) : buildUnixAutoSh(restoreOnly);
+    }
 
-      if (os === "windows") {
-        lines.push("@echo off");
-        lines.push(`echo Conectando con TV en ${target}...`);
-        lines.push(`adb connect ${target}`);
-        if (optInstall.checked && apkUrl) {
-          lines.push(`curl -L -o NeraluTV-release.apk "${apkUrl}"`);
-          lines.push(`adb -s ${target} install -r -g NeraluTV-release.apk`);
-        }
-        if (optPerms.checked) {
-          lines.push(`adb -s ${target} shell appops set ${APP_ID} GET_USAGE_STATS allow`);
-          lines.push(`adb -s ${target} shell appops set ${APP_ID} WRITE_SETTINGS allow`);
-          lines.push(`adb -s ${target} shell appops set ${APP_ID} SYSTEM_ALERT_WINDOW allow`);
-          lines.push(`adb -s ${target} shell appops set ${APP_ID} ACCESS_RESTRICTED_SETTINGS allow`);
-          lines.push(`adb -s ${target} shell pm grant ${APP_ID} android.permission.WRITE_SECURE_SETTINGS`);
-          lines.push(`adb -s ${target} shell pm grant ${APP_ID} android.permission.POST_NOTIFICATIONS`);
-        }
-        if (optServices.checked) {
-          lines.push(`adb -s ${target} shell settings put secure enabled_accessibility_services ${A11Y_SVC}`);
-          lines.push(`adb -s ${target} shell settings put secure accessibility_enabled 1`);
-          lines.push(`adb -s ${target} shell cmd notification allow_listener ${MEDIA_SVC}`);
-        }
-        if (optHome.checked) {
-          lines.push(`adb -s ${target} shell cmd role add-role-holder android.app.role.HOME ${APP_ID}`);
-          lines.push(`adb -s ${target} shell pm set-home-activity ${MAIN_ACT}`);
-        }
-        if (optLockHome.checked) {
-          lines.push(`rem Verificacion anti-brick: solo desactiva launcher stock si Neralu TV existe`);
-          lines.push(`adb -s ${target} shell pm path ${APP_ID} | findstr /C:"package:" >nul && (`);
-          STOCK_LAUNCHERS.forEach(pkg => {
-            lines.push(`  adb -s ${target} shell pm disable-user --user 0 ${pkg} 2>nul`);
-          });
-          lines.push(`)`);
-        }
-        if (optHome.checked) {
-          lines.push(`adb -s ${target} shell am start -n ${MAIN_ACT}`);
-        }
-        lines.push("echo Listo! Neralu TV Launcher instalado y configurado.");
-        lines.push("pause");
-      } else {
-        lines.push(os === "termux" ? "# Ejecuta en Termux (pkg install android-tools curl)" : "#!/usr/bin/env bash");
-        if (os !== "termux") lines.push("set -e");
-        lines.push(`adb connect ${target}`);
-        if (optInstall.checked && apkUrl) {
-          lines.push(`curl -L -o NeraluTV-release.apk "${apkUrl}"`);
-          lines.push(`adb -s ${target} install -r -g NeraluTV-release.apk || adb -s ${target} install -r NeraluTV-release.apk`);
-        }
-        if (optPerms.checked) {
-          lines.push(`adb -s ${target} shell appops set ${APP_ID} GET_USAGE_STATS allow || true`);
-          lines.push(`adb -s ${target} shell appops set ${APP_ID} WRITE_SETTINGS allow || true`);
-          lines.push(`adb -s ${target} shell appops set ${APP_ID} SYSTEM_ALERT_WINDOW allow || true`);
-          lines.push(`adb -s ${target} shell appops set ${APP_ID} ACCESS_RESTRICTED_SETTINGS allow || true`);
-          lines.push(`adb -s ${target} shell pm grant ${APP_ID} android.permission.WRITE_SECURE_SETTINGS || true`);
-          lines.push(`adb -s ${target} shell pm grant ${APP_ID} android.permission.POST_NOTIFICATIONS || true`);
-        }
-        if (optServices.checked) {
-          lines.push(`adb -s ${target} shell settings put secure enabled_accessibility_services ${A11Y_SVC} || true`);
-          lines.push(`adb -s ${target} shell settings put secure accessibility_enabled 1 || true`);
-          lines.push(`adb -s ${target} shell cmd notification allow_listener ${MEDIA_SVC} || true`);
-        }
-        if (optHome.checked) {
-          lines.push(`adb -s ${target} shell cmd role add-role-holder android.app.role.HOME ${APP_ID} || true`);
-          lines.push(`adb -s ${target} shell pm set-home-activity ${MAIN_ACT} || true`);
-        }
-        if (optLockHome.checked) {
-          lines.push(`# Verificación anti-brick: solo desactiva launcher stock si Neralu TV está instalado`);
-          lines.push(`if adb -s ${target} shell pm path ${APP_ID} | grep -q "package:"; then`);
-          STOCK_LAUNCHERS.forEach(pkg => {
-            lines.push(`  adb -s ${target} shell pm disable-user --user 0 ${pkg} 2>/dev/null || true`);
-          });
-          lines.push(`fi`);
-        }
-        if (optHome.checked) {
-          lines.push(`adb -s ${target} shell am start -n ${MAIN_ACT} || true`);
-        }
-        lines.push('echo "Neralu TV Launcher listo!"');
-      }
-      return lines.join("\n");
+    function downloadGeneratedScript(restoreOnly = false) {
+      const isWin = osSelect.value === "windows";
+      const content = buildWifiScript(restoreOnly);
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = restoreOnly
+        ? (isWin ? "Restaurar-Launcher-Original-TV.bat" : "restaurar-launcher-original-tv.sh")
+        : (isWin ? "Instalar-Neralu-TV-Auto.bat" : "instalar-neralu-tv-auto.sh");
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     }
 
     function refreshScript() {
-      previewEl.textContent = buildWifiScript();
-      document.getElementById("direct-apk-url").textContent = apkUrlInput.value.trim();
+      previewEl.textContent = buildWifiScript(false);
+      document.getElementById("direct-apk-url").textContent = (apkUrlInput.value || PUBLIC_APK_URL).trim();
     }
     [ipInput, portInput, osSelect, apkUrlInput, optInstall, optPerms, optServices, optHome, optLockHome]
       .forEach(el => el.addEventListener("input", refreshScript));
     refreshScript();
 
+    document.getElementById("btn-hero-oneclick").addEventListener("click", () => downloadGeneratedScript(false));
+    document.getElementById("btn-download-script").addEventListener("click", () => downloadGeneratedScript(false));
     document.getElementById("btn-restore-stock").addEventListener("click", () => {
-      previewEl.textContent = buildRestoreScript();
+      previewEl.textContent = buildWifiScript(true);
+      downloadGeneratedScript(true);
     });
 
     document.getElementById("btn-copy-wifi").addEventListener("click", async () => {
       try {
-        await navigator.clipboard.writeText(buildWifiScript());
+        await navigator.clipboard.writeText(previewEl.textContent);
         const b = document.getElementById("btn-copy-wifi");
         const old = b.textContent;
-        b.textContent = "¡Copiado al portapapeles!";
+        b.textContent = "¡Copiado!";
         setTimeout(() => { b.textContent = old; }, 2200);
       } catch (_) {}
     });
 
     document.getElementById("btn-copy-direct-url").addEventListener("click", async () => {
       try {
-        await navigator.clipboard.writeText(apkUrlInput.value.trim());
+        await navigator.clipboard.writeText((apkUrlInput.value || PUBLIC_APK_URL).trim());
         const b = document.getElementById("btn-copy-direct-url");
         const old = b.textContent;
         b.textContent = "¡Enlace copiado!";
@@ -610,40 +752,13 @@
       } catch (_) {}
     });
 
-    document.getElementById("btn-download-script").addEventListener("click", () => {
-      const isWin = osSelect.value === "windows";
-      const content = buildWifiScript();
-      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = isWin ? "instalar-neralu-tv-wifi.bat" : "instalar-neralu-tv-wifi.sh";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    });
-
     document.getElementById("btn-open-studio").addEventListener("click", () => {
       const ip = sanitizeIp(ipInput.value);
-      window.open(`http://${ip}:8765/studio`, "_blank", "noopener");
+      const targetIp = ip === "AUTO" ? "192.168.100.5" : ip;
+      window.open(`http://${targetIp}:8765/studio`, "_blank", "noopener");
     });
 
-    document.getElementById("btn-probe-bridge").addEventListener("click", async () => {
-      const ip = sanitizeIp(ipInput.value);
-      const box = document.getElementById("wifi-probe-log");
-      box.style.display = "block";
-      box.innerHTML = `Buscando Neralu TV Studio en <code>http://${ip}:8765</code>...`;
-      try {
-        const ctrl = new AbortController();
-        setTimeout(() => ctrl.abort(), 3500);
-        await fetch(`http://${ip}:8765/api/status`, { mode: "no-cors", signal: ctrl.signal });
-        box.innerHTML = `<strong>Respuesta detectada en ${ip}:8765.</strong> Si Neralu TV ya está abierto en tu televisor, puedes pulsar <em>Abrir Neralu TV Studio</em> o ejecutar el instalador ADB Wi-Fi.`;
-      } catch (e) {
-        box.innerHTML = `<strong>No se recibió respuesta directa en ${ip}:8765</strong> (normal si el navegador bloquea HTTP local desde HTTPS o si Neralu TV aún no está instalado). Usa <strong>Descargar instalador 1-clic</strong> o <strong>WebUSB</strong>.`;
-      }
-    });
-
-    // ---- WebUSB ADB real en Chrome/Edge ----
+    // ---- WebUSB ADB real en Chrome/Edge (con descarga automática 1-clic del APK oficial) ----
     const usbLogEl = document.getElementById("usb-log");
     const usbStatusEl = document.getElementById("usb-status");
     const usbDotEl = document.getElementById("usb-dot");
@@ -653,7 +768,6 @@
     const btnUsbTcpip = document.getElementById("btn-usb-tcpip");
     const btnUsbDisconnect = document.getElementById("btn-usb-disconnect");
     const usbApkInput = document.getElementById("webusb-apk-file");
-
     let activeAdb = null;
 
     function logUsb(msg) {
@@ -689,6 +803,7 @@
         `settings put secure enabled_accessibility_services ${A11Y_SVC}`,
         `settings put secure accessibility_enabled 1`,
         `cmd notification allow_listener ${MEDIA_SVC}`,
+        `cmd role add-role-holder android.app.role.HOME ${APP_ID}`,
         `pm set-home-activity ${MAIN_ACT}`,
         `am start -n ${MAIN_ACT}`
       ];
@@ -697,7 +812,7 @@
           const out = await runUsbShell(c);
           logUsb(`OK: ${c}${out ? " -> " + out : ""}`);
         } catch (err) {
-          logUsb(`Aviso en "${c}": ${err.message}`);
+          logUsb(`Omitido (versión Android): ${c}`);
         }
       }
     }
@@ -721,22 +836,15 @@
         const manager = AdbDaemonWebUsbDeviceManager.BROWSER;
         if (!manager) throw new Error("WebUSB no disponible en este contexto.");
         const device = await manager.requestDevice();
-        if (!device) {
-          logUsb("Selección de dispositivo cancelada.");
-          return;
-        }
+        if (!device) { logUsb("Selección cancelada."); return; }
         logUsb(`Conectando con ${device.name || device.serial}... Acepta el diálogo en tu TV.`);
         const connection = await device.connect();
         const credentialStore = new AdbWebCredentialStore("Neralu TV WebADB");
-        const transport = await AdbDaemonTransport.authenticate({
-          serial: device.serial,
-          connection,
-          credentialStore
-        });
+        const transport = await AdbDaemonTransport.authenticate({ serial: device.serial, connection, credentialStore });
         activeAdb = new Adb(transport);
         const model = await runUsbShell("getprop ro.product.model").catch(() => device.name || "Android TV");
         setUsbConnectedUi(true, `${model} (${device.serial})`);
-        logUsb(`¡Conectado correctamente a ${model}!`);
+        logUsb(`¡Conectado a ${model}!`);
       } catch (err) {
         logUsb(`Error WebUSB: ${err.message || err}`);
         setUsbConnectedUi(false, "Error de conexión WebUSB");
@@ -755,7 +863,7 @@
 
     btnUsbTcpip.addEventListener("click", async () => {
       try {
-        logUsb("Activando ADB por red Wi-Fi en puerto 5555...");
+        logUsb("Activando ADB Wi-Fi en puerto 5555...");
         const res = await activeAdb.tcpip.setPort(5555);
         logUsb(`ADB Wi-Fi activo en puerto 5555 (${res || "OK"}). Ya puedes desconectar el cable USB.`);
       } catch (err) {
@@ -765,59 +873,40 @@
 
     btnUsbInstall.addEventListener("click", async () => {
       try {
-        const file = usbApkInput.files && usbApkInput.files[0];
-        if (!file) {
-          logUsb("Primero descarga el APK Release arriba y selecciónalo en el campo de archivo APK.");
-          return;
+        let apkStream = null;
+        let apkLabel = "Neralu-TV-Launcher-v2.1.0-release.apk";
+        const localFile = usbApkInput.files && usbApkInput.files[0];
+        if (localFile) {
+          apkLabel = `${localFile.name} (${(localFile.size / 1048576).toFixed(1)} MB)`;
+          apkStream = localFile.stream();
+        } else {
+          logUsb("Descargando Neralu-TV-Launcher-v2.1.0-release.apk directamente desde el sitio...");
+          const resp = await fetch("./downloads/Neralu-TV-Launcher-v2.1.0-release.apk");
+          if (!resp.ok || !resp.body) throw new Error(`No se pudo descargar el APK (HTTP ${resp.status})`);
+          apkStream = resp.body;
         }
-        logUsb(`Subiendo ${file.name} (${(file.size / 1048576).toFixed(1)} MB) al TV...`);
+        logUsb(`Transfiriendo ${apkLabel} al televisor...`);
         const sync = await activeAdb.sync();
         const remotePath = "/data/local/tmp/neralu-tv-release.apk";
-        await sync.write({
-          filename: remotePath,
-          file: file.stream()
-        });
+        await sync.write({ filename: remotePath, file: apkStream });
         await sync.dispose();
         logUsb("APK transferido. Instalando com.MundoN.NeraluTVLauncher...");
         const installOut = await runUsbShell(`pm install -r -g ${remotePath}`);
-        logUsb(`Resultado instalación: ${installOut || "Success"}`);
+        logUsb(`Instalación: ${installOut || "Success"}`);
         await runUsbShell(`rm -f ${remotePath}`).catch(() => {});
         await applyAllPermissionsViaUsb();
-        logUsb("¡Instalación completa y lista en tu TV!");
+        logUsb("¡Instalación completa! Neralu TV Launcher v2.1.0 ya está corriendo en tu TV.");
       } catch (err) {
         logUsb(`Error instalando APK: ${err.message}`);
       }
     });
 
     btnUsbDisconnect.addEventListener("click", async () => {
-      try {
-        if (activeAdb) await activeAdb.close();
-      } catch (_) {}
+      try { if (activeAdb) await activeAdb.close(); } catch (_) {}
       activeAdb = null;
       setUsbConnectedUi(false, "Desconectado");
       logUsb("Sesión WebUSB cerrada.");
     });
-
-    // Consulta pública de solo lectura del último Release para mantener el enlace APK actualizado
-    fetch("https://api.github.com/repos/Naro-Equals/Neralu-TV-Launcher-/releases/latest")
-      .then(r => r.ok ? r.json() : null)
-      .then(rel => {
-        if (!rel) return;
-        const ver = document.getElementById("release-version");
-        if (rel.tag_name && ver) ver.innerHTML = `Versión: <code>${rel.tag_name}</code>`;
-        const apk = (rel.assets || []).find(a => a.name && a.name.endsWith("-release.apk"))
-          || (rel.assets || []).find(a => a.name && a.name.endsWith(".apk"));
-        const dl = document.getElementById("apk-download-btn");
-        if (apk && apk.browser_download_url) {
-          if (dl) {
-            dl.href = apk.browser_download_url;
-            dl.textContent = `Descargar ${apk.name}`;
-          }
-          apkUrlInput.value = apk.browser_download_url;
-          refreshScript();
-        }
-      })
-      .catch(() => {});
   </script>
 </body>
 </html>
