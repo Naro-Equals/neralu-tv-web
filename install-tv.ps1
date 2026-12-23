@@ -210,6 +210,15 @@ if ($doInstall) {
             Write-Host "ERROR: APK descargado invalido ($size bytes). Verifica tu conexion a Internet." -ForegroundColor Red
             return
         }
+        if ($manifest -and $manifest.sha256 -and -not $env:NERALU_APK_URL) {
+            $expectedHash = ([string]$manifest.sha256).Trim().ToLower()
+            $actualHash = (Get-FileHash -Path $apkFile -Algorithm SHA256).Hash.ToLower()
+            if ($actualHash -ne $expectedHash) {
+                Write-Host "ERROR CRITICO: SHA256 del APK descargado no coincide con version.json (esperado: $expectedHash, actual: $actualHash). Abortando." -ForegroundColor Red
+                return
+            }
+            Write-Host "[OK] SHA256 verificado correctamente." -ForegroundColor Green
+        }
         Write-Host ("[3/5] Enviando e instalando APK v$appVersion (" + [math]::Round($size / 1MB, 1) + ' MB) en el TV...') -ForegroundColor Cyan
         $installOut = (& $adb -s $target install -r -g $apkFile 2>&1 | Out-String)
         if ($installOut -notmatch 'Success' -and $installOut -notmatch 'INSTALL_FAILED_UPDATE_INCOMPATIBLE') {
@@ -222,7 +231,7 @@ if ($doInstall) {
             foreach ($p in $stockPkgs) {
                 & $adb -s $target shell pm enable $p 2>$null | Out-Null
             }
-            Write-Host '[3/5] Desinstalando firma antigua y reinstalando v2.2.1 limpio...' -ForegroundColor Yellow
+            Write-Host "[3/5] Desinstalando firma antigua y reinstalando v$appVersion limpio..." -ForegroundColor Yellow
             & $adb -s $target uninstall $appId 2>&1 | Out-Null
             $installOut = (& $adb -s $target install -g $apkFile 2>&1 | Out-String)
             if ($installOut -notmatch 'Success') {
@@ -311,13 +320,15 @@ $writeOk = if ($opsOut -match 'WRITE_SETTINGS:\s*allow') { 'OK' } else { 'Revisa
 $overOk  = if ($opsOut -match 'SYSTEM_ALERT_WINDOW:\s*allow') { 'OK' } else { 'Revisar' }
 $a11yNow = (& $adb -s $target shell settings get secure enabled_accessibility_services 2>$null | Out-String).Trim()
 $a11yOk  = if ($a11yNow -match [regex]::Escape($appId)) { 'OK' } else { 'Revisar' }
+$pkgDumpFinal = (& $adb -s $target shell dumpsys package $appId 2>$null | Out-String)
+$tvListOk = if ($pkgDumpFinal -match 'android\.permission\.READ_TV_LISTINGS:\s*granted=true') { 'OK' } else { 'Revisar' }
 $pkgsOut = (& $adb -s $target shell pm list packages 2>$null | Out-String)
 $detectedApps = @()
 if ($pkgsOut -match 'youtube|smarttube') { $detectedApps += 'YouTube' }
 if ($pkgsOut -match 'movio') { $detectedApps += 'Movio' }
 if ($pkgsOut -match 'claro|com\.dla\.android') { $detectedApps += 'Claro TV/Video' }
 if ($pkgsOut -match 'couchtv') { $detectedApps += 'Couch TV (coexistencia segura OK)' }
-Write-Host "  GET_USAGE_STATS: $usageOk | WRITE_SETTINGS: $writeOk | OVERLAY: $overOk | ACCESIBILIDAD: $a11yOk" -ForegroundColor Green
+Write-Host "  READ_TV_LISTINGS: $tvListOk | GET_USAGE_STATS: $usageOk | WRITE_SETTINGS: $writeOk | OVERLAY: $overOk | ACCESIBILIDAD: $a11yOk" -ForegroundColor Green
 if ($detectedApps.Count -gt 0) {
     Write-Host ("  Apps detectadas en tu TV: " + ($detectedApps -join ', ')) -ForegroundColor Cyan
 }

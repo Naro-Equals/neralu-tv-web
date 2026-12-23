@@ -4,5 +4,5 @@
   "apkUrl": "https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-v2.2.1-release.apk",
   "changelogEs": "Permisos TV completos (READ_TV_LISTINGS, anti-cierre Xiaomi/TCL), coexistencia segura con Couch TV, soporte completo Claro TV/Video México y auto-actualización OTA.",
   "changelogEn": "Full TV permissions (READ_TV_LISTINGS, Xiaomi/TCL anti-kill), safe Couch TV coexistence, full Claro TV/Video support, and OTA self-updater.",
-  "sha256": "2a65b234e94ae2aa5c5f161317339fa72b1e1e6adc77b8632225bfc838945988"
+  "sha256": "d21fb011964c98ab9e76032713cb9a5ae6918b764e270c5d774a0b8a72979a23"
 }
