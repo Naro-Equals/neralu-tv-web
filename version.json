@@ -1,8 +1,8 @@
 {
-  "versionCode": 5,
-  "versionName": "2.2.1",
-  "apkUrl": "https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-v2.2.1-release.apk",
-  "changelogEs": "Permisos TV completos (READ_TV_LISTINGS, anti-cierre Xiaomi/TCL), coexistencia segura con Couch TV, soporte completo Claro TV/Video México y auto-actualización OTA.",
-  "changelogEn": "Full TV permissions (READ_TV_LISTINGS, Xiaomi/TCL anti-kill), safe Couch TV coexistence, full Claro TV/Video support, and OTA self-updater.",
-  "sha256": "d21fb011964c98ab9e76032713cb9a5ae6918b764e270c5d774a0b8a72979a23"
+  "versionCode": 6,
+  "versionName": "2.2.2",
+  "apkUrl": "https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-v2.2.2-release.apk",
+  "changelogEs": "Vidrio esmerilado borroso estilo Apple tvOS (60 fps en Android 9–16), portadas en movimiento suave Ken Burns, botones Hero corregidos, pestañas Seguir viendo · Pendientes · Recomendados (Netflix, YouTube, Movio, Prime, Claro TV) y botón Actualizar visible solo cuando hay versión nueva.",
+  "changelogEn": "Apple tvOS frosted blur (60 fps on Android 9–16), smooth Ken Burns poster motion, fixed Hero buttons, Continue Watching · Watchlist · Recommended TV channels tabs, and smart Update button shown only when an update is available.",
+  "sha256": "f74d2ad1230a61d427fd062dcb188bcac7d5174b636ea9f792c99f846d1d9d85"
 }
