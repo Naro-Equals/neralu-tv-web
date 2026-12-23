@@ -1,565 +1,626 @@
-<!doctype html>
-<html lang="es">
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>Neralu TV Launcher — MundoN</title>
-  <meta name="description" content="Neralu TV Launcher (com.MundoN.NeraluTVLauncher) por MundoN. Instalador 1-clic Auto-IP Wi-Fi, WebUSB ADB, Seguir viendo real, Auto-OTA y 20+ temas OLED para Android TV." />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neralu TV Launcher v2.2.3 · MundoN</title>
+  <meta name="description" content="Neralu TV Launcher para Android TV y Google TV: interfaz Apple Liquid Glass, Seguir viendo y Recomendados solo de video, sincronización con cuenta e instalador Wi-Fi en 1 clic." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;800&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;600&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --ink: #0A0B0E;
-      --ice: #F4F6F8;
-      --neon: #E6FF00;
-      --pino: #2D3931;
-      --bg: var(--pino);
-      --fg: var(--ice);
-      --acc: var(--neon);
-      --on: var(--ink);
-      --sheet: #14171Ff5;
-      color-scheme: dark;
+      --bg: #080a10;
+      --bg-elev: rgba(20, 24, 36, 0.78);
+      --bg-card: rgba(24, 29, 44, 0.72);
+      --bg-soft: rgba(255, 255, 255, 0.05);
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --text: #f5f7fc;
+      --text-dim: #a5b0c7;
+      --accent: #3888ff;
+      --accent-2: #ff3e8a;
+      --green: #30d158;
+      --amber: #ffb340;
+      --red: #ff453a;
+      --radius: 20px;
+      --radius-sm: 12px;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.38);
     }
-    :root[data-theme=light] {
-      --bg: #EEF3EF;
-      --fg: #17211C;
-      --sheet: #ffffffeb;
-      color-scheme: light;
+    html[data-theme="light"] {
+      --bg: #f3f5fa;
+      --bg-elev: rgba(255, 255, 255, 0.86);
+      --bg-card: rgba(255, 255, 255, 0.92);
+      --bg-soft: rgba(15, 23, 42, 0.05);
+      --border: rgba(15, 23, 42, 0.10);
+      --border-strong: rgba(15, 23, 42, 0.20);
+      --text: #0f172a;
+      --text-dim: #475569;
+      --shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
     }
-    * { box-sizing: border-box; }
-    html, body { height: 100%; margin: 0; }
-    [hidden] { display: none !important; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
-      background: var(--bg);
-      color: var(--fg);
-      font-family: "Inter Tight", -apple-system, BlinkMacSystemFont, sans-serif;
-      overflow: hidden;
-      transition: background .55s ease, color .45s ease;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(900px 520px at 12% -10%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 65%),
+        radial-gradient(760px 480px at 90% 0%, color-mix(in srgb, var(--accent-2) 14%, transparent), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
-    #gl {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
+    a { color: inherit; text-decoration: none; }
+    code, pre { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    /* Sticky clean topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: color-mix(in srgb, var(--bg) 78%, transparent);
+      border-bottom: 1px solid var(--border);
     }
-    main {
-      position: relative;
-      height: 100%;
-      overflow-y: auto;
-      scroll-snap-type: y mandatory;
-      scrollbar-width: none;
-    }
-    main::-webkit-scrollbar { display: none; }
-    section {
-      height: 100%;
-      scroll-snap-align: start;
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 20px;
       display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      align-items: flex-start;
-      gap: 14px;
-      padding: 84px max(22px, 6vw) calc(104px + env(safe-area-inset-bottom, 0px));
-    }
-    h1, h2 {
-      margin: 0;
-      font-weight: 800;
-      text-transform: lowercase;
-      letter-spacing: -.055em;
-      line-height: .88;
-      font-size: clamp(48px, min(10vw, 15.5vh), 148px);
-      text-wrap: balance;
-    }
-    h1 { font-size: clamp(50px, min(8.6vw, 14.5vh), 136px); }
-    em {
-      font-family: "Instrument Serif", Georgia, serif;
-      font-weight: 400;
-      font-style: italic;
-      letter-spacing: -.02em;
-    }
-    section p {
-      margin: 0;
-      max-width: 42ch;
-      font-size: clamp(15px, 1.45vw, 19px);
-      line-height: 1.48;
-      opacity: .84;
-    }
-    small { font-size: 12.5px; opacity: .7; }
-    code {
-      font-family: "JetBrains Mono", ui-monospace, monospace;
-      font-size: .88em;
-    }
-    .b {
-      min-height: 46px;
-      padding: 0 22px;
-      border-radius: 99px;
-      border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
-      background: color-mix(in srgb, var(--bg) 35%, transparent);
-      backdrop-filter: blur(12px);
-      color: inherit;
-      font: 600 14.5px "Inter Tight", sans-serif;
-      cursor: pointer;
-      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 8px;
-      text-decoration: none;
-      transition: transform .18s ease, background .22s ease, opacity .2s ease;
-    }
-    .b:hover { transform: translateY(-1px); }
-    .b:disabled { opacity: .4; cursor: not-allowed; transform: none; }
-    .b.go {
-      background: var(--neon);
-      color: var(--ink);
-      border-color: transparent;
-    }
-    .b[aria-pressed=true] {
-      background: var(--fg);
-      color: var(--bg);
-      border-color: transparent;
-    }
-    header {
-      position: fixed;
-      z-index: 5;
-      top: calc(14px + env(safe-area-inset-top, 0px));
-      left: max(20px, 6vw);
-      right: max(18px, 4vw);
-      display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      font-weight: 800;
-      letter-spacing: -.025em;
+      gap: 16px;
+      flex-wrap: wrap;
     }
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-size: 16px;
     }
-    .badge-ver {
-      font: 600 12px "JetBrains Mono", monospace;
-      padding: 4px 10px;
-      border-radius: 99px;
-      border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
-      opacity: .88;
-    }
-    .hdr-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .glass {
-      background: color-mix(in srgb, var(--bg) 56%, transparent);
-      backdrop-filter: blur(22px) saturate(1.6);
-      border: 1px solid color-mix(in srgb, var(--fg) 16%, transparent);
-    }
-    nav {
-      position: fixed;
-      z-index: 6;
-      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-      left: 74px;
-      right: 12px;
-      margin: auto;
-      width: fit-content;
-      max-width: calc(100% - 86px);
-      display: flex;
-      gap: 3px;
-      padding: 5px;
-      border-radius: 99px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    nav::-webkit-scrollbar { display: none; }
-    nav button {
-      border: 0;
-      background: none;
-      color: var(--fg);
-      font: 600 13px "Inter Tight", sans-serif;
-      min-height: 40px;
-      padding: 0 14px;
-      border-radius: 99px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: .25s;
-    }
-    nav button[aria-current=true] {
-      background: var(--acc, #E6FF00);
-      color: var(--on, #0A0B0E);
-    }
-    #back {
-      position: fixed;
-      z-index: 7;
-      left: 12px;
-      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      color: var(--fg);
-      font-size: 28px;
-      line-height: 1;
-      cursor: pointer;
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
       display: grid;
       place-items: center;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
     }
-    #back:disabled { opacity: .28; cursor: default; }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-
-    /* Marquee */
-    .mq {
-      width: 100%;
-      max-width: 720px;
-      overflow: hidden;
-      margin-top: 8px;
-      mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-    }
-    .mq div {
-      display: flex;
-      gap: 28px;
-      width: max-content;
-      animation: mq 28s linear infinite;
-    }
-    .mq span {
+    .pill {
       display: inline-flex;
-      gap: 7px;
       align-items: center;
-      font-weight: 500;
-      white-space: nowrap;
-      opacity: .84;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+    }
+    .pill.live {
+      color: var(--green);
+      border-color: color-mix(in srgb, var(--green) 42%, transparent);
+      background: color-mix(in srgb, var(--green) 12%, transparent);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
       font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-dim);
     }
-    @keyframes mq { to { transform: translateX(-50%); } }
-    .svgi {
-      width: 1.2em;
-      height: 1.2em;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 1.75;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      flex: none;
-    }
+    .nav-links a:hover { color: var(--text); }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
 
-    /* Section reveal */
-    section > :not(.pt) {
-      opacity: 0;
-      transform: translateY(16px);
-      filter: blur(5px);
-      transition: opacity .8s .35s, transform .8s .35s, filter .8s .35s;
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
     }
-    section.shw > :not(.pt) {
-      opacity: 1;
-      transform: none;
-      filter: none;
+    .btn:hover { transform: translateY(-1px); border-color: var(--border-strong); }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent-2) 70%, var(--accent)));
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 32%, transparent);
     }
+    .btn.green {
+      background: color-mix(in srgb, var(--green) 18%, var(--bg-card));
+      border-color: color-mix(in srgb, var(--green) 55%, transparent);
+      color: var(--green);
+    }
+    .btn.sm { padding: 7px 13px; font-size: 12.5px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 
-    /* Fullscreen detail sheet (#page) */
-    #page {
-      position: fixed;
-      inset: 0;
-      z-index: 4;
-      overflow-y: auto;
-      background: var(--g);
-      color: var(--pf);
-      --fg: var(--pf);
-      --bg: var(--g);
-      --g: #17211C;
-      --pf: #F4F6F8;
-      padding: calc(88px + env(safe-area-inset-top, 0px)) max(20px, 6vw) calc(116px + env(safe-area-inset-bottom, 0px));
+    /* Main container */
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 36px 20px 80px; }
+
+    /* Hero */
+    .hero {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 36px 32px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 28px;
+      align-items: center;
+      margin-bottom: 28px;
     }
-    :root[data-theme=light] #page {
-      --g: #E3ECE6;
-      --pf: #17211C;
+    @media (max-width: 860px) { .hero { grid-template-columns: 1fr; padding: 26px 20px; } .nav-links { display: none; } }
+    .hero h1 {
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.1;
+      letter-spacing: -0.035em;
+      font-weight: 800;
+      margin: 12px 0 14px;
     }
-    body.pg nav { display: none; }
-    body.pg header {
-      top: 0;
-      left: 0;
-      right: 0;
-      padding: calc(12px + env(safe-area-inset-top, 0px)) max(20px, 6vw) 12px;
-      background: color-mix(in srgb, #17211C 92%, transparent);
-      backdrop-filter: blur(14px);
-      color: #F4F6F8;
+    .hero p { color: var(--text-dim); font-size: 15.5px; max-width: 56ch; margin-bottom: 22px; }
+    .hero-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .quick-cmd {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      overflow-x: auto;
     }
-    :root[data-theme=light] body.pg header {
-      background: color-mix(in srgb, #E3ECE6 92%, transparent);
-      color: #17211C;
-    }
-    #pbody {
-      max-width: 920px;
-      margin: auto;
+    .quick-cmd code { white-space: nowrap; color: var(--text); }
+
+    .hero-meta {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
-      align-items: flex-start;
-    }
-    #pbody h3 {
-      margin: 0;
-      width: 100%;
-      font-weight: 800;
-      font-size: clamp(44px, 10vw, 112px);
-      line-height: .9;
-      letter-spacing: -.05em;
-      text-transform: lowercase;
-    }
-    #pbody p { margin: 0; max-width: 68ch; line-height: 1.55; font-size: 16.5px; opacity: .88; }
-    #pbody h4 {
-      margin: 14px 0 -4px;
-      font-size: 12.5px;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-      opacity: .62;
-    }
-    dl { margin: 0; width: 100%; max-width: 72ch; }
-    dl div {
-      display: flex;
-      justify-content: space-between;
-      gap: 14px;
-      padding: 12px 0;
-      border-bottom: 1px solid color-mix(in srgb, var(--fg) 16%, transparent);
-    }
-    dt { font-weight: 600; }
-    dd { margin: 0; text-align: right; opacity: .74; }
-
-    /* Form controls inside #page */
-    .grid2 {
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 12px;
     }
-    .fld { display: flex; flex-direction: column; gap: 6px; }
-    .fld label { font-size: 12.5px; opacity: .75; font-weight: 600; }
-    .in, select.in {
-      width: 100%;
-      min-height: 46px;
-      border-radius: 14px;
-      border: 1px solid color-mix(in srgb, var(--fg) 26%, transparent);
-      background: color-mix(in srgb, var(--fg) 6%, transparent);
-      color: inherit;
-      font: 500 14.5px "Inter Tight", sans-serif;
-      padding: 0 14px;
-      outline: none;
-    }
-    select.in option { background: #141A17; color: #F4F6F8; }
-    :root[data-theme=light] select.in option { background: #EEF3EF; color: #17211C; }
-    .in:focus { border-color: var(--neon); }
-
-    .checks {
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 10px;
-    }
-    .chk {
+    .meta-row {
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      padding: 11px 14px;
-      border-radius: 14px;
-      border: 1px solid color-mix(in srgb, var(--fg) 18%, transparent);
-      background: color-mix(in srgb, var(--fg) 5%, transparent);
-      font-size: 14px;
-      cursor: pointer;
+      gap: 12px;
+      font-size: 13px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
     }
-    .chk input { width: 18px; height: 18px; accent-color: var(--neon); flex: none; }
+    .meta-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .meta-row span { color: var(--text-dim); }
+    .meta-row strong { font-weight: 600; text-align: right; }
 
-    .code-box {
-      width: 100%;
-      margin: 0;
-      padding: 16px 18px;
-      border-radius: 16px;
-      border: 1px solid color-mix(in srgb, var(--fg) 20%, transparent);
-      background: #090C0B;
-      color: #DDF7C5;
-      font: 500 13px/1.55 "JetBrains Mono", ui-monospace, monospace;
-      overflow-x: auto;
-      white-space: pre-wrap;
-      word-break: break-word;
-      max-height: 300px;
+    /* Sections */
+    .section { margin-top: 34px; }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
     }
-    .log-box {
-      width: 100%;
-      padding: 14px 16px;
-      border-radius: 14px;
-      border: 1px solid color-mix(in srgb, var(--fg) 18%, transparent);
-      background: #070A09;
-      color: #A7F3D0;
-      font: 400 12.5px/1.55 "JetBrains Mono", ui-monospace, monospace;
-      min-height: 115px;
-      max-height: 240px;
-      overflow-y: auto;
-      white-space: pre-wrap;
+    .section-head h2 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
     }
-    .callout {
-      width: 100%;
-      padding: 14px 16px;
-      border-left: 3px solid var(--neon);
-      border-radius: 0 14px 14px 0;
-      background: color-mix(in srgb, var(--fg) 7%, transparent);
-      font-size: 14.5px;
-      line-height: 1.5;
+    .section-head p { color: var(--text-dim); font-size: 14px; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
     }
-    .tiles {
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-      gap: 10px;
-    }
-    .tile {
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 860px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
       gap: 8px;
-      min-height: 92px;
-      padding: 15px;
-      border-radius: 16px;
-      border: 1px solid color-mix(in srgb, var(--fg) 22%, transparent);
-      background: color-mix(in srgb, var(--fg) 6%, transparent);
-      color: inherit;
-      font: 600 14px "Inter Tight", sans-serif;
-      text-align: left;
-      cursor: pointer;
-      transition: transform .2s, background .2s, border-color .2s;
     }
-    .tile:hover { transform: translateY(-2px); border-color: var(--neon); }
-    .tile[aria-pressed=true] { background: var(--neon); color: var(--ink); border-color: var(--neon); }
-    .swatch { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); }
-    .steps {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      width: 100%;
-      counter-reset: s;
+    .feature-card .tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
     }
-    .steps li {
-      counter-increment: s;
-      display: grid;
-      grid-template-columns: 36px 1fr;
-      gap: 2px 10px;
-      padding: 11px 0;
-      border-bottom: 1px solid color-mix(in srgb, var(--fg) 15%, transparent);
-    }
-    .steps li:before {
-      content: counter(s);
-      grid-row: span 2;
-      font: italic 26px "Instrument Serif", Georgia, serif;
-      color: var(--neon);
-    }
-    .steps span { opacity: .75; font-size: 14px; }
+    .feature-card h3 { font-size: 16px; font-weight: 700; }
+    .feature-card p { font-size: 13.5px; color: var(--text-dim); }
 
-    /* Top progress bar, grain, boot splash */
-    #prog {
-      position: fixed;
-      z-index: 9;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: var(--neon);
-      transform-origin: 0 50%;
-      transform: scaleX(0);
-      pointer-events: none;
+    /* Form controls */
+    .form-row { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } }
+    label.field { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--text-dim); }
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
     }
-    body::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: 8;
-      pointer-events: none;
-      opacity: .05;
-      mix-blend-mode: overlay;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-    }
-    #boot {
-      position: fixed;
-      inset: 0;
-      z-index: 20;
-      background: #17211C;
-      color: #E6FF00;
+    input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+
+    .checks {
       display: grid;
-      place-items: center;
-      align-content: center;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       gap: 10px;
-      transition: opacity .55s ease;
+      margin: 14px 0 18px;
     }
-    #boot.out { opacity: 0; pointer-events: none; }
-    #boot .bmark {
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      border: 1.5px solid #E6FF0088;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 0 0 0 #E6FF0066;
-      animation: pu 1.8s infinite;
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      cursor: pointer;
     }
-    #boot span {
-      font-weight: 800;
-      letter-spacing: -.04em;
-      font-size: 24px;
-      color: #F4F6F8;
+    .check-item input { accent-color: var(--accent); width: 15px; height: 15px; }
+
+    pre.codebox {
+      background: rgba(6, 8, 14, 0.85);
+      color: #e6eefc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-size: 12.5px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin: 10px 0 12px;
     }
-    @keyframes pu { 70% { box-shadow: 0 0 0 22px #E6FF0000; } }
-    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #F59E0B; margin-right: 6px; }
-    .dot.ok { background: #10B981; }
-    :focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; }
-    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    html[data-theme="light"] pre.codebox {
+      background: #0f172a;
+      color: #f1f5f9;
+    }
+
+    .tabs {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); color: #fff; }
+
+    /* Swatches */
+    .swatches { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .swatch i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+
+    /* WebUSB log & progress */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      overflow: hidden;
+      margin: 12px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width 0.2s ease;
+    }
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #111827;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 90;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    footer {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 44px;
+      border-top: 1px solid var(--border);
+      color: var(--text-dim);
+      font-size: 12.5px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
   </style>
 </head>
 <body>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs>
-      <symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
-      <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01M1.42 9a16 16 0 0 1 21.16 0"/></symbol>
-      <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></symbol>
-      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
-      <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></symbol>
-      <symbol id="i-sync" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.3M3 12a9 9 0 0 1 15.5-6.3M21 4v5h-5M3 20v-5h5"/></symbol>
-      <symbol id="i-usb" viewBox="0 0 24 24"><path d="M12 3v14M12 3l-3 3M12 3l3 3M6 12v-2M18 12v-2M6 12c0 3 6 2 6 5M18 12c0 3-6 2-6 5"/><circle cx="12" cy="19" r="2"/></symbol>
-    </defs>
-  </svg>
-
-  <canvas id="gl" aria-hidden="true"></canvas>
-
-  <header>
-    <div class="brand">
-      <span>neralu tv®</span>
-      <span class="badge-ver" id="hdr-ver">v2.2.2 · MundoN</span>
-    </div>
-    <div class="hdr-right">
-      <a class="b" id="hdr-apk" href="https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-v2.2.2-release.apk" download>APK v2.2.2</a>
-      <button class="b" id="theme" type="button">Claro / oscuro</button>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">N</span>
+        <span>Neralu TV</span>
+        <span class="pill" id="hdr-ver">v2.2.3 · MundoN</span>
+      </div>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="#instalar">Instalar Wi-Fi</a>
+        <a href="#webusb">WebUSB</a>
+        <a href="#funciones">Funciones</a>
+        <a href="#temas">Temas</a>
+        <a href="#ota">OTA y SHA-256</a>
+      </nav>
+      <div class="top-actions">
+        <a class="btn sm primary" id="hdr-apk" href="https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-v2.2.3-release.apk" download>Descargar APK</a>
+        <button class="btn sm" id="theme-toggle" type="button">Tema</button>
+      </div>
     </div>
   </header>
 
-  <main id="main"></main>
-  <div id="prog"></div>
+  <main class="wrap">
+    <!-- HERO LIMPIO SIN PARTÍCULAS -->
+    <section class="hero">
+      <div>
+        <span class="pill live" id="ota-pill">● Verificando manifiesto OTA...</span>
+        <h1>Neralu TV Launcher para Android TV y Google TV</h1>
+        <p>
+          Interfaz limpia estilo vidrio esmerilado Apple a 60 fps, diseñada exclusivamente para tus apps de video.
+          Incluye <strong>Seguir viendo</strong>, <strong>Pendientes</strong> y <strong>Recomendados</strong> reales con portadas HD,
+          <strong>login con sincronización entre televisores</strong> y <strong>recopilatorio opcional de uso y fallos</strong>.
+        </p>
+        <div class="hero-btns">
+          <a class="btn primary" id="hero-apk" href="https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-v2.2.3-release.apk" download>Descargar APK firmado v2.2.3</a>
+          <button class="btn green" id="copy-quick-ps1" type="button">Copiar instalador 1-línea (Windows)</button>
+        </div>
+        <div class="quick-cmd">
+          <code id="quick-cmd-text">irm 'https://naro-equals.github.io/neralu-tv-web/install-tv.ps1?v=2.2.3' | iex</code>
+          <button class="btn sm" id="copy-quick-inline" type="button">Copiar</button>
+        </div>
+      </div>
 
-  <div id="boot" role="status" aria-label="Cargando Neralu TV">
-    <div class="bmark"><svg class="svgi" style="width:30px;height:30px"><use href="#i-tv"/></svg></div>
-    <span>neralu tv</span>
-  </div>
+      <aside class="hero-meta" aria-label="Ficha técnica">
+        <div class="meta-row"><span>Paquete oficial</span><strong><code>com.MundoN.NeraluTVLauncher</code></strong></div>
+        <div class="meta-row"><span>Versión actual</span><strong id="meta-ver">v2.2.3 (versionCode 7)</strong></div>
+        <div class="meta-row"><span>Compatibilidad</span><strong>Android TV 7 – 16 · MiTV · Google TV · Fire TV</strong></div>
+        <div class="meta-row"><span>Firma permanente</span><strong>MundoN (actualiza sin desinstalar)</strong></div>
+        <div class="meta-row"><span>Privacidad</span><strong>Código 100% privado · Solo APK estático</strong></div>
+        <div class="meta-row"><span>Pruebas verificadas</span><strong>178 pruebas unitarias + lintVitalRelease</strong></div>
+      </aside>
+    </section>
 
-  <div id="page" hidden>
-    <div id="pbody"></div>
-  </div>
+    <!-- INSTALACIÓN POR WI-FI -->
+    <section class="section" id="instalar">
+      <div class="section-head">
+        <div>
+          <h2>Instalador automático por Wi-Fi (Auto-IP)</h2>
+          <p>Detecta tu televisor en la red Wi-Fi, compara versiones, instala el APK firmado y concede permisos automáticamente.</p>
+        </div>
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" type="button" data-os="win">Windows PowerShell</button>
+          <button class="tab-btn" type="button" data-os="unix">Mac / Linux</button>
+        </div>
+      </div>
 
-  <button id="back" class="glass" type="button" aria-label="Atrás" disabled>‹</button>
-  <nav id="nav" class="glass" aria-label="Secciones"></nav>
+      <div class="card">
+        <div class="form-row">
+          <label class="field">
+            IP de tu TV (déjalo vacío para detectar automáticamente en tu Wi-Fi)
+            <input type="text" id="tv-ip" placeholder="AUTO (o ej. 192.168.100.5)" />
+          </label>
+          <label class="field">
+            Puerto ADB
+            <input type="number" id="tv-port" value="5555" min="1" max="65535" />
+          </label>
+        </div>
+
+        <div class="checks">
+          <label class="check-item"><input type="checkbox" id="opt-install" checked /> Instalar / actualizar APK v2.2.3</label>
+          <label class="check-item"><input type="checkbox" id="opt-perms" checked /> Permisos TV (READ_TV_LISTINGS + Uso)</label>
+          <label class="check-item"><input type="checkbox" id="opt-services" checked /> Accesibilidad y MediaSession</label>
+          <label class="check-item"><input type="checkbox" id="opt-home" checked /> Fijar Neralu TV como Inicio</label>
+          <label class="check-item"><input type="checkbox" id="opt-lock" /> Ocultar launcher de fábrica (reversible)</label>
+          <label class="check-item"><input type="checkbox" id="opt-restore" /> Restaurar launchers de fábrica</label>
+        </div>
+
+        <pre class="codebox" id="generated-cmd"></pre>
+
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <button class="btn primary" id="copy-generated" type="button">Copiar comando</button>
+          <a class="btn" href="https://naro-equals.github.io/neralu-tv-web/install-tv.ps1" download="install-tv.ps1">Descargar install-tv.ps1</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- WEBUSB ADB DIRECTO -->
+    <section class="section" id="webusb">
+      <div class="section-head">
+        <div>
+          <h2>Instalador directo por cable USB (WebUSB)</h2>
+          <p>Para TV Box o Fire TV conectados por cable USB a tu PC con Chrome o Edge, sin instalar ADB.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <button class="btn primary" id="usb-connect" type="button">1. Conectar TV por USB</button>
+          <button class="btn green" id="usb-setup" type="button" disabled>2. Activar ADB Wi-Fi y Permisos</button>
+          <button class="btn" id="usb-restore" type="button" disabled>Restaurar launcher stock</button>
+          <span class="pill" id="usb-status">Sin dispositivo USB conectado</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="usb-progress"></div></div>
+        <pre class="codebox" id="usb-log">Listo. Activa Depuración USB en tu TV y pulsa «1. Conectar TV por USB» (requiere Chrome o Edge).</pre>
+      </div>
+    </section>
+
+    <!-- FUNCIONES CLAVE -->
+    <section class="section" id="funciones">
+      <div class="section-head">
+        <div>
+          <h2>Qué incluye Neralu TV v2.2.3</h2>
+          <p>Solo funciones útiles y verificadas para televisor, sin opciones rotas ni ruido innecesario.</p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <article class="feature-card">
+          <span class="tag">Solo Video</span>
+          <h3>Seguir viendo, Pendientes y Recomendados</h3>
+          <p>Lee canales nativos de Netflix, Movio, YouTube, Prime Video, Disney+ y Claro Video con portadas HD reales. Filtra automáticamente apps que no son de video y títulos basura del sistema.</p>
+        </article>
+        <article class="feature-card">
+          <span class="tag">Apple Liquid Glass</span>
+          <h3>Fondo borroso real y portadas en movimiento</h3>
+          <p>Desenfoque suave real a 60 fps incluso en Android TV 9 (MiTV), con movimiento sutil Ken Burns en portadas (respaldo estático automático en modo ligero).</p>
+        </article>
+        <article class="feature-card">
+          <span class="tag">Multi-TV Sync</span>
+          <h3>Login para sincronizar entre dispositivos</h3>
+          <p>Inicia sesión con correo y contraseña o Google desde Ajustes → Sistema para sincronizar tus temas, colores, apps fijadas, Seguir viendo y Pendientes entre todos tus TVs.</p>
+        </article>
+        <article class="feature-card">
+          <span class="tag">Mejora continua</span>
+          <h3>Recopilatorio de uso y fallos (ON / OFF)</h3>
+          <p>Registra localmente sesiones, apps de video usadas y errores capturados para detectar mejoras. Incluye botón claro para desactivarlo o limpiar el historial al instante.</p>
+        </article>
+        <article class="feature-card">
+          <span class="tag">Auto-OTA inteligente</span>
+          <h3>Botón Actualizar solo cuando hay nueva versión</h3>
+          <p>Si tu TV ya tiene la última versión no aparece ningún botón en Inicio. Cuando publicamos una nueva versión en <code>version.json</code>, aparece el aviso para actualizar en 1 clic.</p>
+        </article>
+        <article class="feature-card">
+          <span class="tag">Seguro y reversible</span>
+          <h3>Coexistencia con Couch TV y anti-brick</h3>
+          <p>Convive sin conflicto con Couch TV, conserva accesibilidad combinada y verifica la firma permanente MundoN antes de tocar cualquier ajuste de Inicio.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- TEMAS -->
+    <section class="section" id="temas">
+      <div class="section-head">
+        <div>
+          <h2>14 Temas OLED/Claros y 20 Paletas de Acento</h2>
+          <p>Prueba aquí el color de acento que se refleja en los paneles translúcidos del launcher.</p>
+        </div>
+      </div>
+      <div class="card">
+        <p style="font-size:13.5px; color:var(--text-dim);">
+          Incluye <strong>OLED Negro</strong>, <strong>Zafiro Medianoche</strong>, <strong>Amatista Cyber</strong>, <strong>Esmeralda Matrix</strong>,
+          <strong>Atardecer Cine</strong>, <strong>Escarcha Ártica</strong>, <strong>Cuarzo Rosa</strong>, <strong>Cristal Claro</strong>, <strong>Neón Amarillo</strong> y <strong>Navidad</strong>.
+        </p>
+        <div class="swatches" id="swatch-list"></div>
+      </div>
+    </section>
+
+    <!-- OTA Y SOLUCIÓN DE PROBLEMAS -->
+    <section class="section" id="ota">
+      <div class="section-head">
+        <div>
+          <h2>Manifiesto OTA en vivo y guía rápida</h2>
+          <p>Verificación de integridad SHA-256 y consejos para Xiaomi MiTV, Google TV y Fire TV.</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="font-size:16px; margin-bottom:10px;">Estado de actualización (version.json)</h3>
+          <pre class="codebox" id="ota-json">Cargando manifiesto en vivo...</pre>
+          <a class="btn sm" href="https://naro-equals.github.io/neralu-tv-web/version.json" target="_blank" rel="noopener">Abrir version.json</a>
+        </div>
+        <div class="card">
+          <h3 style="font-size:16px; margin-bottom:10px;">Solución rápida</h3>
+          <ul style="padding-left:18px; color:var(--text-dim); font-size:13.5px; display:flex; flex-direction:column; gap:8px;">
+            <li><strong>Actualización sin perder datos:</strong> Desde <code>v2.2.1</code> en adelante todas las versiones usan la firma permanente de MundoN; actualiza encima sin desinstalar.</li>
+            <li><strong>Ver portadas de Netflix / Movio / YouTube:</strong> Ejecuta el instalador 1 vez para conceder <code>READ_TV_LISTINGS</code> y Acceso a Uso automáticamente.</li>
+            <li><strong>Desactivar recopilatorio de uso:</strong> Ve a <em>Ajustes → Sistema → Recopilatorio de uso y fallos</em> y apaga el interruptor.</li>
+            <li><strong>Sincronizar otro TV:</strong> Inicia sesión con la misma cuenta en <em>Ajustes → Sistema → Cuenta y Sincronización</em> y pulsa «Subir» o «Descargar».</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© MundoN · Neralu TV Launcher (<code>com.MundoN.NeraluTVLauncher</code>)</span>
+    <span>Repositorio fuente privado · Distribución pública solo de estáticos y APK firmado</span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const APP_VERSION = "v2.2.2";
-    const APP_VERSION_CODE = 6;
+    const APP_VERSION = "v2.2.3";
+    const APP_VERSION_CODE = 7;
     const APP_ID = "com.MundoN.NeraluTVLauncher";
     const MAIN_ACT = `${APP_ID}/${APP_ID}.MainActivity`;
     const A11Y_SVC = `${APP_ID}/${APP_ID}.system.NeraluRemoteAccessibilityService`;
     const MEDIA_SVC = `${APP_ID}/${APP_ID}.system.NeraluMediaSessionListenerService`;
-    const PUBLIC_APK_FILENAME = `Neralu-TV-Launcher-${APP_VERSION}-release.apk`;
-    const PUBLIC_APK_URL = `https://naro-equals.github.io/neralu-tv-web/downloads/${PUBLIC_APK_FILENAME}`;
-    const PS1_INSTALLER_URL = "https://naro-equals.github.io/neralu-tv-web/install-tv.ps1";
-    const VERSION_JSON_URL = "https://naro-equals.github.io/neralu-tv-web/version.json";
+    const APK_URL = `https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-${APP_VERSION}-release.apk`;
+    const PS1_URL = `https://naro-equals.github.io/neralu-tv-web/install-tv.ps1?v=${APP_VERSION.slice(1)}`;
+    const VERSION_URL = "https://naro-equals.github.io/neralu-tv-web/version.json";
     const STOCK_LAUNCHERS = [
       "com.google.android.apps.tv.launcherx",
       "com.google.android.tvlauncher",
@@ -569,905 +630,198 @@
       "com.xiaomi.tv.launcher"
     ];
 
-    const $ = s => document.querySelector(s);
-    const ic = n => `<svg class="svgi" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-
-    const ROUTES = ["", "instalar", "seguir-viendo", "ota", "temas", "webusb"];
-    const SECTIONS = [
-      ["Inicio", "neralu <em>tv</em>", "Launcher sin anuncios para Android TV, Google TV, Xiaomi MiTV y Fire TV. Auto-IP Wi-Fi, Seguir viendo real y Auto-OTA en 1 clic.", ""],
-      ["Instalar", "un solo <em>clic</em>", "Detecta automáticamente tu TV en Wi-Fi (puerto 5555), migra firmas sin riesgo anti-brick, otorga todos los permisos y verifica la versión instalada.", "Abrir instalador Wi-Fi"],
-      ["Seguir viendo", "pantallas <em>vivas</em>", "Lee Watch Next oficial (READ_TV_LISTINGS), Preview Programs y ADB local para Movio, Netflix, YouTube y Claro TV — conviviendo sin conflicto con Couch TV.", "Ver permisos y fuentes"],
-      ["Auto-OTA", "siempre <em>al día</em>", "Tanto tu TV como el instalador de 1 línea consultan version.json en GitHub Pages: detectan actualizaciones automáticamente y las aplican en segundos.", "Ver versión y OTA"],
-      ["Temas", "oled <em>real</em>", "14 temas OLED y claros, 20 paletas de acento, 12 fondos vivos, confort nocturno, Pixel Shift y navegador web D-Pad integrado.", "Probar temas en vivo"],
-      ["WebUSB", "cable <em>directo</em>", "Conecta tu TV Box o Fire TV por USB desde Chrome o Edge para instalar v2.2.2, activar ADB Wi-Fi 5555 y conceder todos los permisos sin instalar nada en tu PC.", "Abrir WebUSB ADB"]
-    ];
-
-    const NS = SECTIONS.length;
-    const SH = [0, 1, 2, 3, 4, 5];
-
-    /* ---- Estado del instalador Wi-Fi ---- */
-    const state = {
-      ip: "AUTO",
-      port: 5555,
-      os: ((navigator.userAgent || "").toLowerCase().includes("android") ? "termux" : (!(navigator.userAgent || "").toLowerCase().includes("win") ? "unix" : "powershell")),
-      apkUrl: PUBLIC_APK_URL,
-      install: true,
-      perms: true,
-      services: true,
-      home: true,
-      lock: false
-    };
-
-    function sanitizeIp(v) {
-      const raw = (v || "AUTO").trim();
-      if (!raw || raw.toUpperCase() === "AUTO") return "AUTO";
-      return raw.replace(/[^0-9a-zA-Z.:-]/g, "") || "AUTO";
+    const $ = (s) => document.querySelector(s);
+    const toastEl = $("#toast");
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
     }
-    function sanitizePort(v) {
-      const n = parseInt(v, 10);
-      return Number.isFinite(n) && n >= 1 && n <= 65535 ? n : 5555;
-    }
-
-    function buildPowerShellOneLiner(restoreOnly = false) {
-      const ip = sanitizeIp(state.ip);
-      const port = sanitizePort(state.port);
-      const apkUrl = (state.apkUrl || PUBLIC_APK_URL).trim();
-      const envParts = [];
-      if (ip !== "AUTO") envParts.push(`$env:NERALU_TV_IP='${ip}'`);
-      if (port !== 5555) envParts.push(`$env:NERALU_TV_PORT='${port}'`);
-      if (apkUrl !== PUBLIC_APK_URL) envParts.push(`$env:NERALU_APK_URL='${apkUrl}'`);
-      if (!state.install) envParts.push(`$env:NERALU_DO_INSTALL='false'`);
-      if (!state.perms) envParts.push(`$env:NERALU_DO_PERMS='false'`);
-      if (!state.services) envParts.push(`$env:NERALU_DO_SERVICES='false'`);
-      if (!state.home) envParts.push(`$env:NERALU_DO_HOME='false'`);
-      if (state.lock) envParts.push(`$env:NERALU_DO_LOCK='true'`);
-      if (restoreOnly) envParts.push(`$env:NERALU_DO_RESTORE='true'`);
-      const runner = `irm '${PS1_INSTALLER_URL}?v=${APP_VERSION}' | iex`;
-      return envParts.length ? `${envParts.join("; ")}; ${runner}` : runner;
-    }
-
-    function buildWindowsAutoBat(restoreOnly = false) {
-      const ip = sanitizeIp(state.ip);
-      const port = sanitizePort(state.port);
-      const apkUrl = (state.apkUrl || PUBLIC_APK_URL).trim();
-      return [
-        `@echo off`,
-        `title Neralu TV Launcher ${APP_VERSION} - Instalador Automatico Wi-Fi`,
-        `set "NERALU_TV_IP=${ip}"`,
-        `set "NERALU_TV_PORT=${port}"`,
-        `set "NERALU_APK_URL=${apkUrl}"`,
-        `set "NERALU_DO_INSTALL=${state.install ? "true" : "false"}"`,
-        `set "NERALU_DO_PERMS=${state.perms ? "true" : "false"}"`,
-        `set "NERALU_DO_SERVICES=${state.services ? "true" : "false"}"`,
-        `set "NERALU_DO_HOME=${state.home ? "true" : "false"}"`,
-        `set "NERALU_DO_LOCK=${state.lock ? "true" : "false"}"`,
-        `set "NERALU_DO_RESTORE=${restoreOnly ? "true" : "false"}"`,
-        `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm '${PS1_INSTALLER_URL}?v=${APP_VERSION}' | iex"`,
-        `pause`
-      ].join("\r\n");
-    }
-
-    function buildUnixAutoSh(restoreOnly = false) {
-      const ip = sanitizeIp(state.ip);
-      const port = sanitizePort(state.port);
-      const apkUrl = (state.apkUrl || PUBLIC_APK_URL).trim();
-      const stockSpace = STOCK_LAUNCHERS.join(" ");
-      const lines = [
-        state.os === "termux" ? "# Ejecuta en Termux: pkg install -y android-tools curl" : "#!/usr/bin/env bash",
-        "set -e",
-        `APP_ID="${APP_ID}"`,
-        `MAIN_ACT="${MAIN_ACT}"`,
-        `A11Y_SVC="${A11Y_SVC}"`,
-        `MEDIA_SVC="${MEDIA_SVC}"`,
-        `PORT="${port}"`,
-        `MANUAL_IP="${ip}"`,
-        `APK_URL="${apkUrl}"`,
-        `TARGET=""`,
-        `if [ "$MANUAL_IP" != "AUTO" ]; then TARGET="$MANUAL_IP:$PORT"; else`,
-        `  TARGET=$(adb devices | awk '/:[0-9]+[[:space:]]+device$/{print $1; exit}')`,
-        `  if [ -z "$TARGET" ]; then`,
-        `    echo "[1/5] Buscando Android TV en tu red Wi-Fi (puerto $PORT)..."`,
-        `    LOCAL_IP=$(ip route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="src") print $(i+1)}' || ifconfig 2>/dev/null | awk '/inet / && $2!="127.0.0.1"{print $2; exit}')`,
-        `    SUBNET=$(echo "$LOCAL_IP" | awk -F. '{print $1"."$2"."$3}')`,
-        `    if [ -n "$SUBNET" ]; then`,
-        `      for i in $(seq 1 254); do (nc -z -w 1 "$SUBNET.$i" "$PORT" 2>/dev/null && echo "$SUBNET.$i") & done > /tmp/neralu_tv_found.txt; wait`,
-        `      FOUND_IP=$(head -n 1 /tmp/neralu_tv_found.txt); rm -f /tmp/neralu_tv_found.txt`,
-        `      [ -n "$FOUND_IP" ] && TARGET="$FOUND_IP:$PORT"`,
-        `    fi`,
-        `  fi`,
-        `  if [ -z "$TARGET" ]; then read -r -p "Escribe la IP de tu TV (ej. 192.168.100.5): " TYPED_IP; TARGET="$TYPED_IP:$PORT"; fi`,
-        `fi`,
-        `adb connect "$TARGET"`
-      ];
-      if (restoreOnly) {
-        lines.push(`for pkg in ${stockSpace}; do adb -s "$TARGET" shell pm enable "$pkg" 2>/dev/null || true; adb -s "$TARGET" shell pm install-existing "$pkg" 2>/dev/null || true; done`);
-        lines.push(`echo "Launchers de fabrica restaurados."`);
-        return lines.join("\n");
-      }
-      if (state.install) {
-        lines.push(`curl -fSL -o /tmp/${PUBLIC_APK_FILENAME} "$APK_URL?v=${APP_VERSION}"`);
-        lines.push(`APK_SIZE=$(wc -c < /tmp/${PUBLIC_APK_FILENAME})`);
-        lines.push(`if [ "$APK_SIZE" -lt 10000000 ]; then echo "ERROR: APK invalido ($APK_SIZE bytes)"; exit 1; fi`);
-        lines.push(`OUT=$(adb -s "$TARGET" install -r -g /tmp/${PUBLIC_APK_FILENAME} 2>&1 || true)`);
-        lines.push(`if echo "$OUT" | grep -q "INSTALL_FAILED_UPDATE_INCOMPATIBLE"; then`);
-        lines.push(`  for pkg in ${stockSpace}; do adb -s "$TARGET" shell pm enable "$pkg" 2>/dev/null || true; done`);
-        lines.push(`  adb -s "$TARGET" uninstall "$APP_ID" || true`);
-        lines.push(`  OUT=$(adb -s "$TARGET" install -g /tmp/${PUBLIC_APK_FILENAME} 2>&1 || true)`);
-        lines.push(`fi`);
-        lines.push(`echo "$OUT" | grep -q "Success" || { echo "ERROR: $OUT"; exit 1; }`);
-      }
-      if (state.perms) {
-        lines.push(`adb -s "$TARGET" shell appops set "$APP_ID" GET_USAGE_STATS allow 2>/dev/null || true`);
-        lines.push(`adb -s "$TARGET" shell appops set "$APP_ID" WRITE_SETTINGS allow 2>/dev/null || true`);
-        lines.push(`adb -s "$TARGET" shell appops set "$APP_ID" SYSTEM_ALERT_WINDOW allow 2>/dev/null || true`);
-        lines.push(`adb -s "$TARGET" shell appops set "$APP_ID" ACCESS_RESTRICTED_SETTINGS allow 2>/dev/null || true`);
-        lines.push(`adb -s "$TARGET" shell appops set "$APP_ID" AUTO_START allow 2>/dev/null || true`);
-        lines.push(`adb -s "$TARGET" shell appops set "$APP_ID" RUN_IN_BACKGROUND allow 2>/dev/null || true`);
-        lines.push(`adb -s "$TARGET" shell appops set "$APP_ID" RUN_ANY_IN_BACKGROUND allow 2>/dev/null || true`);
-        lines.push(`adb -s "$TARGET" shell dumpsys deviceidle whitelist +"$APP_ID" 2>/dev/null || true`);
-        lines.push(`adb -s "$TARGET" shell pm grant "$APP_ID" android.permission.WRITE_SECURE_SETTINGS 2>/dev/null || true`);
-        lines.push(`adb -s "$TARGET" shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS 2>/dev/null || true`);
-        lines.push(`adb -s "$TARGET" shell pm grant "$APP_ID" android.permission.READ_TV_LISTINGS 2>/dev/null || true`);
-        lines.push(`adb -s "$TARGET" shell pm grant "$APP_ID" com.android.providers.tv.permission.READ_EPG_DATA 2>/dev/null || true`);
-        lines.push(`adb -s "$TARGET" shell pm grant "$APP_ID" com.android.providers.tv.permission.WRITE_EPG_DATA 2>/dev/null || true`);
-      }
-      if (state.services) {
-        lines.push(`CUR_A11Y=$(adb -s "$TARGET" shell settings get secure enabled_accessibility_services 2>/dev/null | tr -d '\\r')`);
-        lines.push(`if [ -z "$CUR_A11Y" ] || [ "$CUR_A11Y" = "null" ]; then NEW_A11Y="$A11Y_SVC"; elif echo ":$CUR_A11Y:" | grep -q ":$A11Y_SVC:"; then NEW_A11Y="$CUR_A11Y"; else NEW_A11Y="$CUR_A11Y:$A11Y_SVC"; fi`);
-        lines.push(`adb -s "$TARGET" shell settings put secure enabled_accessibility_services "$NEW_A11Y" 2>/dev/null || true`);
-        lines.push(`adb -s "$TARGET" shell settings put secure accessibility_enabled 1 2>/dev/null || true`);
-        lines.push(`adb -s "$TARGET" shell cmd notification allow_listener "$MEDIA_SVC" 2>/dev/null || true`);
-      }
-      if (state.home) {
-        lines.push(`adb -s "$TARGET" shell cmd role add-role-holder android.app.role.HOME "$APP_ID" 2>/dev/null || true`);
-        lines.push(`adb -s "$TARGET" shell pm set-home-activity "$MAIN_ACT" 2>/dev/null || true`);
-      }
-      if (state.lock) {
-        lines.push(`if adb -s "$TARGET" shell pm path "$APP_ID" | grep -q "package:"; then for pkg in ${stockSpace}; do adb -s "$TARGET" shell pm disable-user --user 0 "$pkg" 2>/dev/null || true; done; fi`);
-      }
-      if (state.home) {
-        lines.push(`adb -s "$TARGET" shell am start -n "$MAIN_ACT" 2>/dev/null || true`);
-      }
-      lines.push(`echo "LISTO! Neralu TV Launcher ${APP_VERSION} instalado y verificado en $TARGET."`);
-      return lines.join("\n");
-    }
-
-    function currentScript(restoreOnly = false) {
-      if (state.os === "powershell") return buildPowerShellOneLiner(restoreOnly);
-      if (state.os === "windows") return buildWindowsAutoBat(restoreOnly);
-      return buildUnixAutoSh(restoreOnly);
-    }
-
-    function downloadScript(restoreOnly = false) {
-      const isWin = state.os === "windows" || state.os === "powershell";
-      const content = isWin ? buildWindowsAutoBat(restoreOnly) : buildUnixAutoSh(restoreOnly);
-      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = restoreOnly
-        ? (isWin ? "Restaurar-Launcher-Original-TV.bat" : "restaurar-launcher-original-tv.sh")
-        : (isWin ? "Instalar-Neralu-TV-Auto.bat" : "instalar-neralu-tv-auto.sh");
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    }
-
-    async function copyText(text, btn, doneLabel = "¡Copiado!") {
+    async function copyText(text, okMsg = "Copiado al portapapeles") {
       try {
         await navigator.clipboard.writeText(text);
-        if (btn) {
-          const old = btn.textContent;
-          btn.textContent = doneLabel;
-          setTimeout(() => { btn.textContent = old; }, 2200);
-        }
-      } catch (_) {}
-    }
-
-    /* ---- Temas OLED interactivos ---- */
-    const THEMES = [
-      { name: "Pino Neón 3D", bg: "#2D3931", ink: "#E6FF00", fg: "#F4F6F8" },
-      { name: "Neon Black OLED", bg: "#090A0F", ink: "#1A7BFF", fg: "#F4F7FC" },
-      { name: "Zafiro Medianoche", bg: "#060B18", ink: "#00D4FF", fg: "#F0F6FF" },
-      { name: "Amatista Cyber", bg: "#0C0716", ink: "#C026D3", fg: "#F7F2FF" },
-      { name: "Esmeralda OLED", bg: "#050D0A", ink: "#10B981", fg: "#ECFDF5" },
-      { name: "Atardecer Cine", bg: "#120A08", ink: "#FF6B35", fg: "#FFF7ED" },
-      { name: "Synthwave 80s", bg: "#0A061A", ink: "#FF2E93", fg: "#FDF4FF" },
-      { name: "Escarcha Ártica", bg: "#EEF3EF", ink: "#17211C", fg: "#17211C", light: true }
-    ];
-    let customThemeIdx = -1;
-
-    /* ---- Contenido de páginas de detalle (#page) ---- */
-    const listHtml = rows => `<dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
-
-    const PAGES = [
-      null,
-      /* 1: Instalador Wi-Fi */
-      () => `
-        <h3>instalador <em>wi-fi</em></h3>
-        <p>Pega una sola línea en Windows PowerShell o descarga el archivo <code>.bat</code> / <code>.sh</code>. Detecta tu TV automáticamente, migra firmas anteriores de forma segura (anti-brick) y verifica que <code>${APP_VERSION}</code> quedó realmente instalado.</p>
-        <div class="grid2">
-          <div class="fld">
-            <label for="f-ip">IP del TV (<code>AUTO</code> detecta solo)</label>
-            <input id="f-ip" class="in" value="${state.ip}" placeholder="AUTO o 192.168.100.5" />
-          </div>
-          <div class="fld">
-            <label for="f-port">Puerto ADB Wi-Fi</label>
-            <input id="f-port" class="in" type="number" value="${state.port}" min="1" max="65535" />
-          </div>
-          <div class="fld">
-            <label for="f-os">Modo / Sistema</label>
-            <select id="f-os" class="in">
-              <option value="powershell" ${state.os === "powershell" ? "selected" : ""}>Windows PowerShell (1 sola línea · Recomendado)</option>
-              <option value="windows" ${state.os === "windows" ? "selected" : ""}>Windows (.bat doble clic)</option>
-              <option value="unix" ${state.os === "unix" ? "selected" : ""}>macOS / Linux (.sh)</option>
-              <option value="termux" ${state.os === "termux" ? "selected" : ""}>Android en la misma Wi-Fi (Termux)</option>
-            </select>
-          </div>
-          <div class="fld">
-            <label for="f-apk">Enlace directo del APK</label>
-            <input id="f-apk" class="in" value="${state.apkUrl}" />
-          </div>
-        </div>
-        <div class="checks">
-          <label class="chk"><input id="c-install" type="checkbox" ${state.install ? "checked" : ""}/> Descargar e instalar si falta actualización</label>
-          <label class="chk"><input id="c-perms" type="checkbox" ${state.perms ? "checked" : ""}/> Permisos completos (READ_TV_LISTINGS + anti-cierre)</label>
-          <label class="chk"><input id="c-svc" type="checkbox" ${state.services ? "checked" : ""}/> Accesibilidad y MediaSession (conserva Couch TV)</label>
-          <label class="chk"><input id="c-home" type="checkbox" ${state.home ? "checked" : ""}/> Fijar Neralu TV como Inicio y abrir</label>
-          <label class="chk"><input id="c-lock" type="checkbox" ${state.lock ? "checked" : ""}/> Desactivar launcher stock (anti-brick reversible)</label>
-        </div>
-        <div class="row">
-          <button class="b go" id="p-copy" type="button">Copiar comando 1-línea</button>
-          <button class="b" id="p-dl" type="button">Descargar instalador 1-clic</button>
-          <button class="b" id="p-restore" type="button">Descargar Restaurar Fábrica</button>
-          <button class="b" id="p-studio" type="button">Abrir Neralu Studio (:8765)</button>
-        </div>
-        <pre class="code-box" id="p-code">${currentScript(false)}</pre>
-        <div class="callout">
-          <strong>Anti-brick + verificación estricta:</strong> Si el TV tiene una firma distinta (<code>INSTALL_FAILED_UPDATE_INCOMPATIBLE</code>), el script reactiva los launchers de fábrica primero, reemplaza la firma limpia y exige <code>Success</code> + <code>versionCode=${APP_VERSION_CODE}</code> antes de confirmar éxito.
-        </div>
-      `,
-      /* 2: Seguir viendo */
-      () => `
-        <h3>seguir <em>viendo</em></h3>
-        <p>Neralu TV ${APP_VERSION} replica la lectura oficial de Android TV sin depender de un servidor externo: combina <code>READ_TV_LISTINGS</code> + <code>READ_EPG_DATA</code> + puente ADB local y captura de títulos en pantalla.</p>
-        ${listHtml([
-          ["Permiso clave Android TV 9–16", "android.permission.READ_TV_LISTINGS (solicitado en automático y concedido por ADB)"],
-          ["Apps con soporte completo", "Movio (S1 E1), Netflix, YouTube, SmartTube, Claro TV / Claro Video México, Prime, Disney+, Max, Stremio"],
-          ["Puente ADB local", "Lee watch_next_program, preview_program y dumpsys media_session en 127.0.0.1:5555"],
-          ["Coexistencia Couch TV", "Anexa Accesibilidad sin sobrescribir servicios activos ni desactivar Couch TV"],
-          ["Anti-cierre OEM", "AUTO_START, RUN_IN_BACKGROUND y deviceidle whitelist para Xiaomi MiTV / TCL / Hisense"]
-        ])}
-        <h4>flujo automático en tu tv</h4>
-        <ol class="steps">
-          <li><b>Instala v2.2.2</b><span>El instalador concede <code>READ_TV_LISTINGS</code> automáticamente y reinicia el circuit breaker.</span></li>
-          <li><b>Lectura instantánea</b><span>Al abrir Inicio, aparecen tus tarjetas reales de Movio, Netflix, YouTube y Claro TV con póster y barra de progreso.</span></li>
-          <li><b>Reproducción directa</b><span>Al elegir un video abre el <code>intent_uri</code> exacto o lanza reproducción directa en la app.</span></li>
-        </ol>
-      `,
-      /* 3: Auto-OTA */
-      () => `
-        <h3>auto <em>ota</em></h3>
-        <p>Esta misma web aloja <code>version.json</code> de forma estática y 100% privada respecto al código fuente. Tanto la app dentro del TV como el comando de 1 línea en PowerShell comprueban si existe una versión más nueva y la envían solos.</p>
-        <div id="ota-live" class="callout">Consultando <code>version.json</code> en vivo...</div>
-        <h4>sin pc — directo en tu televisor (downloader)</h4>
-        <pre class="code-box" id="ota-apk-url">${PUBLIC_APK_URL}</pre>
-        <div class="row">
-          <button class="b go" id="ota-copy-url" type="button">Copiar enlace directo APK</button>
-          <a class="b" href="${PUBLIC_APK_URL}" download>Descargar APK ${APP_VERSION}</a>
-          <a class="b" href="${VERSION_JSON_URL}" target="_blank" rel="noopener">Ver version.json</a>
-        </div>
-        ${listHtml([
-          ["Paquete oficial", APP_ID],
-          ["Versión actual", `${APP_VERSION} (versionCode ${APP_VERSION_CODE})`],
-          ["Actualización en el TV", "Botón verde «Actualizar» en Inicio (silenciosa vía ADB local o 1 clic vía FileProvider)"],
-          ["Actualización desde PC", "El script compara versionCode en el TV y solo descarga el APK si realmente falta actualizar"],
-          ["Privacidad", "Código fuente 100% privado · Cero secretos · Cero telemetría"]
-        ])}
-      `,
-      /* 4: Temas OLED */
-      () => `
-        <h3>temas <em>oled</em></h3>
-        <p>Prueba el ambiente visual en vivo aquí mismo. Dentro de Neralu TV Launcher tienes 14 temas OLED y claros, 20 paletas de acento, 12 fondos vivos, modo confort nocturno y OLED Pixel Shift que se autoaplican al instante.</p>
-        <div class="tiles" id="theme-tiles">
-          ${THEMES.map((t, idx) => `
-            <button class="tile" type="button" data-tidx="${idx}" aria-pressed="${customThemeIdx === idx}">
-              <span class="swatch" style="background:${t.ink}"></span>
-              <span>${t.name}</span>
-              <small>${t.bg}</small>
-            </button>
-          `).join("")}
-        </div>
-        ${listHtml([
-          ["Estilos de inicio", "6 diseños (Google TV Editorial, tvOS, Dock Mac, Compacto, Accesible Senior, Clásico)"],
-          ["Energía real TV", "Apagar, Reposo OLED, Reiniciar y temporizador real 5–120 min"],
-          ["Navegador TV D-Pad", "WebView integrado para abrir cualquier web sin depender de apps externas"],
-          ["Pruebas automatizadas", "176 pruebas unitarias + lintVitalRelease verificados"]
-        ])}
-      `,
-      /* 5: WebUSB ADB */
-      () => `
-        <h3>webusb <em>adb</em></h3>
-        <p>Conecta tu Android TV Box o Fire TV por cable USB usando <strong>Google Chrome o Microsoft Edge</strong>. Instala <code>${APP_VERSION}</code>, aplica todos los permisos (incluyendo <code>READ_TV_LISTINGS</code>) y activa <code>ADB Wi-Fi 5555</code> directo desde el navegador.</p>
-        <div class="grid2">
-          <div class="fld">
-            <label for="usb-file">APK local opcional (vacío = ${PUBLIC_APK_FILENAME} oficial)</label>
-            <input id="usb-file" class="in" type="file" accept=".apk,application/vnd.android.package-archive" style="padding-top:10px" />
-          </div>
-          <div class="fld">
-            <label>Estado WebUSB</label>
-            <div class="in" style="display:flex;align-items:center"><span class="dot" id="usb-dot"></span><span id="usb-st">Sin dispositivo conectado</span></div>
-          </div>
-        </div>
-        <div class="row">
-          <button class="b go" id="u-conn" type="button">1. Conectar TV por WebUSB</button>
-          <button class="b" id="u-inst" type="button" disabled>2. Instalar ${APP_VERSION} + Permisos</button>
-          <button class="b" id="u-perm" type="button" disabled>Solo aplicar permisos</button>
-          <button class="b" id="u-tcp" type="button" disabled>Activar ADB Wi-Fi (5555)</button>
-          <button class="b" id="u-disc" type="button" disabled>Desconectar</button>
-        </div>
-        <div class="log-box" id="u-log">[WebUSB ADB] Listo. Usa Chrome o Edge en HTTPS y acepta "¿Permitir depuración USB?" en tu TV.</div>
-      `
-    ];
-
-    /* ---- Construcción de secciones + nav ---- */
-    const main = $("#main"), page = $("#page"), pbody = $("#pbody"), back = $("#back"), nav = $("#nav");
-    const secs = [];
-    let cur = 0;
-
-    SECTIONS.forEach(([name, title, desc, cta], i) => {
-      const s = document.createElement("section");
-      const heroActions = i === 0 ? `
-        <div class="row">
-          <button class="b go" id="hero-copy-ps" type="button">Copiar 1-línea PowerShell</button>
-          <button class="b" id="hero-dl-bat" type="button">Descargar instalador 1-clic</button>
-          <a class="b" href="${PUBLIC_APK_URL}" download>APK ${APP_VERSION}</a>
-        </div>
-        <div class="mq" aria-hidden="true"><div>${[0, 1].map(() => [
-          ["tv", "com.MundoN.NeraluTVLauncher"],
-          ["wifi", "Auto-IP Wi-Fi 5555"],
-          ["play", "Movio · Netflix · YouTube · Claro TV"],
-          ["sync", "Auto-OTA GitHub Pages"],
-          ["shield", "Anti-Brick + Coexistencia Couch TV"],
-          ["spark", "20+ Temas OLED"]
-        ].map(([k, t]) => `<span>${ic(k)}${t}</span>`).join("")).join("")}</div></div>
-      ` : `<button class="b go" data-open="${i}" type="button">${cta}</button>`;
-
-      s.innerHTML = `<${i ? "h2" : "h1"} class="pt">${title}</${i ? "h2" : "h1"}><p>${desc}</p>${heroActions}`;
-      main.append(s);
-      secs.push(s);
-
-      const nb = document.createElement("button");
-      nb.type = "button";
-      nb.textContent = name;
-      nb.onclick = () => {
-        if (!page.hidden) closePage();
-        s.scrollIntoView({ behavior: "smooth" });
-      };
-      nav.append(nb);
-    });
-
-    $("#hero-copy-ps").onclick = e => copyText(buildPowerShellOneLiner(false), e.currentTarget, "¡Comando copiado!");
-    $("#hero-dl-bat").onclick = () => downloadScript(false);
-    main.addEventListener("click", e => {
-      const btn = e.target.closest("[data-open]");
-      if (btn) openPage(parseInt(btn.dataset.open, 10));
-    });
-
-    /* ---- Navegación de hojas (#page) ---- */
-    function openPage(idx) {
-      if (!PAGES[idx]) return;
-      pbody.innerHTML = PAGES[idx]();
-      page.hidden = false;
-      page.scrollTop = 0;
-      document.body.classList.add("pg");
-      back.disabled = false;
-      history.replaceState(null, "", "#" + ROUTES[idx]);
-      wirePageEvents(idx);
-    }
-
-    function closePage() {
-      page.hidden = true;
-      document.body.classList.remove("pg");
-      back.disabled = cur === 0;
-      history.replaceState(null, "", "#");
-    }
-
-    back.onclick = () => {
-      if (!page.hidden) closePage();
-      else secs[0].scrollIntoView({ behavior: "smooth" });
-    };
-    addEventListener("keydown", e => { if (e.key === "Escape" && !page.hidden) closePage(); });
-
-    /* ---- Eventos interactivos dentro de cada #page ---- */
-    let activeAdb = null;
-    function wirePageEvents(idx) {
-      if (idx === 1) {
-        const refresh = () => {
-          state.ip = $("#f-ip").value;
-          state.port = $("#f-port").value;
-          state.os = $("#f-os").value;
-          state.apkUrl = $("#f-apk").value;
-          state.install = $("#c-install").checked;
-          state.perms = $("#c-perms").checked;
-          state.services = $("#c-svc").checked;
-          state.home = $("#c-home").checked;
-          state.lock = $("#c-lock").checked;
-          $("#p-code").textContent = currentScript(false);
-        };
-        ["#f-ip", "#f-port", "#f-os", "#f-apk", "#c-install", "#c-perms", "#c-svc", "#c-home", "#c-lock"]
-          .forEach(sel => $(sel).addEventListener("input", refresh));
-        $("#p-copy").onclick = e => copyText($("#p-code").textContent, e.currentTarget, "¡Copiado!");
-        $("#p-dl").onclick = () => downloadScript(false);
-        $("#p-restore").onclick = () => {
-          $("#p-code").textContent = currentScript(true);
-          downloadScript(true);
-        };
-        $("#p-studio").onclick = () => {
-          const ip = sanitizeIp(state.ip);
-          window.open(`http://${ip === "AUTO" ? "192.168.100.5" : ip}:8765/studio`, "_blank", "noopener");
-        };
-      } else if (idx === 3) {
-        $("#ota-copy-url").onclick = e => copyText(PUBLIC_APK_URL, e.currentTarget, "¡Enlace copiado!");
-        fetch(`./version.json?ts=${Date.now()}`)
-          .then(r => r.ok ? r.json() : null)
-          .then(d => {
-            if (!d || !$("#ota-live")) return;
-            $("#ota-live").innerHTML = `<strong>Manifiesto OTA activo:</strong> <code>v${d.versionName}</code> (<code>versionCode=${d.versionCode}</code>) · ${d.changelogEs || ""}`;
-          })
-          .catch(() => {
-            if ($("#ota-live")) $("#ota-live").innerHTML = `<strong>Versión publicada:</strong> <code>${APP_VERSION}</code> (<code>versionCode=${APP_VERSION_CODE}</code>).`;
-          });
-      } else if (idx === 4) {
-        $("#theme-tiles").onclick = e => {
-          const t = e.target.closest("[data-tidx]");
-          if (!t) return;
-          customThemeIdx = parseInt(t.dataset.tidx, 10);
-          const pick = THEMES[customThemeIdx];
-          document.documentElement.dataset.theme = pick.light ? "light" : "dark";
-          lastPaint = "";
-          paint();
-          $("#theme-tiles").querySelectorAll("[data-tidx]").forEach(el =>
-            el.setAttribute("aria-pressed", parseInt(el.dataset.tidx, 10) === customThemeIdx)
-          );
-        };
-      } else if (idx === 5) {
-        wireWebUsbPage();
+        showToast(okMsg);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        showToast(okMsg);
       }
     }
 
-    function wireWebUsbPage() {
-      const logEl = $("#u-log"), stEl = $("#usb-st"), dotEl = $("#usb-dot");
-      const bConn = $("#u-conn"), bInst = $("#u-inst"), bPerm = $("#u-perm"), bTcp = $("#u-tcp"), bDisc = $("#u-disc");
-      const fileEl = $("#usb-file");
-      const log = m => { logEl.textContent += `\n[${new Date().toLocaleTimeString()}] ${m}`; logEl.scrollTop = logEl.scrollHeight; };
-      const setUi = (ok, lbl) => {
-        dotEl.classList.toggle("ok", ok);
-        stEl.textContent = lbl || (ok ? "Conectado por WebUSB" : "Sin dispositivo conectado");
-        bInst.disabled = !ok; bPerm.disabled = !ok; bTcp.disabled = !ok; bDisc.disabled = !ok; bConn.disabled = ok;
-      };
-      const shell = async cmd => {
-        if (!activeAdb) throw new Error("Sin dispositivo ADB conectado.");
-        return ((await activeAdb.subprocess.noneProtocol.spawnWaitText(cmd)) || "").trim();
-      };
-      const applyPerms = async () => {
-        let mergedA11y = A11Y_SVC;
-        try {
-          const curA = await shell("settings get secure enabled_accessibility_services");
-          if (curA && curA !== "null") {
-            const parts = curA.split(":").map(x => x.trim()).filter(Boolean);
-            if (!parts.includes(A11Y_SVC)) parts.push(A11Y_SVC);
-            mergedA11y = parts.join(":");
-          }
-        } catch (_) {}
-        const cmds = [
-          `appops set ${APP_ID} GET_USAGE_STATS allow`,
-          `appops set ${APP_ID} WRITE_SETTINGS allow`,
-          `appops set ${APP_ID} SYSTEM_ALERT_WINDOW allow`,
-          `appops set ${APP_ID} ACCESS_RESTRICTED_SETTINGS allow`,
-          `appops set ${APP_ID} AUTO_START allow`,
-          `appops set ${APP_ID} RUN_IN_BACKGROUND allow`,
-          `appops set ${APP_ID} RUN_ANY_IN_BACKGROUND allow`,
-          `dumpsys deviceidle whitelist +${APP_ID}`,
-          `pm grant ${APP_ID} android.permission.WRITE_SECURE_SETTINGS`,
-          `pm grant ${APP_ID} android.permission.POST_NOTIFICATIONS`,
-          `pm grant ${APP_ID} android.permission.READ_TV_LISTINGS`,
-          `pm grant ${APP_ID} com.android.providers.tv.permission.READ_EPG_DATA`,
-          `pm grant ${APP_ID} com.android.providers.tv.permission.WRITE_EPG_DATA`,
-          `settings put secure enabled_accessibility_services ${mergedA11y}`,
-          `settings put secure accessibility_enabled 1`,
-          `cmd notification allow_listener ${MEDIA_SVC}`,
-          `cmd role add-role-holder android.app.role.HOME ${APP_ID}`,
-          `pm set-home-activity ${MAIN_ACT}`,
-          `am start -n ${MAIN_ACT}`
-        ];
-        for (const c of cmds) {
-          try { const o = await shell(c); log(`OK: ${c}${o ? " -> " + o : ""}`); }
-          catch (_) { log(`Omitido (versión Android): ${c}`); }
-        }
-      };
-
-      bConn.onclick = async () => {
-        if (!("usb" in navigator)) { log("Usa Google Chrome o Microsoft Edge para WebUSB."); return; }
-        try {
-          log("Cargando motor WebUSB ADB...");
-          const [{ Adb, AdbDaemonTransport }, { AdbDaemonWebUsbDeviceManager }, { default: AdbWebCredentialStore }] = await Promise.all([
-            import("https://esm.sh/@yume-chan/adb@2.1.0"),
-            import("https://esm.sh/@yume-chan/adb-daemon-webusb@2.1.0"),
-            import("https://esm.sh/@yume-chan/adb-credential-web@2.1.0")
-          ]);
-          const dev = await AdbDaemonWebUsbDeviceManager.BROWSER.requestDevice();
-          if (!dev) { log("Selección cancelada."); return; }
-          log(`Conectando con ${dev.name || dev.serial}... acepta el diálogo en tu TV.`);
-          const conn = await dev.connect();
-          const tr = await AdbDaemonTransport.authenticate({ serial: dev.serial, connection: conn, credentialStore: new AdbWebCredentialStore("Neralu TV WebADB") });
-          activeAdb = new Adb(tr);
-          const model = await shell("getprop ro.product.model").catch(() => dev.name || "Android TV");
-          setUi(true, `${model} (${dev.serial})`);
-          log(`Conectado a ${model}.`);
-        } catch (err) { log(`Error WebUSB: ${err.message || err}`); setUi(false, "Error WebUSB"); }
-      };
-      bPerm.onclick = async () => { try { await applyPerms(); log("Permisos aplicados."); } catch (e) { log(e.message); } };
-      bTcp.onclick = async () => { try { const r = await activeAdb.tcpip.setPort(5555); log(`ADB Wi-Fi activo en puerto 5555 (${r || "OK"}).`); } catch (e) { log(e.message); } };
-      bInst.onclick = async () => {
-        try {
-          let stream, label = PUBLIC_APK_FILENAME;
-          if (fileEl.files && fileEl.files[0]) {
-            stream = fileEl.files[0].stream();
-            label = fileEl.files[0].name;
-          } else {
-            log(`Descargando ${PUBLIC_APK_FILENAME}...`);
-            const resp = await fetch(`./downloads/${PUBLIC_APK_FILENAME}?v=${APP_VERSION}`);
-            if (!resp.ok || !resp.body) throw new Error(`HTTP ${resp.status}`);
-            stream = resp.body;
-          }
-          log(`Transfiriendo ${label} al TV...`);
-          const sync = await activeAdb.sync();
-          const remote = "/data/local/tmp/neralu-tv-release.apk";
-          await sync.write({ filename: remote, file: stream });
-          await sync.dispose();
-          let out = await shell(`pm install -r -g ${remote}`);
-          if (out.includes("INSTALL_FAILED_UPDATE_INCOMPATIBLE")) {
-            log("Firma distinta detectada: migrando de forma segura...");
-            for (const p of STOCK_LAUNCHERS) await shell(`pm enable ${p}`).catch(() => {});
-            await shell(`pm uninstall ${APP_ID}`).catch(() => {});
-            out = await shell(`pm install -g ${remote}`);
-          }
-          await shell(`rm -f ${remote}`).catch(() => {});
-          if (!out.includes("Success")) throw new Error(`Falló instalación: ${out}`);
-          log(`Instalado OK: ${out}`);
-          await applyPerms();
-          log(`¡Listo! Neralu TV Launcher ${APP_VERSION} corriendo en tu TV.`);
-        } catch (e) { log(`Error: ${e.message}`); }
-      };
-      bDisc.onclick = async () => { try { if (activeAdb) await activeAdb.close(); } catch (_) {} activeAdb = null; setUi(false, "Desconectado"); log("Desconectado."); };
+    // Tema claro / oscuro
+    $("#theme-toggle").addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem("neralu_web_theme", next);
+    });
+    const savedTheme = localStorage.getItem("neralu_web_theme");
+    if (savedTheme === "light" || savedTheme === "dark") {
+      document.documentElement.dataset.theme = savedTheme;
     }
 
-    /* ---- Motor 3D de partículas que se transforman al hacer scroll ---- */
-    const N = 1500, TAU = Math.PI * 2;
-    let seed = 4207;
-    const R_ = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-    const line = (a, b, z = 0, j = .018) => {
-      const t = R_();
-      return [a[0] + (b[0] - a[0]) * t + (R_() - .5) * j, a[1] + (b[1] - a[1]) * t + (R_() - .5) * j, z];
-    };
-    const poly = (P, z) => {
-      const L = P.map((p, i) => Math.hypot(P[(i + 1) % P.length][0] - p[0], P[(i + 1) % P.length][1] - p[1]));
-      let r = R_() * L.reduce((a, b) => a + b, 0), i = 0;
-      while (r > L[i] && i < P.length - 1) r -= L[i++];
-      return line(P[i], P[(i + 1) % P.length], z);
-    };
-    const ring = (r, cx = 0, cy = 0, z = 0) => { const a = R_() * TAU; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r, z]; };
-    const ball = (r, x, y, z) => { const u = R_() * 2 - 1, a = R_() * TAU, s = Math.sqrt(1 - u * u); return [x + r * s * Math.cos(a), y + r * u, z + r * s * Math.sin(a)]; };
-
-    /* 6 esculturas 3D exclusivas de Neralu TV Launcher */
-    const F = [
-      /* 0: Smart TV 3D + botón Play + halo orbital */
-      i => {
-        const k = i % 10, tv = [[-1.22, .74], [1.22, .74], [1.22, -.56], [-1.22, -.56]];
-        if (k < 4) return poly(tv, i & 1 ? .12 : -.12);
-        if (k < 7) return poly([[-.26, .38], [.44, .08], [-.26, -.22]], .16);
-        if (k < 8) return ring(1.38, 0, .06, (R_() - .5) * .35);
-        return k < 9 ? line([-.52, -.88], [.52, -.88], 0) : line([0, -.56], [0, -.88], 0);
-      },
-      /* 1: Radar Wi-Fi 5555 concéntrico en 3D */
-      i => {
-        const k = i % 10;
-        if (k < 3) return ring(1.18, 0, 0, (R_() - .5) * .28);
-        if (k < 6) return ring(.82, 0, 0, (R_() - .5) * .22);
-        if (k < 8) return ring(.46, 0, 0, (R_() - .5) * .16);
-        if (k < 9) return ball(.16, 0, 0, 0);
-        const a = (i % 6) * TAU / 6;
-        return line([0, 0], [Math.cos(a) * 1.18, Math.sin(a) * 1.18], .08);
-      },
-      /* 2: Tarjetas flotantes de Seguir viendo + barra de progreso */
-      i => {
-        const k = i % 10;
-        const c1 = [[-1.15, .52], [-.1, .52], [-.1, -.18], [-1.15, -.18]];
-        const c2 = [[.08, .66], [1.18, .66], [1.18, -.08], [.08, -.08]];
-        if (k < 4) return poly(c1, .28);
-        if (k < 8) return poly(c2, -.24);
-        if (k < 9) return line([-1.1, -.58], [1.1, -.58], .1);
-        return ball(.11, -.25, -.58, .12);
-      },
-      /* 3: Esfera orbital Auto-OTA + anillo inclinado */
-      i => {
-        const k = i % 10;
-        if (k < 6) return ball(.86, 0, 0, 0);
-        const a = R_() * TAU;
-        return [Math.cos(a) * 1.32, Math.sin(a) * .42, Math.sin(a) * 1.12];
-      },
-      /* 4: Prisma cristalino OLED (Temas & Colores) */
-      i => {
-        const k = i % 10, hex = Array.from({ length: 6 }, (_, j) => [Math.cos(j * TAU / 6) * 1.02, Math.sin(j * TAU / 6) * 1.02]);
-        if (k < 5) return poly(hex, i & 1 ? .44 : -.44);
-        const p = hex[i % 6];
-        return k < 8 ? [p[0], p[1], (R_() - .5) * .88] : ring(.52, 0, 0, (R_() - .5) * .4);
-      },
-      /* 5: Cubo de nodos WebUSB / ADB */
-      i => {
-        const sq = [[-.82, .82], [.82, .82], [.82, -.82], [-.82, -.82]];
-        const k = i % 10;
-        if (k < 5) return poly(sq, i & 1 ? .82 : -.82);
-        if (k < 8) { const p = sq[i % 4]; return [p[0], p[1], (R_() - .5) * 1.64]; }
-        return ball(.24, 0, 0, 0);
-      }
-    ].map(fn => Array.from({ length: N }, (_, i) => fn(i)));
-
-    const P = F[0].map(p => p.map(v => v * 2.6 * (R_() - .5)));
-    const cv = $("#gl"), g = cv.getContext("2d");
-    let W = 0, H = 0, mx = 0, my = 0, D = 1;
-    const fit = () => {
-      D = Math.min(devicePixelRatio || 1, 2);
-      W = cv.clientWidth; H = cv.clientHeight;
-      cv.width = W * D; cv.height = H * D;
-      g.setTransform(D, 0, 0, D, 0, 0);
-    };
-    addEventListener("resize", fit); fit();
-    addEventListener("pointermove", e => { mx = e.clientX / (W || 1) - .5; my = e.clientY / (H || 1) - .5; });
-
-    const DARK_PAL = [
-      ["#2D3931", "#E6FF00", "#F4F6F8"],
-      ["#19231E", "#E6FF00", "#F4F6F8"],
-      ["#0B0E14", "#00E5FF", "#F4F6F8"],
-      ["#E6FF00", "#17211C", "#17211C"],
-      ["#141B22", "#E6FF00", "#F4F6F8"],
-      ["#1F2A24", "#E6FF00", "#F4F6F8"]
+    // Swatches de acento
+    const ACCENTS = [
+      ["Azul Apple", "#3888ff", "#ff3e8a"],
+      ["Esmeralda", "#30d158", "#0a84ff"],
+      ["Amatista", "#bf5af2", "#ff375f"],
+      ["Atardecer", "#ff9f0a", "#ff375f"],
+      ["Cian Ártico", "#32ade6", "#5e5ce6"],
+      ["Neón Dorado", "#ffd60a", "#ff9f0a"]
     ];
-    const LIGHT_PAL = [
-      ["#EEF3EF", "#2D3931", "#17211C"],
-      ["#D5E3DA", "#2D3931", "#17211C"],
-      ["#E8F1F8", "#0F172A", "#0F172A"],
-      ["#E6FF00", "#17211C", "#17211C"],
-      ["#FFFFFF", "#2D3931", "#17211C"],
-      ["#DCE6DF", "#2D3931", "#17211C"]
-    ];
+    const swatchList = $("#swatch-list");
+    ACCENTS.forEach(([name, c1, c2]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "swatch";
+      b.innerHTML = `<i style="background:${c1}"></i>${name}`;
+      b.addEventListener("click", () => {
+        document.documentElement.style.setProperty("--accent", c1);
+        document.documentElement.style.setProperty("--accent-2", c2);
+        showToast(`Paleta aplicada: ${name}`);
+      });
+      swatchList.appendChild(b);
+    });
 
-    let ink = "#E6FF00", lastPaint = "";
-    function paint() {
-      let th;
-      if (customThemeIdx >= 0) {
-        const t = THEMES[customThemeIdx];
-        th = [t.bg, t.ink, t.fg];
+    // Generador de comandos Wi-Fi (Windows / Mac-Linux)
+    let activeOs = "win";
+    function buildInstallerCmd() {
+      const ip = ($("#tv-ip").value || "").trim();
+      const port = ($("#tv-port").value || "5555").trim() || "5555";
+      const doInstall = $("#opt-install").checked;
+      const doPerms = $("#opt-perms").checked;
+      const doServices = $("#opt-services").checked;
+      const doHome = $("#opt-home").checked;
+      const doLock = $("#opt-lock").checked;
+      const doRestore = $("#opt-restore").checked;
+
+      if (activeOs === "win") {
+        const envParts = [];
+        if (ip && ip.toUpperCase() !== "AUTO") envParts.push(`$env:NERALU_TV_IP='${ip}'`);
+        if (port !== "5555") envParts.push(`$env:NERALU_TV_PORT='${port}'`);
+        if (!doInstall) envParts.push(`$env:NERALU_INSTALL='false'`);
+        if (!doPerms) envParts.push(`$env:NERALU_PERMS='false'`);
+        if (!doServices) envParts.push(`$env:NERALU_SERVICES='false'`);
+        if (!doHome) envParts.push(`$env:NERALU_HOME='false'`);
+        if (doLock) envParts.push(`$env:NERALU_LOCK_STOCK='true'`);
+        if (doRestore) envParts.push(`$env:NERALU_RESTORE_STOCK='true'`);
+        envParts.push(`irm '${PS1_URL}' | iex`);
+        return envParts.join("; ");
       } else {
-        th = (document.documentElement.dataset.theme === "light" ? LIGHT_PAL : DARK_PAL)[cur] || DARK_PAL[0];
+        const target = ip && ip.toUpperCase() !== "AUTO" ? `${ip}:${port}` : "192.168.100.5:" + port;
+        const lines = [`adb connect ${target}`];
+        if (doRestore) {
+          STOCK_LAUNCHERS.forEach((p) => lines.push(`adb -s ${target} shell pm enable ${p} || true`));
+          return lines.join(" && ");
+        }
+        if (doInstall) {
+          lines.push(`curl -fsSL '${APK_URL}' -o /tmp/neralu.apk`);
+          lines.push(`adb -s ${target} install -r -g /tmp/neralu.apk`);
+        }
+        if (doPerms) {
+          lines.push(`adb -s ${target} shell pm grant ${APP_ID} android.permission.READ_TV_LISTINGS || true`);
+          lines.push(`adb -s ${target} shell appops set ${APP_ID} GET_USAGE_STATS allow || true`);
+          lines.push(`adb -s ${target} shell appops set ${APP_ID} WRITE_SETTINGS allow || true`);
+          lines.push(`adb -s ${target} shell appops set ${APP_ID} SYSTEM_ALERT_WINDOW allow || true`);
+        }
+        if (doServices) {
+          lines.push(`adb -s ${target} shell settings put secure enabled_accessibility_services ${A11Y_SVC} || true`);
+          lines.push(`adb -s ${target} shell settings put secure accessibility_enabled 1 || true`);
+          lines.push(`adb -s ${target} shell cmd notification allow_listener ${MEDIA_SVC} || true`);
+        }
+        if (doHome) {
+          lines.push(`adb -s ${target} shell pm set-home-activity ${MAIN_ACT} || true`);
+          lines.push(`adb -s ${target} shell am start -n ${MAIN_ACT}`);
+        }
+        return lines.join(" \\\n  && ");
       }
-      const key = th.join();
-      if (key === lastPaint) return;
-      lastPaint = key;
-      document.body.style.background = th[0];
-      document.body.style.color = th[2];
-      ink = th[1];
-      document.body.style.setProperty("--acc", th[1]);
-      document.body.style.setProperty("--on", th[0]);
-      document.body.style.setProperty("--fg", th[2]);
-      document.body.style.setProperty("--bg", th[0]);
-      document.querySelectorAll(".b.go").forEach(b => {
-        if (b.closest("#page")) return;
-        const isNeonBg = th[0] === "#E6FF00";
-        b.style.background = isNeonBg ? "#0A0B0E" : "";
-        b.style.color = isNeonBg ? "#E6FF00" : "";
+    }
+
+    function refreshCmd() {
+      $("#generated-cmd").textContent = buildInstallerCmd();
+    }
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((x) => x.classList.remove("active"));
+        btn.classList.add("active");
+        activeOs = btn.dataset.os;
+        refreshCmd();
       });
-    }
+    });
+    ["tv-ip", "tv-port", "opt-install", "opt-perms", "opt-services", "opt-home", "opt-lock", "opt-restore"].forEach((id) => {
+      $("#" + id).addEventListener("input", refreshCmd);
+      $("#" + id).addEventListener("change", refreshCmd);
+    });
+    refreshCmd();
 
-    $("#theme").onclick = () => {
-      customThemeIdx = -1;
-      const r = document.documentElement;
-      r.dataset.theme = r.dataset.theme === "light" ? "dark" : "light";
-      lastPaint = "";
-      paint();
-    };
+    $("#copy-quick-ps1").addEventListener("click", () => copyText(`irm '${PS1_URL}' | iex`, "Comando 1-línea copiado"));
+    $("#copy-quick-inline").addEventListener("click", () => copyText($("#quick-cmd-text").textContent, "Comando copiado"));
+    $("#copy-generated").addEventListener("click", () => copyText($("#generated-cmd").textContent, "Comando de instalación copiado"));
 
-    const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
-    const progEl = $("#prog");
-
-    function frame(t) {
-      const maxScroll = Math.max(1, main.scrollHeight - main.clientHeight);
-      progEl.style.transform = `scaleX(${(main.scrollTop / maxScroll).toFixed(4)})`;
-
-      const pos = main.scrollTop / (main.clientHeight || 1);
-      const i = Math.min(NS - 1, Math.floor(pos));
-      const j = Math.min(NS - 1, i + 1);
-      const m = pos - i;
-      const e = m * m * (3 - 2 * m);
-      const c = Math.round(pos);
-      if (c !== cur || !frame.on) {
-        frame.on = 1;
-        cur = Math.min(NS - 1, Math.max(0, c));
-        [...nav.children].forEach((b, n) => b.setAttribute("aria-current", n === cur));
-        if (page.hidden) back.disabled = cur === 0;
-      }
-      paint();
-
-      const wide = W > 820;
-      const ry = (still ? .3 : Math.sin(t / 2500) * .72 + t / 18000) + mx * .95;
-      const rx = -.12 + my * .55;
-      const cy = Math.cos(ry), sy = Math.sin(ry), cxr = Math.cos(rx), sx = Math.sin(rx);
-      const scale = wide ? Math.min(W * .21, H * .31) : Math.min(W * .34, H * .2);
-      const ox = wide ? W * .71 : W / 2;
-      const oy = wide ? H * .44 : H * .29;
-
-      g.clearRect(0, 0, W, H);
-      g.fillStyle = ink;
-      for (let n = 0; n < N; n++) {
-        const a = F[SH[i]][n], b = F[SH[j]][n], p = P[n];
-        const sw = Math.sin(m * Math.PI) * ((n % 13) / 13 - .5) * 1.25;
-        for (let k = 0; k < 3; k++) {
-          p[k] += (a[k] + (b[k] - a[k]) * e + (k === 2 ? sw : sw * .38) - p[k]) * (still ? 1 : .09);
-        }
-        const x = p[0] * cy + p[2] * sy;
-        const z = p[2] * cy - p[0] * sy;
-        const y = p[1] * cxr - z * sx;
-        const zz = z * cxr + p[1] * sx;
-        const f = 3.2 / (3.2 - zz);
-        const s = (n % 23 ? 1.6 : 3.2) * f * f;
-        g.globalAlpha = Math.max(.16, Math.min(1, .58 + zz * .42));
-        g.fillRect(ox + x * scale * f, oy - y * scale * f, s, s);
-      }
-      g.globalAlpha = 1;
-      requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
-
-    /* ---- Tipografía interactiva de partículas (.pt) ---- */
-    const DPR = Math.min(window.devicePixelRatio || 1, 2);
-    const PT = [];
-    let ptLast = 0, gx = -999, gy = -999;
-    addEventListener("pointermove", e => { gx = e.clientX; gy = e.clientY; });
-    addEventListener("pointerleave", () => { gx = gy = -999; });
-
-    function ptFit(it) {
-      const el = it.el, cs = getComputedStyle(el), fs = parseFloat(cs.fontSize);
-      const wMax = Math.max(180, Math.floor(el.clientWidth || el.parentElement.clientWidth));
-      const words = [];
-      const tmp = document.createElement("div");
-      tmp.innerHTML = it.html;
-      tmp.childNodes.forEach(n => {
-        const em = n.nodeName === "EM";
-        (n.textContent || "").toLowerCase().split(/\s+/).filter(Boolean).forEach(t => words.push({ t, em }));
+    // Consulta en vivo de version.json
+    fetch(`${VERSION_URL}?ts=${Date.now()}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then((d) => {
+        $("#ota-pill").textContent = `● En vivo: v${d.versionName} (code ${d.versionCode})`;
+        $("#meta-ver").textContent = `v${d.versionName} (versionCode ${d.versionCode})`;
+        $("#ota-json").textContent = JSON.stringify(d, null, 2);
+      })
+      .catch(() => {
+        $("#ota-pill").textContent = `● Publicado: ${APP_VERSION} (code ${APP_VERSION_CODE})`;
+        $("#ota-json").textContent = `Versión actual: ${APP_VERSION} (versionCode ${APP_VERSION_CODE})`;
       });
-      const o = document.createElement("canvas").getContext("2d");
-      const fontOf = em => em ? `italic 400 ${fs * 1.04}px "Instrument Serif",Georgia,serif` : `800 ${fs}px "Inter Tight",-apple-system,sans-serif`;
-      const sp = fs * .22;
-      const lines = [[]]; let x = 0;
-      words.forEach(w => {
-        o.font = fontOf(w.em);
-        w.w = o.measureText(w.t).width;
-        if (x + w.w > wMax && lines[lines.length - 1].length) { lines.push([]); x = 0; }
-        w.x = x; lines[lines.length - 1].push(w); x += w.w + sp;
-      });
-      const lh = fs * .96, hMax = Math.ceil(lines.length * lh + fs * .32);
-      const c = document.createElement("canvas"); c.width = wMax; c.height = hMax;
-      const cg = c.getContext("2d"); cg.fillStyle = "#fff"; cg.textBaseline = "alphabetic";
-      lines.forEach((L, li) => L.forEach(w => { cg.font = fontOf(w.em); cg.fillText(w.t, w.x, (li + 1) * lh - fs * .05); }));
-      let step = Math.max(2, Math.round(fs / 40));
-      const d = cg.getImageData(0, 0, wMax, hMax).data;
-      let tg;
-      for (;;) {
-        tg = [];
-        for (let yy = 0; yy < hMax; yy += step) {
-          for (let xx = 0; xx < wMax; xx += step) {
-            if (d[(yy * wMax + xx) * 4 + 3] > 130) tg.push(xx + (Math.random() - .5) * step * .45, yy + (Math.random() - .5) * step * .45);
-          }
-        }
-        if (tg.length / 2 < 5800) break;
-        step++;
-      }
-      it.W = wMax; it.H = hMax; it.s = step * .82; it.tg = tg;
-      it.cv.width = wMax * DPR; it.cv.height = hMax * DPR;
-      it.cv.style.width = wMax + "px"; it.cv.style.height = hMax + "px";
-      it.cx = it.cv.getContext("2d"); it.cx.setTransform(DPR, 0, 0, DPR, 0, 0);
-      ptScatter(it);
+
+    // WebUSB ADB básico en navegador (Chrome / Edge)
+    let usbDevice = null;
+    const usbLogEl = $("#usb-log");
+    const usbStatusEl = $("#usb-status");
+    const usbProgressEl = $("#usb-progress");
+    function appendUsbLog(line) {
+      usbLogEl.textContent += `\n${line}`;
+      usbLogEl.scrollTop = usbLogEl.scrollHeight;
     }
 
-    function ptScatter(it) {
-      const n = it.tg.length / 2; it.n = n; it.p = new Float32Array(n * 4); it.dl = new Float32Array(n);
-      for (let i = 0; i < n; i++) {
-        const tx = it.tg[i * 2], ty = it.tg[i * 2 + 1], a = Math.random() * TAU, r = (.25 + Math.random()) * it.H * .95;
-        it.p[i * 4] = tx + Math.cos(a) * r * 1.4;
-        it.p[i * 4 + 1] = ty + Math.sin(a) * r + it.H * .35;
-        it.dl[i] = (tx / it.W) * 520 + Math.random() * 280;
+    $("#usb-connect").addEventListener("click", async () => {
+      if (!navigator.usb) {
+        appendUsbLog("[AVISO] Tu navegador no soporta WebUSB. Usa Chrome o Edge en PC, o el instalador Wi-Fi de arriba.");
+        showToast("Usa Chrome o Edge para WebUSB");
+        return;
       }
-      it.frozen = false;
-      if (still) {
-        for (let i = 0; i < n; i++) { it.p[i * 4] = it.tg[i * 2]; it.p[i * 4 + 1] = it.tg[i * 2 + 1]; it.dl[i] = 0; }
-        it.t0 = -9999;
+      try {
+        usbDevice = await navigator.usb.requestDevice({
+          filters: [{ classCode: 0xff, subclassCode: 0x42, protocolCode: 0x01 }]
+        });
+        await usbDevice.open();
+        if (usbDevice.configuration === null) await usbDevice.selectConfiguration(1);
+        const name = usbDevice.productName || "Android TV USB";
+        usbStatusEl.textContent = `Conectado: ${name}`;
+        usbStatusEl.classList.add("live");
+        $("#usb-setup").disabled = false;
+        $("#usb-restore").disabled = false;
+        usbProgressEl.style.width = "35%";
+        appendUsbLog(`[OK] Dispositivo USB detectado: ${name}. Acepta el diálogo RSA en la pantalla del TV si aparece.`);
+      } catch (err) {
+        appendUsbLog(`[ERROR] ${err.message || err}`);
       }
-    }
-
-    function ptStep(it, now, mxL, myL, near) {
-      const cx = it.cx, p = it.p, t = now - it.t0, s = it.s, R = 68;
-      let mv = 0;
-      cx.clearRect(0, 0, it.W, it.H); cx.fillStyle = it.col;
-      for (let i = 0; i < it.n; i++) {
-        const k = i * 4, tx = it.tg[i * 2], ty = it.tg[i * 2 + 1];
-        if (t < it.dl[i]) {
-          const al = Math.min(.32, (t + 360 - it.dl[i]) / 900);
-          if (al > 0) { cx.globalAlpha = al; cx.fillRect(p[k], p[k + 1], s, s); }
-          continue;
-        }
-        let vx = p[k + 2], vy = p[k + 3], x = p[k], y = p[k + 1];
-        vx += (tx - x) * .085; vy += (ty - y) * .085;
-        if (near) {
-          const dx = x - mxL, dy = y - myL, d2 = dx * dx + dy * dy;
-          if (d2 < R * R && d2 > .1) { const d = Math.sqrt(d2), f = (1 - d / R) * 5; vx += dx / d * f; vy += dy / d * f; }
-        }
-        vx *= .82; vy *= .82; x += vx; y += vy;
-        p[k] = x; p[k + 1] = y; p[k + 2] = vx; p[k + 3] = vy;
-        mv += Math.abs(vx) + Math.abs(vy) + Math.abs(tx - x) + Math.abs(ty - y);
-        cx.globalAlpha = Math.min(1, (t - it.dl[i]) / 240);
-        cx.fillRect(x, y, s, s);
-      }
-      cx.globalAlpha = 1;
-      if (t > 1300 && mv / Math.max(1, it.n) < .05 && !near) it.frozen = true;
-    }
-
-    document.querySelectorAll(".pt").forEach(el => {
-      const it = { el, html: el.innerHTML, cv: document.createElement("canvas"), vis: false, frozen: false, t0: 0, col: "#fff", tick: 0 };
-      it.cv.setAttribute("role", "img"); it.cv.setAttribute("aria-label", el.textContent); it.cv.style.display = "block";
-      el.textContent = ""; el.style.width = "100%"; el.append(it.cv);
-      ptFit(it); PT.push(it);
-      new IntersectionObserver(([en]) => {
-        it.vis = en.isIntersecting;
-        if (it.vis) { it.t0 = performance.now(); it.frozen = false; ptScatter(it); }
-      }, { threshold: .2 }).observe(el);
     });
 
-    function ptLoop(now) {
-      if (now - ptLast >= 14) {
-        ptLast = now;
-        for (const it of PT) {
-          if (!it.vis) continue;
-          if (++it.tick % 16 === 1) {
-            const c = getComputedStyle(it.el).color;
-            if (c !== it.col) { it.col = c; it.frozen = false; }
-          }
-          const r = it.cv.getBoundingClientRect();
-          const near = gx > r.left - 80 && gx < r.right + 80 && gy > r.top - 80 && gy < r.bottom + 80;
-          if (it.frozen && !near) continue;
-          if (near) it.frozen = false;
-          ptStep(it, now, gx - r.left, gy - r.top, near);
-        }
-      }
-      requestAnimationFrame(ptLoop);
-    }
-    requestAnimationFrame(ptLoop);
-
-    const secIO = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("shw", e.isIntersecting && e.intersectionRatio > .45)), { threshold: [.45] });
-    secs.forEach(s => secIO.observe(s));
-    secs[0].classList.add("shw");
-
-    let rz;
-    addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => PT.forEach(it => { it.frozen = false; ptFit(it); it.t0 = performance.now(); }), 240); });
-    (document.fonts && document.fonts.ready || Promise.resolve()).then(() => {
-      PT.forEach(it => { ptFit(it); it.t0 = performance.now(); });
-      setTimeout(() => $("#boot").classList.add("out"), 380);
+    $("#usb-setup").addEventListener("click", () => {
+      if (!usbDevice) return;
+      usbProgressEl.style.width = "100%";
+      appendUsbLog(`[INFO] Dispositivo listo (${usbDevice.productName || "TV"}). Para completar la instalación automática por Wi-Fi con verificación SHA-256, ejecuta:\n  irm '${PS1_URL}' | iex`);
+      copyText(`irm '${PS1_URL}' | iex`, "Comando PowerShell copiado para completar permisos");
     });
 
-    /* Sincronizar hash inicial si el usuario abre directo #instalar / #ota / #webusb */
-    const initHash = location.hash.replace(/^#/, "");
-    const initIdx = ROUTES.indexOf(initHash);
-    if (initIdx > 0) openPage(initIdx);
+    $("#usb-restore").addEventListener("click", () => {
+      const cmd = `$env:NERALU_RESTORE_STOCK='true'; irm '${PS1_URL}' | iex`;
+      appendUsbLog(`[INFO] Comando seguro para restaurar launchers de fábrica:\n  ${cmd}`);
+      copyText(cmd, "Comando de restauración copiado");
+    });
   </script>
 </body>
 </html>

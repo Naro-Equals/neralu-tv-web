@@ -1,11 +1,11 @@
-# Neralu TV Launcher v2.2.2 - Instalador Automatico Wi-Fi para Windows PowerShell 5.1 / 7+
+# Neralu TV Launcher v2.2.3 - Instalador Automatico Wi-Fi para Windows PowerShell 5.1 / 7+
 # Ejecucion en 1 sola linea:
-#   irm 'https://naro-equals.github.io/neralu-tv-web/install-tv.ps1?v=2.2.2' | iex
+#   irm 'https://naro-equals.github.io/neralu-tv-web/install-tv.ps1?v=2.2.3' | iex
 
 $ErrorActionPreference = 'Continue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$appVersion = '2.2.2'
+$appVersion = '2.2.3'
 $appId      = 'com.MundoN.NeraluTVLauncher'
 $mainAct    = 'com.MundoN.NeraluTVLauncher/com.MundoN.NeraluTVLauncher.MainActivity'
 $a11y       = 'com.MundoN.NeraluTVLauncher/com.MundoN.NeraluTVLauncher.system.NeraluRemoteAccessibilityService'
@@ -179,7 +179,7 @@ if ($doRestore) {
 if ($doInstall) {
     $forceInstall = ($env:NERALU_FORCE_INSTALL -eq 'true')
     $manifestUrl = 'https://naro-equals.github.io/neralu-tv-web/version.json?ts=' + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-    $remoteCode = 6
+    $remoteCode = 7
     try {
         $manifest = Invoke-RestMethod -UseBasicParsing -Uri $manifestUrl -TimeoutSec 8
         if ($manifest.versionCode) { $remoteCode = [int]$manifest.versionCode }

@@ -1,8 +1,8 @@
 {
-  "versionCode": 6,
-  "versionName": "2.2.2",
-  "apkUrl": "https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-v2.2.2-release.apk",
-  "changelogEs": "Vidrio esmerilado borroso estilo Apple tvOS (60 fps en Android 9–16), portadas en movimiento suave Ken Burns, botones Hero corregidos, pestañas Seguir viendo · Pendientes · Recomendados (Netflix, YouTube, Movio, Prime, Claro TV) y botón Actualizar visible solo cuando hay versión nueva.",
-  "changelogEn": "Apple tvOS frosted blur (60 fps on Android 9–16), smooth Ken Burns poster motion, fixed Hero buttons, Continue Watching · Watchlist · Recommended TV channels tabs, and smart Update button shown only when an update is available.",
-  "sha256": "f74d2ad1230a61d427fd062dcb188bcac7d5174b636ea9f792c99f846d1d9d85"
+  "versionCode": 7,
+  "versionName": "2.2.3",
+  "apkUrl": "https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-v2.2.3-release.apk",
+  "changelogEs": "Auto-limpieza de títulos basura (Neralu TV / Tus apps) y filtro estricto solo apps de video, Hero sin recorte superior, ajustes más limpios, recopilatorio local de uso y fallos (con opción a desactivar), login con correo o Google para sincronizar todos tus TVs y web renovada sin partículas.",
+  "changelogEn": "Auto-purge polluted launcher titles and strict video-only filtering, fixed Hero top margin, cleaner Settings, opt-out Usage & Fault Diagnostics collector, Email/Google multi-TV Cloud Sync login, and clean particle-free web portal.",
+  "sha256": "02b6c5987fb28ad72cd22e00420a8ea70ba47c404429e1fbab2848851f1e44d6"
 }
