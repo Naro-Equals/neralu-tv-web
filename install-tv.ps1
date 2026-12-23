@@ -1,11 +1,11 @@
-# Neralu TV Launcher v2.2.0 - Instalador Automatico Wi-Fi para Windows PowerShell 5.1 / 7+
+# Neralu TV Launcher v2.2.1 - Instalador Automatico Wi-Fi para Windows PowerShell 5.1 / 7+
 # Ejecucion en 1 sola linea:
-#   irm https://naro-equals.github.io/neralu-tv-web/install-tv.ps1 | iex
+#   irm 'https://naro-equals.github.io/neralu-tv-web/install-tv.ps1?v=2.2.1' | iex
 
 $ErrorActionPreference = 'Continue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$appVersion = '2.2.0'
+$appVersion = '2.2.1'
 $appId      = 'com.MundoN.NeraluTVLauncher'
 $mainAct    = 'com.MundoN.NeraluTVLauncher/com.MundoN.NeraluTVLauncher.MainActivity'
 $a11y       = 'com.MundoN.NeraluTVLauncher/com.MundoN.NeraluTVLauncher.system.NeraluRemoteAccessibilityService'
@@ -21,6 +21,7 @@ $doHome     = if ($env:NERALU_DO_HOME)     { $env:NERALU_DO_HOME -eq 'true' } el
 $doLock     = if ($env:NERALU_DO_LOCK)     { $env:NERALU_DO_LOCK -eq 'true' } else { $false }
 $doRestore  = if ($env:NERALU_DO_RESTORE)  { $env:NERALU_DO_RESTORE -eq 'true' } else { $false }
 
+# Nunca desactiva Couch TV ni Claro TV: solo launchers stock de fabrica (y 100% reversible)
 $stockPkgs = @(
     'com.google.android.apps.tv.launcherx',
     'com.google.android.tvlauncher',
@@ -159,8 +160,9 @@ if ($deviceState -ne 'device') {
 }
 
 $tvModel = (& $adb -s $target shell getprop ro.product.model 2>$null | Out-String).Trim()
+$androidRel = (& $adb -s $target shell getprop ro.build.version.release 2>$null | Out-String).Trim()
 if ($tvModel) {
-    Write-Host "[OK] Conectado a $tvModel ($target)" -ForegroundColor Green
+    Write-Host "[OK] Conectado a $tvModel (Android $androidRel) en $target" -ForegroundColor Green
 }
 
 if ($doRestore) {
@@ -173,48 +175,108 @@ if ($doRestore) {
     return
 }
 
-# 3) Descargar y verificar APK real v2.2.0
+# 3) Verificar automaticamente version.json en GitHub Pages vs version instalada en el TV
 if ($doInstall) {
-    $apkFile = Join-Path $env:TEMP "Neralu-TV-Launcher-v$appVersion-release.apk"
-    $downloadUri = if ($apkUrl -match '\?') { "${apkUrl}&v=$appVersion" } else { "${apkUrl}?v=$appVersion" }
-    Write-Host "[3/5] Descargando APK oficial v$appVersion..." -ForegroundColor Cyan
-    Invoke-WebRequest -UseBasicParsing -Uri $downloadUri -OutFile $apkFile
-    $size = (Get-Item $apkFile).Length
-    if ($size -lt 10000000) {
-        Write-Host "ERROR: APK descargado invalido ($size bytes). Verifica tu conexion a Internet." -ForegroundColor Red
-        return
-    }
-    Write-Host ("[3/5] Instalando APK v$appVersion (" + [math]::Round($size / 1MB, 1) + ' MB) en el TV...') -ForegroundColor Cyan
-    & $adb -s $target install -r -g $apkFile
-    if ($LASTEXITCODE -ne 0) {
-        & $adb -s $target install -r $apkFile
-    }
-    $pkgPath = (& $adb -s $target shell pm path $appId 2>$null | Out-String).Trim()
-    if (-not ($pkgPath -match 'package:')) {
-        Write-Host "ERROR: No se pudo instalar $appId en el televisor." -ForegroundColor Red
-        return
-    }
-    $verInfo = (& $adb -s $target shell dumpsys package $appId 2>$null | Select-String 'versionName=' | Select-Object -First 1)
-    if ($verInfo) {
-        Write-Host ("[OK] Verificado en TV: " + $verInfo.Line.Trim()) -ForegroundColor Green
+    $forceInstall = ($env:NERALU_FORCE_INSTALL -eq 'true')
+    $manifestUrl = 'https://naro-equals.github.io/neralu-tv-web/version.json?ts=' + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+    $remoteCode = 5
+    try {
+        $manifest = Invoke-RestMethod -UseBasicParsing -Uri $manifestUrl -TimeoutSec 8
+        if ($manifest.versionCode) { $remoteCode = [int]$manifest.versionCode }
+        if ($manifest.versionName) { $appVersion = [string]$manifest.versionName }
+        if (-not $env:NERALU_APK_URL -and $manifest.apkUrl) { $apkUrl = [string]$manifest.apkUrl }
+    } catch {}
+
+    $tvDump = (& $adb -s $target shell dumpsys package $appId 2>$null | Out-String)
+    $tvCode = 0
+    $tvName = ''
+    if ($tvDump -match 'versionCode=(\d+)') { $tvCode = [int]$Matches[1] }
+    if ($tvDump -match 'versionName=([^\s]+)') { $tvName = $Matches[1].Trim() }
+
+    $needsApkPush = $forceInstall -or ($tvCode -lt $remoteCode)
+    if (-not $needsApkPush) {
+        Write-Host "[3/5] Tu TV ya esta actualizado en v$tvName (code $tvCode >= $remoteCode). Omitiendo descarga duplicada." -ForegroundColor Green
+    } else {
+        if ($tvCode -gt 0) {
+            Write-Host "[3/5] Actualizacion detectada: TV tiene v$tvName (code $tvCode) -> enviando v$appVersion (code $remoteCode)..." -ForegroundColor Yellow
+        } else {
+            Write-Host "[3/5] Instalacion nueva: descargando APK oficial v$appVersion..." -ForegroundColor Cyan
+        }
+        $apkFile = Join-Path $env:TEMP "Neralu-TV-Launcher-v$appVersion-release.apk"
+        $downloadUri = if ($apkUrl -match '\?') { "${apkUrl}&v=$appVersion" } else { "${apkUrl}?v=$appVersion" }
+        Invoke-WebRequest -UseBasicParsing -Uri $downloadUri -OutFile $apkFile
+        $size = (Get-Item $apkFile).Length
+        if ($size -lt 10000000) {
+            Write-Host "ERROR: APK descargado invalido ($size bytes). Verifica tu conexion a Internet." -ForegroundColor Red
+            return
+        }
+        Write-Host ("[3/5] Enviando e instalando APK v$appVersion (" + [math]::Round($size / 1MB, 1) + ' MB) en el TV...') -ForegroundColor Cyan
+        $installOut = (& $adb -s $target install -r -g $apkFile 2>&1 | Out-String)
+        if ($installOut -notmatch 'Success' -and $installOut -notmatch 'INSTALL_FAILED_UPDATE_INCOMPATIBLE') {
+            $installOut = (& $adb -s $target install -r $apkFile 2>&1 | Out-String)
+        }
+
+        if ($installOut -match 'INSTALL_FAILED_UPDATE_INCOMPATIBLE') {
+            Write-Host '[AVISO] La version anterior tiene una firma distinta (INSTALL_FAILED_UPDATE_INCOMPATIBLE).' -ForegroundColor Yellow
+            Write-Host '[Anti-Brick] Asegurando launchers de fabrica antes de migrar firma (1 sola vez)...' -ForegroundColor Yellow
+            foreach ($p in $stockPkgs) {
+                & $adb -s $target shell pm enable $p 2>$null | Out-Null
+            }
+            Write-Host '[3/5] Desinstalando firma antigua y reinstalando v2.2.1 limpio...' -ForegroundColor Yellow
+            & $adb -s $target uninstall $appId 2>&1 | Out-Null
+            $installOut = (& $adb -s $target install -g $apkFile 2>&1 | Out-String)
+            if ($installOut -notmatch 'Success') {
+                $installOut = (& $adb -s $target install $apkFile 2>&1 | Out-String)
+            }
+        }
+
+        if ($installOut -notmatch 'Success') {
+            Write-Host 'ERROR CRITICO: adb install fallo y se detuvo el instalador (NO se aplicaron pasos 4 y 5).' -ForegroundColor Red
+            Write-Host $installOut.Trim() -ForegroundColor Red
+            return
+        }
+
+        $verifyDump = (& $adb -s $target shell dumpsys package $appId 2>$null | Out-String)
+        $finalCode = 0
+        $finalName = ''
+        if ($verifyDump -match 'versionCode=(\d+)') { $finalCode = [int]$Matches[1] }
+        if ($verifyDump -match 'versionName=([^\s]+)') { $finalName = $Matches[1].Trim() }
+        if ($finalCode -lt $remoteCode) {
+            Write-Host "ERROR CRITICO: El TV sigue en v$finalName (code $finalCode) en lugar de v$appVersion (code $remoteCode). Abortando." -ForegroundColor Red
+            return
+        }
+        Write-Host "[OK] Verificado en TV: versionName=$finalName (versionCode=$finalCode)" -ForegroundColor Green
     }
 }
 
-# 4) Aplicar permisos y servicios (silenciando avisos de versiones Android que no tengan algun permiso)
+# 4) Aplicar TODOS los permisos compatibles (incluye READ_TV_LISTINGS + anti-cierre Xiaomi/TCL + coexistencia Couch TV)
 if ($doPerms) {
-    Write-Host '[4/5] Aplicando permisos automaticos compatibles con tu Android TV...' -ForegroundColor Cyan
+    Write-Host '[4/5] Aplicando permisos TV completos (Seguir viendo, EPG, anti-cierre OEM)...' -ForegroundColor Cyan
     & $adb -s $target shell appops set $appId GET_USAGE_STATS allow 2>$null | Out-Null
     & $adb -s $target shell appops set $appId WRITE_SETTINGS allow 2>$null | Out-Null
     & $adb -s $target shell appops set $appId SYSTEM_ALERT_WINDOW allow 2>$null | Out-Null
     & $adb -s $target shell appops set $appId ACCESS_RESTRICTED_SETTINGS allow 2>$null | Out-Null
+    & $adb -s $target shell appops set $appId AUTO_START allow 2>$null | Out-Null
+    & $adb -s $target shell appops set $appId RUN_IN_BACKGROUND allow 2>$null | Out-Null
+    & $adb -s $target shell appops set $appId RUN_ANY_IN_BACKGROUND allow 2>$null | Out-Null
+    & $adb -s $target shell dumpsys deviceidle whitelist "+$appId" 2>$null | Out-Null
     & $adb -s $target shell pm grant $appId android.permission.WRITE_SECURE_SETTINGS 2>$null | Out-Null
     & $adb -s $target shell pm grant $appId android.permission.POST_NOTIFICATIONS 2>$null | Out-Null
+    & $adb -s $target shell pm grant $appId android.permission.READ_TV_LISTINGS 2>$null | Out-Null
     & $adb -s $target shell pm grant $appId com.android.providers.tv.permission.READ_EPG_DATA 2>$null | Out-Null
     & $adb -s $target shell pm grant $appId com.android.providers.tv.permission.WRITE_EPG_DATA 2>$null | Out-Null
 }
 
 if ($doServices) {
-    & $adb -s $target shell settings put secure enabled_accessibility_services $a11y 2>$null | Out-Null
+    # Coexistencia segura: conserva servicios ya activos (ej. Couch TV) y anexa Neralu TV sin sobrescribirlos
+    $curA11y = (& $adb -s $target shell settings get secure enabled_accessibility_services 2>$null | Out-String).Trim()
+    $a11yList = @()
+    if ($curA11y -and $curA11y -ne 'null') {
+        $a11yList = @($curA11y -split ':' | Where-Object { $_ -and $_.Trim() -ne '' })
+    }
+    if ($a11yList -notcontains $a11y) { $a11yList += $a11y }
+    $mergedA11y = ($a11yList -join ':')
+    & $adb -s $target shell settings put secure enabled_accessibility_services $mergedA11y 2>$null | Out-Null
     & $adb -s $target shell settings put secure accessibility_enabled 1 2>$null | Out-Null
     & $adb -s $target shell cmd notification allow_listener $media 2>$null | Out-Null
 }
@@ -229,7 +291,7 @@ if ($doHome) {
 if ($doLock) {
     $check = (& $adb -s $target shell pm path $appId 2>$null | Out-String)
     if ($check -match 'package:') {
-        Write-Host '[Anti-Brick OK] Desactivando launcher stock de forma reversible...' -ForegroundColor Yellow
+        Write-Host '[Anti-Brick OK] Desactivando launcher stock de forma reversible (Couch TV y Claro TV intactos)...' -ForegroundColor Yellow
         foreach ($p in $stockPkgs) {
             & $adb -s $target shell pm disable-user --user 0 $p 2>$null | Out-Null
         }
@@ -240,6 +302,25 @@ if ($doHome) {
     & $adb -s $target shell am start -n $mainAct 2>$null | Out-Null
 }
 
+# Diagnostico final en vivo del televisor (permisos + apps detectadas)
+Write-Host ''
+Write-Host '=== Diagnostico de permisos en tu TV ===' -ForegroundColor Cyan
+$opsOut = (& $adb -s $target shell appops get $appId 2>$null | Out-String)
+$usageOk = if ($opsOut -match 'GET_USAGE_STATS:\s*allow') { 'OK' } else { 'Revisar' }
+$writeOk = if ($opsOut -match 'WRITE_SETTINGS:\s*allow') { 'OK' } else { 'Revisar' }
+$overOk  = if ($opsOut -match 'SYSTEM_ALERT_WINDOW:\s*allow') { 'OK' } else { 'Revisar' }
+$a11yNow = (& $adb -s $target shell settings get secure enabled_accessibility_services 2>$null | Out-String).Trim()
+$a11yOk  = if ($a11yNow -match [regex]::Escape($appId)) { 'OK' } else { 'Revisar' }
+$pkgsOut = (& $adb -s $target shell pm list packages 2>$null | Out-String)
+$detectedApps = @()
+if ($pkgsOut -match 'youtube|smarttube') { $detectedApps += 'YouTube' }
+if ($pkgsOut -match 'movio') { $detectedApps += 'Movio' }
+if ($pkgsOut -match 'claro|com\.dla\.android') { $detectedApps += 'Claro TV/Video' }
+if ($pkgsOut -match 'couchtv') { $detectedApps += 'Couch TV (coexistencia segura OK)' }
+Write-Host "  GET_USAGE_STATS: $usageOk | WRITE_SETTINGS: $writeOk | OVERLAY: $overOk | ACCESIBILIDAD: $a11yOk" -ForegroundColor Green
+if ($detectedApps.Count -gt 0) {
+    Write-Host ("  Apps detectadas en tu TV: " + ($detectedApps -join ', ')) -ForegroundColor Cyan
+}
 Write-Host ''
 Write-Host "LISTO! Neralu TV Launcher v$appVersion instalado y ejecutandose en $target." -ForegroundColor Green
 Write-Host 'Consejo: en la pantalla de Inicio del TV, pulsa "Sincronizar videos TV" y acepta el aviso USB una sola vez.' -ForegroundColor Cyan
