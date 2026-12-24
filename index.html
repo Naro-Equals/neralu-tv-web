@@ -1,827 +1,901 @@
-<!DOCTYPE html>
-<html lang="es" data-theme="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Neralu TV Launcher v2.2.3 · MundoN</title>
-  <meta name="description" content="Neralu TV Launcher para Android TV y Google TV: interfaz Apple Liquid Glass, Seguir viendo y Recomendados solo de video, sincronización con cuenta e instalador Wi-Fi en 1 clic." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #080a10;
-      --bg-elev: rgba(20, 24, 36, 0.78);
-      --bg-card: rgba(24, 29, 44, 0.72);
-      --bg-soft: rgba(255, 255, 255, 0.05);
-      --border: rgba(255, 255, 255, 0.12);
-      --border-strong: rgba(255, 255, 255, 0.22);
-      --text: #f5f7fc;
-      --text-dim: #a5b0c7;
-      --accent: #3888ff;
-      --accent-2: #ff3e8a;
-      --green: #30d158;
-      --amber: #ffb340;
-      --red: #ff453a;
-      --radius: 20px;
-      --radius-sm: 12px;
-      --shadow: 0 20px 50px rgba(0, 0, 0, 0.38);
-    }
-    html[data-theme="light"] {
-      --bg: #f3f5fa;
-      --bg-elev: rgba(255, 255, 255, 0.86);
-      --bg-card: rgba(255, 255, 255, 0.92);
-      --bg-soft: rgba(15, 23, 42, 0.05);
-      --border: rgba(15, 23, 42, 0.10);
-      --border-strong: rgba(15, 23, 42, 0.20);
-      --text: #0f172a;
-      --text-dim: #475569;
-      --shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background:
-        radial-gradient(900px 520px at 12% -10%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 65%),
-        radial-gradient(760px 480px at 90% 0%, color-mix(in srgb, var(--accent-2) 14%, transparent), transparent 65%),
-        var(--bg);
-      color: var(--text);
-      line-height: 1.55;
-      min-height: 100vh;
-      -webkit-font-smoothing: antialiased;
-    }
-    a { color: inherit; text-decoration: none; }
-    code, pre { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Neralu TV Launcher — MundoN</title>
+<meta name="description" content="Launcher minimalista sin anuncios para Android TV y Google TV. Instalador automático multi-TV por Wi-Fi, Seguir viendo real, temas Liquid Glass y sincronización en la nube.">
+<meta name="theme-color" content="#080B14">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-neralu.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700;800&family=Instrument+Serif:ital@1&display=swap">
+<style>
+/* Neralu TV v2.2.4 — Escultura 3D fija de partículas + 7 pantallas editoriales + páginas de vidrio */
+:root{--ink:#080B14;--ice:#F4F7FC;--neon:#E6FF00;--blue:#1A7BFF;--mag:#FF2E7E;--amb:#FF9500;--bg:var(--ink);--fg:var(--ice);--acc:var(--neon);--on:var(--ink);--sheet:#101522f2;color-scheme:dark}
+:root[data-theme=light]{--bg:#EEF3FA;--fg:#0B1120;--sheet:#ffffffe6;color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:"Inter Tight",-apple-system,BlinkMacSystemFont,sans-serif;overflow:hidden;transition:background .55s ease,color .4s ease}
+#gl{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+main::-webkit-scrollbar{display:none}
+section{min-height:100%;height:100%;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:14px;padding:86px max(20px,6vw) calc(104px + env(safe-area-inset-bottom,0px))}
+h1,h2{margin:0;font-weight:800;text-transform:lowercase;letter-spacing:-.055em;line-height:.88;font-size:clamp(46px,min(10.5vw,16vh),156px);text-wrap:balance;width:100%}
+h1{font-size:clamp(46px,min(8.2vw,14.5vh),134px)}
+em{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:-.02em}
+section p{margin:0;max-width:44ch;font-size:clamp(15px,1.45vw,19px);line-height:1.48;opacity:.82}
+small{font-size:12.5px;opacity:.68}
+.b{min-height:48px;padding:0 22px;border-radius:99px;border:1px solid color-mix(in srgb,currentColor 28%,transparent);background:color-mix(in srgb,var(--bg) 35%,transparent);backdrop-filter:blur(10px);color:inherit;font:600 14.5px "Inter Tight",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .2s,background .25s,color .25s,border-color .25s}
+.b:hover{border-color:color-mix(in srgb,currentColor 55%,transparent)}
+.b.go{background:var(--acc);color:var(--on);border-color:transparent;box-shadow:0 8px 28px color-mix(in srgb,var(--acc) 26%,transparent)}
+.b.go:hover{filter:brightness(1.06)}
+.b[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:transparent}
+.b:disabled{opacity:.4;cursor:not-allowed}
+header{position:fixed;z-index:5;top:calc(14px + env(safe-area-inset-top,0px));left:max(20px,6vw);right:max(16px,3vw);display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:800;letter-spacing:-.02em;transition:background .35s,padding .35s}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;font-size:17px}
+.brand img{width:30px;height:30px;border-radius:9px;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+.vbadge{font:600 11.5px "Inter Tight",sans-serif;padding:4px 10px;border-radius:99px;border:1px solid color-mix(in srgb,currentColor 22%,transparent);background:color-mix(in srgb,var(--fg) 8%,transparent);opacity:.9;letter-spacing:.02em}
+.hright{display:flex;align-items:center;gap:8px}
+.hright .b{min-height:38px;padding:0 14px;font-size:13px}
+.glass{background:color-mix(in srgb,var(--bg) 56%,transparent);backdrop-filter:blur(22px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);border:1px solid color-mix(in srgb,var(--fg) 15%,transparent)}
+nav{position:fixed;z-index:4;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:76px;right:12px;margin:auto;width:fit-content;max-width:calc(100% - 88px);display:flex;gap:2px;padding:5px;border-radius:99px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{border:0;background:none;color:var(--fg);font:500 13px "Inter Tight",sans-serif;min-height:40px;padding:0 13px;border-radius:99px;cursor:pointer;white-space:nowrap;transition:.25s}
+nav button[aria-current=true]{background:var(--acc);color:var(--on);font-weight:700}
+#back{position:fixed;z-index:6;left:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:52px;height:52px;border-radius:50%;color:var(--fg);font-size:28px;line-height:1;cursor:pointer;display:grid;place-items:center}
+#back:disabled{opacity:.28;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+dl{margin:0;width:100%}
+dl div{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--fg) 15%,transparent)}
+dt{font-weight:600}
+dd{margin:0;text-align:right;opacity:.75;word-break:break-word}
+h4{margin:16px 0 -4px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;opacity:.62}
+.in{width:100%;min-height:46px;border-radius:14px;border:1px solid color-mix(in srgb,var(--fg) 25%,transparent);background:color-mix(in srgb,var(--fg) 5%,transparent);color:inherit;font:500 15px "Inter Tight",sans-serif;padding:0 14px}
+.in:focus{outline:2px solid var(--acc);outline-offset:1px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;width:100%}
+.field{display:flex;flex-direction:column;gap:6px}
+label.fl{font-size:12.5px;opacity:.72;font-weight:500}
+.steps{margin:0;padding:0;list-style:none;width:100%;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:2px 10px;padding:11px 0;border-bottom:1px solid color-mix(in srgb,var(--fg) 14%,transparent)}
+.steps li:before{content:counter(s);grid-row:span 2;font:italic 28px 'Instrument Serif',Georgia,serif;color:var(--acc);line-height:1}
+.steps span{opacity:.74;font-size:14.5px;line-height:1.45}
+.q{border-left:2px solid var(--acc);padding:2px 0 2px 14px}
+.q p{margin:0 0 4px!important}
+details{width:100%;border-bottom:1px solid color-mix(in srgb,var(--fg) 15%,transparent);padding:11px 0}
+summary{cursor:pointer;font-weight:600;font-size:15.5px}
+details p{margin-top:8px;opacity:.78;font-size:14.5px}
+pre.code{margin:0;width:100%;padding:14px 16px;border-radius:16px;background:rgba(4,7,14,.62);border:1px solid color-mix(in srgb,var(--fg) 16%,transparent);color:#E2ECFF;font:500 12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre-wrap;word-break:break-word;max-height:240px}
+:root[data-theme=light] pre.code{background:#0F172A;color:#E2ECFF}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;font:600 12px "Inter Tight",sans-serif;border:1px solid color-mix(in srgb,var(--fg) 20%,transparent);background:color-mix(in srgb,var(--fg) 6%,transparent)}
+.pill.ok{border-color:#22c55e88;color:#4ade80;background:#22c55e18}
+:root[data-theme=light] .pill.ok{color:#15803d}
+.ptrack{width:100%;height:6px;border-radius:99px;background:color-mix(in srgb,var(--fg) 14%,transparent);overflow:hidden}
+.pfill{height:100%;width:0%;background:linear-gradient(90deg,var(--blue),var(--mag),var(--amb));transition:width .35s ease}
+#page{position:fixed;inset:0;z-index:3;overflow-y:auto;background:var(--bg);color:var(--fg);padding:calc(86px + env(safe-area-inset-top,0px)) max(20px,6vw) calc(122px + env(safe-area-inset-bottom,0px))}
+#pbody{max-width:860px;margin:auto;display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+#pbody h3{margin:0;width:100%;font-weight:800;font-size:clamp(42px,10.5vw,98px);line-height:.92;letter-spacing:-.05em;text-wrap:balance;text-transform:lowercase}
+#pbody p,#pbody dl,#pbody details{max-width:68ch}
+#pbody p{margin:0;line-height:1.58;font-size:16.5px;opacity:.86}
+#pbody h4{margin-top:20px}
+.rv{opacity:0;transform:translateY(18px);filter:blur(6px);transition:opacity .75s,transform .75s,filter .75s}
+.rv.shw{opacity:1;transform:none;filter:none}
+section>:not(.pt){opacity:0;transform:translateY(16px);filter:blur(6px);transition:opacity .85s .12s,transform .85s .12s,filter .85s .12s}
+section.shw>:not(.pt){opacity:1;transform:none;filter:none}
+.sep{width:100%;border:0;border-top:1px solid color-mix(in srgb,var(--fg) 18%,transparent);margin:24px 0 6px}
+body.pg nav{display:none}
+body.pg header{top:0;left:0;right:0;padding:calc(12px + env(safe-area-inset-top,0px)) max(20px,6vw) 12px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(18px);border-bottom:1px solid color-mix(in srgb,var(--fg) 10%,transparent)}
+#port{align-self:center;max-width:100%;margin:-8px 0 2px}
+.svgi{width:1.25em;height:1.25em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hico{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 55%,transparent);box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 45%,transparent);animation:pu 2.6s infinite}
+.hico .svgi{width:30px;height:30px}
+@keyframes pu{70%{box-shadow:0 0 0 20px transparent}}
+.mq{width:100%;overflow:hidden;margin-top:8px;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.mq div{display:flex;gap:28px;width:max-content;animation:mq 32s linear infinite}
+.mq span{display:flex;gap:8px;align-items:center;font-weight:500;white-space:nowrap;opacity:.86;font-size:13.5px}
+@keyframes mq{to{transform:translateX(-50%)}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px;width:100%}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:94px;padding:14px;border-radius:18px;border:1px solid color-mix(in srgb,var(--fg) 22%,transparent);background:color-mix(in srgb,var(--fg) 6%,transparent);color:inherit;font:600 14px "Inter Tight",sans-serif;text-align:left;cursor:pointer;transition:transform .2s,background .25s,border-color .25s,color .25s}
+.tile .svgi{width:24px;height:24px}
+.tile small{opacity:.72;font-size:12px;font-weight:400;line-height:1.35}
+.tile[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.tile[aria-pressed=true] small{opacity:.84}
+.tile.warn[aria-pressed=true]{background:#FF9500;color:#080B14;border-color:#FF9500}
+.tile.sw{align-items:center;justify-content:center;text-align:center;min-height:86px}
+.swatch{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.35)}
+.tile.wm{cursor:default;align-items:center;justify-content:center;font:800 17px "Inter Tight",sans-serif;letter-spacing:.04em;min-height:72px;text-align:center}
+.tilt{transition:transform .2s;transform-style:preserve-3d}
+#prog{position:fixed;z-index:9;top:0;left:0;right:0;height:3px;background:var(--acc);transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
+#fx{position:fixed;inset:0;z-index:8;pointer-events:none}
+body::after{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.055;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+#ok{position:fixed;inset:0;z-index:12;display:grid;place-items:center;padding:16px;background:#04070ecc;backdrop-filter:blur(12px)}
+#ok .sheet{width:min(520px,100%);max-height:92%;overflow-y:auto;background:var(--sheet);color:var(--fg);border:1px solid color-mix(in srgb,var(--fg) 22%,transparent);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:14px;animation:pop .38s cubic-bezier(.2,1.25,.3,1)}
+@keyframes pop{from{opacity:0;transform:translateY(28px) scale(.94)}}
+#ok h5{margin:0;font-size:23px;letter-spacing:-.03em}
+#ok p{margin:0;opacity:.82;line-height:1.45;font-size:14.5px}
+#ok blockquote{margin:0;padding:12px 14px;border-left:3px solid var(--acc);background:color-mix(in srgb,var(--fg) 7%,transparent);border-radius:0 12px 12px 0;font:500 12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word;white-space:pre-wrap;max-height:180px;overflow:auto}
+#ok label.chk{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.4;cursor:pointer}
+#ok input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);flex:none;margin-top:2px}
+#ok .b.go{position:relative;overflow:hidden;min-width:190px}
+#okgo canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;color:var(--on);transition:opacity .2s}
+#okgo[data-s=busy] canvas,#okgo[data-s=done] canvas{opacity:1}
+#okgo[data-s=busy] .lbl,#okgo[data-s=done] .lbl{opacity:0}
+#okgo.off{opacity:.45;pointer-events:none}
+#boot{position:fixed;inset:0;z-index:20;background:#080B14;color:#1A7BFF;display:grid;place-items:center;align-content:center;gap:8px;transition:opacity .65s;animation:bo .6s 4s forwards}
+#boot canvas{width:200px;height:110px}
+#boot span{font-weight:800;letter-spacing:-.04em;font-size:22px;color:#F4F7FC}
+#boot.out{opacity:0;pointer-events:none}
+@keyframes bo{to{opacity:0;pointer-events:none}}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:640px){
+  .vbadge{display:none}
+  header{left:16px;right:14px}
+  section{padding:78px 18px calc(98px + env(safe-area-inset-bottom,0px))}
+  .hright .b{padding:0 12px;font-size:12px}
+}
+</style>
+</head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14 0M8.5 16a6 6 0 0 1 7 0M1.5 9a16 16 0 0 1 21 0"/><circle cx="12" cy="19" r="1"/></symbol>
+<symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></symbol>
+<symbol id="i-usb" viewBox="0 0 24 24"><path d="M12 2v14M8 10l4 4 4-4M12 22a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM7 6h10"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6M3 13a9 9 0 1 0 3-6.7L3 9"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+</defs></svg>
 
-    /* Sticky clean topbar */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      background: color-mix(in srgb, var(--bg) 78%, transparent);
-      border-bottom: 1px solid var(--border);
-    }
-    .topbar-inner {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 14px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      font-size: 16px;
-    }
-    .brand-mark {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      display: grid;
-      place-items: center;
-      color: #fff;
-      font-size: 14px;
-      font-weight: 800;
-    }
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      color: var(--text-dim);
-    }
-    .pill.live {
-      color: var(--green);
-      border-color: color-mix(in srgb, var(--green) 42%, transparent);
-      background: color-mix(in srgb, var(--green) 12%, transparent);
-    }
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      font-size: 13.5px;
-      font-weight: 500;
-      color: var(--text-dim);
-    }
-    .nav-links a:hover { color: var(--text); }
-    .top-actions { display: flex; align-items: center; gap: 8px; }
+<canvas id="gl" aria-hidden="true"></canvas>
+<header>
+  <a href="#" class="brand"><img src="icon-neralu.png" alt="Neralu TV"><span>neralu tv®</span><span class="vbadge" id="vbadge">v2.2.4</span></a>
+  <div class="hright">
+    <button class="b" id="theme" type="button">Claro / oscuro</button>
+  </div>
+</header>
+<main id="main"></main>
+<div id="prog"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
 
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      border-radius: 999px;
-      padding: 10px 18px;
-      font-size: 13.5px;
-      font-weight: 600;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text);
-      cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
-    }
-    .btn:hover { transform: translateY(-1px); border-color: var(--border-strong); }
-    .btn.primary {
-      background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent-2) 70%, var(--accent)));
-      border-color: transparent;
-      color: #fff;
-      box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 32%, transparent);
-    }
-    .btn.green {
-      background: color-mix(in srgb, var(--green) 18%, var(--bg-card));
-      border-color: color-mix(in srgb, var(--green) 55%, transparent);
-      color: var(--green);
-    }
-    .btn.sm { padding: 7px 13px; font-size: 12.5px; }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
-
-    /* Main container */
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 36px 20px 80px; }
-
-    /* Hero */
-    .hero {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 28px;
-      padding: 36px 32px;
-      box-shadow: var(--shadow);
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 28px;
-      align-items: center;
-      margin-bottom: 28px;
-    }
-    @media (max-width: 860px) { .hero { grid-template-columns: 1fr; padding: 26px 20px; } .nav-links { display: none; } }
-    .hero h1 {
-      font-size: clamp(28px, 4vw, 44px);
-      line-height: 1.1;
-      letter-spacing: -0.035em;
-      font-weight: 800;
-      margin: 12px 0 14px;
-    }
-    .hero p { color: var(--text-dim); font-size: 15.5px; max-width: 56ch; margin-bottom: 22px; }
-    .hero-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
-    .quick-cmd {
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
-      font-size: 12.5px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      overflow-x: auto;
-    }
-    .quick-cmd code { white-space: nowrap; color: var(--text); }
-
-    .hero-meta {
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .meta-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      font-size: 13px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-    .meta-row:last-child { border-bottom: none; padding-bottom: 0; }
-    .meta-row span { color: var(--text-dim); }
-    .meta-row strong { font-weight: 600; text-align: right; }
-
-    /* Sections */
-    .section { margin-top: 34px; }
-    .section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 14px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-    .section-head h2 {
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-    .section-head p { color: var(--text-dim); font-size: 14px; }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px;
-      box-shadow: var(--shadow);
-    }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-    @media (max-width: 860px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
-
-    .feature-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .feature-card .tag {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--accent);
-    }
-    .feature-card h3 { font-size: 16px; font-weight: 700; }
-    .feature-card p { font-size: 13.5px; color: var(--text-dim); }
-
-    /* Form controls */
-    .form-row { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-bottom: 14px; }
-    @media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } }
-    label.field { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--text-dim); }
-    input[type="text"], input[type="number"] {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg-soft);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 14px;
-    }
-    input:focus { outline: 2px solid var(--accent); border-color: transparent; }
-
-    .checks {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 10px;
-      margin: 14px 0 18px;
-    }
-    .check-item {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-size: 13px;
-      padding: 9px 12px;
-      border-radius: 10px;
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      cursor: pointer;
-    }
-    .check-item input { accent-color: var(--accent); width: 15px; height: 15px; }
-
-    pre.codebox {
-      background: rgba(6, 8, 14, 0.85);
-      color: #e6eefc;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 14px;
-      font-size: 12.5px;
-      overflow-x: auto;
-      white-space: pre-wrap;
-      word-break: break-all;
-      margin: 10px 0 12px;
-    }
-    html[data-theme="light"] pre.codebox {
-      background: #0f172a;
-      color: #f1f5f9;
-    }
-
-    .tabs {
-      display: inline-flex;
-      gap: 6px;
-      padding: 4px;
-      border-radius: 999px;
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      margin-bottom: 14px;
-    }
-    .tab-btn {
-      padding: 6px 14px;
-      border-radius: 999px;
-      border: none;
-      background: transparent;
-      color: var(--text-dim);
-      font-weight: 600;
-      font-size: 12.5px;
-      cursor: pointer;
-    }
-    .tab-btn.active { background: var(--accent); color: #fff; }
-
-    /* Swatches */
-    .swatches { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-    .swatch {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--bg-soft);
-      color: var(--text);
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .swatch i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
-
-    /* WebUSB log & progress */
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      border-radius: 999px;
-      background: var(--bg-soft);
-      overflow: hidden;
-      margin: 12px 0;
-    }
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--green));
-      transition: width 0.2s ease;
-    }
-    .toast {
-      position: fixed;
-      bottom: 22px;
-      right: 22px;
-      background: #111827;
-      color: #fff;
-      padding: 11px 16px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(8px);
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 90;
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
-
-    footer {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 24px 20px 44px;
-      border-top: 1px solid var(--border);
-      color: var(--text-dim);
-      font-size: 12.5px;
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-  </style>
-</head>
-<body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <span class="brand-mark">N</span>
-        <span>Neralu TV</span>
-        <span class="pill" id="hdr-ver">v2.2.3 · MundoN</span>
-      </div>
-      <nav class="nav-links" aria-label="Navegación principal">
-        <a href="#instalar">Instalar Wi-Fi</a>
-        <a href="#webusb">WebUSB</a>
-        <a href="#funciones">Funciones</a>
-        <a href="#temas">Temas</a>
-        <a href="#ota">OTA y SHA-256</a>
-      </nav>
-      <div class="top-actions">
-        <a class="btn sm primary" id="hdr-apk" href="https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-v2.2.3-release.apk" download>Descargar APK</a>
-        <button class="btn sm" id="theme-toggle" type="button">Tema</button>
-      </div>
+<div id="ok" role="dialog" aria-modal="true" aria-labelledby="okt" hidden>
+  <div class="sheet">
+    <h5 id="okt">Confirmar instalador</h5>
+    <p id="okp">Revisa la configuración antes de descargar el ejecutable o copiar el comando.</p>
+    <blockquote id="okm"></blockquote>
+    <label class="chk" id="okat" hidden><input type="checkbox" id="okc"><span id="okal"></span></label>
+    <div class="row">
+      <button class="b" id="okno" type="button">Cancelar</button>
+      <button class="b" id="okcp" type="button">Copiar</button>
+      <button class="b go" id="okgo" type="button"><span class="lbl">Confirmar y descargar</span><canvas aria-hidden="true"></canvas></button>
     </div>
-  </header>
+  </div>
+</div>
 
-  <main class="wrap">
-    <!-- HERO LIMPIO SIN PARTÍCULAS -->
-    <section class="hero">
-      <div>
-        <span class="pill live" id="ota-pill">● Verificando manifiesto OTA...</span>
-        <h1>Neralu TV Launcher para Android TV y Google TV</h1>
-        <p>
-          Interfaz limpia estilo vidrio esmerilado Apple a 60 fps, diseñada exclusivamente para tus apps de video.
-          Incluye <strong>Seguir viendo</strong>, <strong>Pendientes</strong> y <strong>Recomendados</strong> reales con portadas HD,
-          <strong>login con sincronización entre televisores</strong> y <strong>recopilatorio opcional de uso y fallos</strong>.
-        </p>
-        <div class="hero-btns">
-          <a class="btn primary" id="hero-apk" href="https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-v2.2.3-release.apk" download>Descargar APK firmado v2.2.3</a>
-          <button class="btn green" id="copy-quick-ps1" type="button">Copiar instalador 1-línea (Windows)</button>
-        </div>
-        <div class="quick-cmd">
-          <code id="quick-cmd-text">irm 'https://naro-equals.github.io/neralu-tv-web/install-tv.ps1?v=2.2.3' | iex</code>
-          <button class="btn sm" id="copy-quick-inline" type="button">Copiar</button>
-        </div>
-      </div>
+<div id="boot" role="status" aria-label="Cargando Neralu TV"><canvas></canvas><span>neralu tv</span></div>
+<div id="page" hidden><div id="pbody"></div></div>
+<button id="back" class="glass" aria-label="Atrás" disabled>‹</button>
+<nav id="nav" class="glass" aria-label="Secciones"></nav>
 
-      <aside class="hero-meta" aria-label="Ficha técnica">
-        <div class="meta-row"><span>Paquete oficial</span><strong><code>com.MundoN.NeraluTVLauncher</code></strong></div>
-        <div class="meta-row"><span>Versión actual</span><strong id="meta-ver">v2.2.3 (versionCode 7)</strong></div>
-        <div class="meta-row"><span>Compatibilidad</span><strong>Android TV 7 – 16 · MiTV · Google TV · Fire TV</strong></div>
-        <div class="meta-row"><span>Firma permanente</span><strong>MundoN (actualiza sin desinstalar)</strong></div>
-        <div class="meta-row"><span>Privacidad</span><strong>Código 100% privado · Solo APK estático</strong></div>
-        <div class="meta-row"><span>Pruebas verificadas</span><strong>178 pruebas unitarias + lintVitalRelease</strong></div>
-      </aside>
-    </section>
+<script>
+const $=s=>document.querySelector(s);
+const ic=n=>`<svg class="svgi" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 
-    <!-- INSTALACIÓN POR WI-FI -->
-    <section class="section" id="instalar">
-      <div class="section-head">
-        <div>
-          <h2>Instalador automático por Wi-Fi (Auto-IP)</h2>
-          <p>Detecta tu televisor en la red Wi-Fi, compara versiones, instala el APK firmado y concede permisos automáticamente.</p>
-        </div>
-        <div class="tabs" role="tablist">
-          <button class="tab-btn active" type="button" data-os="win">Windows PowerShell</button>
-          <button class="tab-btn" type="button" data-os="unix">Mac / Linux</button>
-        </div>
-      </div>
+const APP_ID='com.MundoN.NeraluTVLauncher';
+const MAIN_ACT='com.MundoN.NeraluTVLauncher/com.MundoN.NeraluTVLauncher.MainActivity';
+const A11Y_SVC='com.MundoN.NeraluTVLauncher/com.MundoN.NeraluTVLauncher.system.NeraluRemoteAccessibilityService';
+const MEDIA_SVC='com.MundoN.NeraluTVLauncher/com.MundoN.NeraluTVLauncher.system.NeraluMediaSessionListenerService';
+const SITE_BASE='https://naro-equals.github.io/neralu-tv-web';
+const STOCK_LAUNCHERS=['com.google.android.apps.tv.launcherx','com.google.android.tvlauncher','com.google.android.leanbacklauncher','com.mitv.tvhome','com.xiaomi.mitv.tvhome','com.xiaomi.tv.launcher'];
 
-      <div class="card">
-        <div class="form-row">
-          <label class="field">
-            IP de tu TV (déjalo vacío para detectar automáticamente en tu Wi-Fi)
-            <input type="text" id="tv-ip" placeholder="AUTO (o ej. 192.168.100.5)" />
-          </label>
-          <label class="field">
-            Puerto ADB
-            <input type="number" id="tv-port" value="5555" min="1" max="65535" />
-          </label>
-        </div>
+let LIVE={
+  versionName:'2.2.4',
+  versionCode:8,
+  apkUrl:`${SITE_BASE}/downloads/Neralu-TV-Launcher-v2.2.4-release.apk`,
+  sha256:'verificando...',
+  changelogEs:'Nuevo ícono 3D Liquid Glass y banner TV, ejecutable automático .BAT con escaneo Wi-Fi multi-TV y portal web 3D de partículas.'
+};
 
-        <div class="checks">
-          <label class="check-item"><input type="checkbox" id="opt-install" checked /> Instalar / actualizar APK v2.2.3</label>
-          <label class="check-item"><input type="checkbox" id="opt-perms" checked /> Permisos TV (READ_TV_LISTINGS + Uso)</label>
-          <label class="check-item"><input type="checkbox" id="opt-services" checked /> Accesibilidad y MediaSession</label>
-          <label class="check-item"><input type="checkbox" id="opt-home" checked /> Fijar Neralu TV como Inicio</label>
-          <label class="check-item"><input type="checkbox" id="opt-lock" /> Ocultar launcher de fábrica (reversible)</label>
-          <label class="check-item"><input type="checkbox" id="opt-restore" /> Restaurar launchers de fábrica</label>
-        </div>
+const ps1Url=()=>`${SITE_BASE}/install-tv.ps1?v=${encodeURIComponent(LIVE.versionName)}`;
+const batUrl=()=>`Instalar-Neralu-TV.bat`;
 
-        <pre class="codebox" id="generated-cmd"></pre>
+const ICONS=['','wifi','play','spark','cloud','usb','shield'];
+const ROUTES=['','instalar','video','temas','cuenta','webusb','mundon'];
+/* [nav, título, texto, botón] */
+const S=[
+  ['Inicio','tu tele en <em>movimiento</em>','Android TV y Google TV sin anuncios. Un solo ejecutable .BAT detecta todos tus televisores en tu red Wi-Fi y aplica permisos en automático.',''],
+  ['Instalar','todos tus <em>tvs</em>','Escanea tu red Wi-Fi completa (ADB, mDNS, ARP y subred física), detecta cada Android TV y actualiza uno o todos a la vez con verificación SHA-256.','Abrir instalador Wi-Fi'],
+  ['Video','seguir <em>viendo</em>','Tres carriles dedicados solo a video: Seguir viendo, Pendientes y Recomendados. Abre el video exacto en YouTube, Movio, Netflix, Claro Video y más.','Ver cómo funciona'],
+  ['Temas','cristal <em>vivo</em>','Desenfoque real estilo Apple tvOS a 60 fps en Android 9 a 16, efecto Ken Burns en portadas y acentos personalizables con cambio inmediato.','Probar paletas'],
+  ['Cuenta','todo en <em>sync</em>','Inicia sesión con correo o Google para sincronizar apps fijadas, perfiles, temas y progreso entre todos los TVs de tu casa.','Ver sincronización'],
+  ['WebUSB','cable <em>directo</em>','Conecta tu TV por USB desde Chrome o Edge para inicializar ADB, verificar el SHA-256 oficial y preparar la conexión Wi-Fi.','Abrir WebUSB'],
+  ['MundoN','mundo <em>neralu</em>','Ficha técnica, firma permanente MundoN, historial de versiones y preguntas frecuentes de Neralu TV Launcher.','Conocer MundoN']
+];
+const NS=S.length,SH=[0,1,2,3,4,5,0];
 
-        <div style="display:flex; flex-wrap:wrap; gap:10px;">
-          <button class="btn primary" id="copy-generated" type="button">Copiar comando</button>
-          <a class="btn" href="https://naro-equals.github.io/neralu-tv-web/install-tv.ps1" download="install-tv.ps1">Descargar install-tv.ps1</a>
-        </div>
-      </div>
-    </section>
+const list=a=>`<dl>${a.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 
-    <!-- WEBUSB ADB DIRECTO -->
-    <section class="section" id="webusb">
-      <div class="section-head">
-        <div>
-          <h2>Instalador directo por cable USB (WebUSB)</h2>
-          <p>Para TV Box o Fire TV conectados por cable USB a tu PC con Chrome o Edge, sin instalar ADB.</p>
-        </div>
-      </div>
+/* Estado del instalador personalizado */
+const INST={
+  ip:'',
+  port:'5555',
+  all:true,
+  install:true,
+  perms:true,
+  services:true,
+  home:true,
+  lock:false,
+  restore:false
+};
 
-      <div class="card">
-        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
-          <button class="btn primary" id="usb-connect" type="button">1. Conectar TV por USB</button>
-          <button class="btn green" id="usb-setup" type="button" disabled>2. Activar ADB Wi-Fi y Permisos</button>
-          <button class="btn" id="usb-restore" type="button" disabled>Restaurar launcher stock</button>
-          <span class="pill" id="usb-status">Sin dispositivo USB conectado</span>
-        </div>
-        <div class="progress-track"><div class="progress-fill" id="usb-progress"></div></div>
-        <pre class="codebox" id="usb-log">Listo. Activa Depuración USB en tu TV y pulsa «1. Conectar TV por USB» (requiere Chrome o Edge).</pre>
-      </div>
-    </section>
+const OPTS=[
+  ['all','Detectar todos los TVs','Escanea la red Wi-Fi completa y procesa todos los TVs','wifi',false],
+  ['install','Instalar / actualizar APK','Descarga única con verificación SHA-256 automática','download',false],
+  ['perms','Permisos TV completos','READ_TV_LISTINGS, Usage Stats, Overlay y anti-cierre OEM','shield',false],
+  ['services','Accesibilidad + Media','Conserva Couch TV activo y agrega Neralu TV sin borrarlo','layers',false],
+  ['home','Fijar como Inicio (HOME)','Configura Neralu TV como launcher predeterminado','home',false],
+  ['lock','Ocultar launcher stock','Desactiva launchers de fábrica (100% reversible)','lock',true],
+  ['restore','Restaurar launcher stock','Reactiva Google TV / Xiaomi TV Home al instante','undo',true]
+];
 
-    <!-- FUNCIONES CLAVE -->
-    <section class="section" id="funciones">
-      <div class="section-head">
-        <div>
-          <h2>Qué incluye Neralu TV v2.2.3</h2>
-          <p>Solo funciones útiles y verificadas para televisor, sin opciones rotas ni ruido innecesario.</p>
-        </div>
-      </div>
+const ACCENTS=[
+  ['Neralu Ámbar','#FF9500','#080B14','Cálido Apple'],
+  ['Azul Eléctrico','#1A7BFF','#F4F7FC','Zafiro Liquid'],
+  ['Magenta Cine','#FF2E7E','#F4F7FC','Neón editorial'],
+  ['Lima Neralu','#E6FF00','#080B14','Alto contraste'],
+  ['Cian Cristal','#00E5FF','#080B14','Hielo futurista']
+];
 
-      <div class="grid-3">
-        <article class="feature-card">
-          <span class="tag">Solo Video</span>
-          <h3>Seguir viendo, Pendientes y Recomendados</h3>
-          <p>Lee canales nativos de Netflix, Movio, YouTube, Prime Video, Disney+ y Claro Video con portadas HD reales. Filtra automáticamente apps que no son de video y títulos basura del sistema.</p>
-        </article>
-        <article class="feature-card">
-          <span class="tag">Apple Liquid Glass</span>
-          <h3>Fondo borroso real y portadas en movimiento</h3>
-          <p>Desenfoque suave real a 60 fps incluso en Android TV 9 (MiTV), con movimiento sutil Ken Burns en portadas (respaldo estático automático en modo ligero).</p>
-        </article>
-        <article class="feature-card">
-          <span class="tag">Multi-TV Sync</span>
-          <h3>Login para sincronizar entre dispositivos</h3>
-          <p>Inicia sesión con correo y contraseña o Google desde Ajustes → Sistema para sincronizar tus temas, colores, apps fijadas, Seguir viendo y Pendientes entre todos tus TVs.</p>
-        </article>
-        <article class="feature-card">
-          <span class="tag">Mejora continua</span>
-          <h3>Recopilatorio de uso y fallos (ON / OFF)</h3>
-          <p>Registra localmente sesiones, apps de video usadas y errores capturados para detectar mejoras. Incluye botón claro para desactivarlo o limpiar el historial al instante.</p>
-        </article>
-        <article class="feature-card">
-          <span class="tag">Auto-OTA inteligente</span>
-          <h3>Botón Actualizar solo cuando hay nueva versión</h3>
-          <p>Si tu TV ya tiene la última versión no aparece ningún botón en Inicio. Cuando publicamos una nueva versión en <code>version.json</code>, aparece el aviso para actualizar en 1 clic.</p>
-        </article>
-        <article class="feature-card">
-          <span class="tag">Seguro y reversible</span>
-          <h3>Coexistencia con Couch TV y anti-brick</h3>
-          <p>Convive sin conflicto con Couch TV, conserva accesibilidad combinada y verifica la firma permanente MundoN antes de tocar cualquier ajuste de Inicio.</p>
-        </article>
-      </div>
-    </section>
+const QA=[
+  ['¿Cómo instalo en TODOS mis TVs al mismo tiempo?','Descarga Instalar-Neralu-TV.bat y dale doble clic en Windows. Escanea automáticamente tus subredes Wi-Fi físicas, tabla ARP y mDNS de Android 11+, lista cada TV encontrado con su modelo y versión, y al pulsar Enter los actualiza todos en una sola descarga.'],
+  ['¿Qué pasa si ya tengo Couch TV o Claro TV?','El instalador fusiona los servicios de Accesibilidad en lugar de sobrescribirlos y nunca desactiva Couch TV ni Claro TV. Incluso el modo opcional Ocultar launcher stock solo toca los launchers de fábrica (Google TV / Xiaomi TV Home).'],
+  ['¿Cómo funciona la actualización automática en la app?','Cada TV consulta version.json en GitHub Pages. El botón Actualizar solo aparece dentro de la app cuando existe una versión superior, y el instalador .BAT verifica la firma SHA-256 exacta antes de instalar.'],
+  ['¿Necesito escribir la IP del TV?','No. Dejando el campo IP vacío (modo AUTO), el ejecutable detecta todos los Android TV activos en tu red Wi-Fi. Solo escribe una IP si tu router aísla equipos o usas una subred distinta.'],
+  ['¿Es seguro el código fuente?','El repositorio fuente Naro-Equals/Neralu-TV-Launcher- permanece 100% privado. Este sitio público únicamente sirve archivos estáticos, instaladores abiertos y el APK firmado por MundoN.']
+];
 
-    <!-- TEMAS -->
-    <section class="section" id="temas">
-      <div class="section-head">
-        <div>
-          <h2>14 Temas OLED/Claros y 20 Paletas de Acento</h2>
-          <p>Prueba aquí el color de acento que se refleja en los paneles translúcidos del launcher.</p>
-        </div>
-      </div>
-      <div class="card">
-        <p style="font-size:13.5px; color:var(--text-dim);">
-          Incluye <strong>OLED Negro</strong>, <strong>Zafiro Medianoche</strong>, <strong>Amatista Cyber</strong>, <strong>Esmeralda Matrix</strong>,
-          <strong>Atardecer Cine</strong>, <strong>Escarcha Ártica</strong>, <strong>Cuarzo Rosa</strong>, <strong>Cristal Claro</strong>, <strong>Neón Amarillo</strong> y <strong>Navidad</strong>.
-        </p>
-        <div class="swatches" id="swatch-list"></div>
-      </div>
-    </section>
+const STEPS=[
+  ['Activa Depuración Wi-Fi en tus TVs','Ajustes → Preferencias del dispositivo → Opciones de desarrollador → Depuración USB y/o Wi-Fi activa en cada TV.'],
+  ['Descarga y ejecuta Instalar-Neralu-TV.bat','Es un ejecutable real para Windows: dale doble clic (si Windows pregunta, pulsa "Más información → Ejecutar de todas formas").'],
+  ['Auto-escaneo de toda tu red Wi-Fi','Detecta ADB activo, mDNS y todos los puertos 5555 en tu red física sin saltarse equipos aunque ya tengas uno conectado.'],
+  ['Acepta el aviso en cada TV','Si es la primera vez, acepta "Permitir depuración USB" en la pantalla del televisor. El script espera automáticamente hasta 20 s.'],
+  ['Permisos, Watch Next y verificación','Descarga el APK 1 sola vez, valida SHA-256, instala en todos tus TVs, aplica permisos completos y verifica la versión real instalada.']
+];
 
-    <!-- OTA Y SOLUCIÓN DE PROBLEMAS -->
-    <section class="section" id="ota">
-      <div class="section-head">
-        <div>
-          <h2>Manifiesto OTA en vivo y guía rápida</h2>
-          <p>Verificación de integridad SHA-256 y consejos para Xiaomi MiTV, Google TV y Fire TV.</p>
-        </div>
-      </div>
-      <div class="grid-2">
-        <div class="card">
-          <h3 style="font-size:16px; margin-bottom:10px;">Estado de actualización (version.json)</h3>
-          <pre class="codebox" id="ota-json">Cargando manifiesto en vivo...</pre>
-          <a class="btn sm" href="https://naro-equals.github.io/neralu-tv-web/version.json" target="_blank" rel="noopener">Abrir version.json</a>
-        </div>
-        <div class="card">
-          <h3 style="font-size:16px; margin-bottom:10px;">Solución rápida</h3>
-          <ul style="padding-left:18px; color:var(--text-dim); font-size:13.5px; display:flex; flex-direction:column; gap:8px;">
-            <li><strong>Actualización sin perder datos:</strong> Desde <code>v2.2.1</code> en adelante todas las versiones usan la firma permanente de MundoN; actualiza encima sin desinstalar.</li>
-            <li><strong>Ver portadas de Netflix / Movio / YouTube:</strong> Ejecuta el instalador 1 vez para conceder <code>READ_TV_LISTINGS</code> y Acceso a Uso automáticamente.</li>
-            <li><strong>Desactivar recopilatorio de uso:</strong> Ve a <em>Ajustes → Sistema → Recopilatorio de uso y fallos</em> y apaga el interruptor.</li>
-            <li><strong>Sincronizar otro TV:</strong> Inicia sesión con la misma cuenta en <em>Ajustes → Sistema → Cuenta y Sincronización</em> y pulsa «Subir» o «Descargar».</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-  </main>
+const buildPsCmd=()=>{
+  const parts=[];
+  const ip=INST.ip.trim();
+  const port=(INST.port||'5555').trim();
+  if(ip && ip.toUpperCase()!=='AUTO') parts.push(`$env:NERALU_TV_IP='${ip.replace(/'/g,"''")}'`);
+  if(port && port!=='5555') parts.push(`$env:NERALU_TV_PORT='${port.replace(/[^0-9]/g,'')||'5555'}'`);
+  if(INST.all) parts.push(`$env:NERALU_ALL_DEVICES='true'`);
+  if(!INST.install) parts.push(`$env:NERALU_DO_INSTALL='false'`);
+  if(!INST.perms) parts.push(`$env:NERALU_DO_PERMS='false'`);
+  if(!INST.services) parts.push(`$env:NERALU_DO_SERVICES='false'`);
+  if(!INST.home) parts.push(`$env:NERALU_DO_HOME='false'`);
+  if(INST.lock) parts.push(`$env:NERALU_DO_LOCK='true'`);
+  if(INST.restore) parts.push(`$env:NERALU_DO_RESTORE='true'`);
+  parts.push(`irm '${ps1Url()}' | iex`);
+  return parts.join('; ');
+};
 
-  <footer>
-    <span>© MundoN · Neralu TV Launcher (<code>com.MundoN.NeraluTVLauncher</code>)</span>
-    <span>Repositorio fuente privado · Distribución pública solo de estáticos y APK firmado</span>
-  </footer>
+const buildCustomBat=()=>{
+  const ip=INST.ip.trim();
+  const port=(INST.port||'5555').trim().replace(/[^0-9]/g,'')||'5555';
+  const lines=[
+    '@echo off',
+    'setlocal',
+    'chcp 65001 >nul',
+    `title Neralu TV Launcher v${LIVE.versionName} - Instalador Personalizado Wi-Fi`,
+    'echo.',
+    `echo === Neralu TV Launcher v${LIVE.versionName} (${APP_ID}) ===`,
+    'echo.'
+  ];
+  if(ip && ip.toUpperCase()!=='AUTO') lines.push(`set "NERALU_TV_IP=${ip.replace(/"/g,'')}"`);
+  lines.push(`set "NERALU_TV_PORT=${port}"`);
+  lines.push(`set "NERALU_ALL_DEVICES=${INST.all?'true':'false'}"`);
+  lines.push(`set "NERALU_DO_INSTALL=${INST.install?'true':'false'}"`);
+  lines.push(`set "NERALU_DO_PERMS=${INST.perms?'true':'false'}"`);
+  lines.push(`set "NERALU_DO_SERVICES=${INST.services?'true':'false'}"`);
+  lines.push(`set "NERALU_DO_HOME=${INST.home?'true':'false'}"`);
+  lines.push(`set "NERALU_DO_LOCK=${INST.lock?'true':'false'}"`);
+  lines.push(`set "NERALU_DO_RESTORE=${INST.restore?'true':'false'}"`);
+  lines.push('set "PS_SCRIPT=%TEMP%\\neralu-install-tv.ps1"');
+  lines.push('if exist "%PS_SCRIPT%" del /f /q "%PS_SCRIPT%" >nul 2>&1');
+  lines.push(`powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -Uri '${ps1Url()}' -OutFile $env:PS_SCRIPT"`);
+  lines.push(`if not exist "%PS_SCRIPT%" (where curl.exe >nul 2>&1 && curl.exe -fsSL "${ps1Url()}" -o "%PS_SCRIPT%")`);
+  lines.push('if not exist "%PS_SCRIPT%" (echo [ERROR] No se pudo descargar install-tv.ps1 & pause & exit /b 1)');
+  lines.push('powershell -NoProfile -ExecutionPolicy Bypass -File "%PS_SCRIPT%"');
+  lines.push('echo.');
+  lines.push('pause');
+  lines.push('endlocal');
+  return lines.join('\r\n')+'\r\n';
+};
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script>
-    const APP_VERSION = "v2.2.3";
-    const APP_VERSION_CODE = 7;
-    const APP_ID = "com.MundoN.NeraluTVLauncher";
-    const MAIN_ACT = `${APP_ID}/${APP_ID}.MainActivity`;
-    const A11Y_SVC = `${APP_ID}/${APP_ID}.system.NeraluRemoteAccessibilityService`;
-    const MEDIA_SVC = `${APP_ID}/${APP_ID}.system.NeraluMediaSessionListenerService`;
-    const APK_URL = `https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-${APP_VERSION}-release.apk`;
-    const PS1_URL = `https://naro-equals.github.io/neralu-tv-web/install-tv.ps1?v=${APP_VERSION.slice(1)}`;
-    const VERSION_URL = "https://naro-equals.github.io/neralu-tv-web/version.json";
-    const STOCK_LAUNCHERS = [
-      "com.google.android.apps.tv.launcherx",
-      "com.google.android.tvlauncher",
-      "com.google.android.leanbacklauncher",
-      "com.mitv.tvhome",
-      "com.xiaomi.mitv.tvhome",
-      "com.xiaomi.tv.launcher"
-    ];
-
-    const $ = (s) => document.querySelector(s);
-    const toastEl = $("#toast");
-    let toastTimer = null;
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add("show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+const buildUnixCmd=()=>{
+  const target=(INST.ip.trim() && INST.ip.trim().toUpperCase()!=='AUTO') ? `${INST.ip.trim()}:${INST.port||'5555'}` : 'IP_DE_TU_TV:5555';
+  const lines=[`adb connect ${target}`];
+  if(INST.restore){
+    STOCK_LAUNCHERS.forEach(p=>lines.push(`adb -s ${target} shell pm enable ${p} || true`));
+  }else{
+    if(INST.install) lines.push(`curl -fsSL "${LIVE.apkUrl}" -o /tmp/neralu.apk && adb -s ${target} install -r -g /tmp/neralu.apk`);
+    if(INST.perms){
+      lines.push(`adb -s ${target} shell pm grant ${APP_ID} android.permission.READ_TV_LISTINGS || true`);
+      lines.push(`adb -s ${target} shell appops set ${APP_ID} GET_USAGE_STATS allow || true`);
+      lines.push(`adb -s ${target} shell appops set ${APP_ID} WRITE_SETTINGS allow || true`);
+      lines.push(`adb -s ${target} shell appops set ${APP_ID} SYSTEM_ALERT_WINDOW allow || true`);
     }
-    async function copyText(text, okMsg = "Copiado al portapapeles") {
-      try {
-        await navigator.clipboard.writeText(text);
-        showToast(okMsg);
-      } catch {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        ta.remove();
-        showToast(okMsg);
-      }
+    if(INST.services){
+      lines.push(`adb -s ${target} shell settings put secure enabled_accessibility_services "${A11Y_SVC}" || true`);
+      lines.push(`adb -s ${target} shell settings put secure accessibility_enabled 1 || true`);
+      lines.push(`adb -s ${target} shell cmd notification allow_listener "${MEDIA_SVC}" || true`);
     }
+    if(INST.home) lines.push(`adb -s ${target} shell pm set-home-activity ${MAIN_ACT} || true && adb -s ${target} shell am start -n ${MAIN_ACT}`);
+    if(INST.lock) STOCK_LAUNCHERS.forEach(p=>lines.push(`adb -s ${target} shell pm disable-user --user 0 ${p} || true`));
+  }
+  return lines.join('\n');
+};
 
-    // Tema claro / oscuro
-    $("#theme-toggle").addEventListener("click", () => {
-      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-      document.documentElement.dataset.theme = next;
-      localStorage.setItem("neralu_web_theme", next);
+const R=[null,
+  ()=>`<h3 class="pt">instalador <em>wi-fi</em></h3>
+    <p>Ejecutable real para Windows que escanea <b>toda tu red Wi-Fi</b> (ADB, mDNS, subred física y ARP), detecta todos tus Android TV y los instala o actualiza con verificación SHA-256.</p>
+    <div class="row">
+      <a class="b go" href="${batUrl()}" download="Instalar-Neralu-TV.bat">${ic('download')} Descargar Instalar-Neralu-TV.bat</a>
+      <a class="b" id="dl-apk" href="${LIVE.apkUrl}" download>${ic('tv')} APK v${LIVE.versionName}</a>
+      <span class="pill ok" id="live-pill">Versión viva: v${LIVE.versionName} (code ${LIVE.versionCode})</span>
+    </div>
+    <h4>personalizar opciones del ejecutable</h4>
+    <div class="grid2">
+      <div class="field"><label class="fl" for="inst-ip">IP del TV (vacío = detectar TODOS)</label><input id="inst-ip" class="in" placeholder="AUTO — escanear red Wi-Fi" value="${INST.ip}"></div>
+      <div class="field"><label class="fl" for="inst-port">Puerto ADB Wi-Fi</label><input id="inst-port" class="in" inputmode="numeric" placeholder="5555" value="${INST.port}"></div>
+    </div>
+    <div class="tiles">${OPTS.map(([k,t,d,i,warn])=>`<button type="button" class="tile tilt${warn?' warn':''}" data-opt="${k}" aria-pressed="${INST[k]}">${ic(i)}<span>${t}</span><small>${d}</small></button>`).join('')}</div>
+    <div class="row">
+      <button class="b go" id="btn-custom-bat" type="button">${ic('bolt')} Descargar .BAT personalizado</button>
+      <button class="b" id="btn-copy-ps" type="button">${ic('copy')} Copiar 1 línea PowerShell</button>
+    </div>
+    <h4>comando powershell en 1 línea</h4>
+    <pre class="code" id="ps-preview">${buildPsCmd()}</pre>
+    <details><summary>Ver comandos manuales para Linux / macOS (ADB)</summary><pre class="code" id="unix-preview" style="margin-top:10px">${buildUnixCmd()}</pre></details>
+    <h4>protocolo automático en 5 pasos</h4>
+    <ol class="steps">${STEPS.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ol>
+    <small id="sha-note">SHA-256 oficial: ${LIVE.sha256}</small>`,
+
+  ()=>`<h3 class="pt">seguir <em>viendo</em></h3>
+    <p>El carril principal muestra solo contenido real de tus apps de video, limpiando automáticamente títulos basura del sistema o del propio launcher.</p>
+    <div class="tiles">
+      <div class="tile tilt">${ic('play')}<span>Seguir viendo</span><small>Retoma exactamente donde pausaste con miniatura o portada con movimiento Ken Burns.</small></div>
+      <div class="tile tilt">${ic('layers')}<span>Pendientes</span><small>Tu cola Watch Next desde canales nativos de Android TV y apps compatibles.</small></div>
+      <div class="tile tilt">${ic('spark')}<span>Recomendados</span><small>Catálogo real expuesto por tus plataformas de video instaladas.</small></div>
+      <div class="tile tilt">${ic('shield')}<span>Solo video</span><small>Filtro estricto: excluye ajustes, launchers y menús del sistema.</small></div>
+    </div>
+    <h4>plataformas compatibles</h4>
+    ${list([['Streaming','YouTube, SmartTube, Netflix, Prime Video, Disney+, Max, Claro Video'],['Anime y medios','Crunchyroll, Movio, Plex, Stremio, Kodi, Jellyfin, VLC'],['Deep Links','Abre directo el video o episodio cuando la app publica el intent'],['Coexistencia','Conserva Couch TV activo en Accesibilidad sin interferir']])}
+    <div class="q"><p>“Todo tu historial multimedia real en una sola fila, sin anuncios patrocinados ni banners invasivos.”</p><small>Neralu OS · MundoN</small></div>`,
+
+  ()=>`<h3 class="pt">cristal <em>vivo</em></h3>
+    <p>Interfaz inspirada en Apple tvOS con fondo desenfocado en caché a 60 fps compatible desde Android TV 9 hasta Android 16, además de movimiento Ken Burns suave en portadas y organización limpia por perfiles.</p>
+    <h4>prueba un acento en vivo (cambia partículas y botones)</h4>
+    <div class="tiles">${ACCENTS.map(([n,col,on,d])=>`<button type="button" class="tile sw tilt" data-accent="${col}" data-on="${on}" aria-pressed="${CUSTOM_ACC===col}"><span class="swatch" style="background:${col}"></span><span>${n}</span><small>${d}</small></button>`).join('')}</div>
+    ${list([['Motor de blur','Caché AppleBackdropBlurCache para 60 fps fluidos incluso en MiTV-AESP0'],['Portadas en vivo','Efecto Ken Burns sutil cuando hay arte disponible'],['Perfiles','Colores, fondos y apps organizadas por cada persona en casa'],['Modo limpio','Ajustes simplificados sin opciones obsoletas ni desorden']])}`,
+
+  ()=>`<h3 class="pt">todo en <em>sync</em></h3>
+    <p>Sincroniza tus televisores con una sola cuenta (Correo/Contraseña o Google) para mantener tus apps fijadas, orden, temas y preferencias idénticos en la sala, recámara o estudio.</p>
+    <div class="tiles">
+      <div class="tile tilt">${ic('cloud')}<span>Cloud Sync Multi-TV</span><small>Sincronización en tiempo real mediante Firebase Auth y Firestore.</small></div>
+      <div class="tile tilt">${ic('shield')}<span>Reglas privadas</span><small>Cada cuenta solo puede leer y escribir su propio documento aislado.</small></div>
+      <div class="tile tilt">${ic('bolt')}<span>OTA condicional</span><small>El botón Actualizar solo se muestra si hay una versión más nueva.</small></div>
+      <div class="tile tilt">${ic('check')}<span>Diagnóstico opt-out</span><small>Recopilatorio local de uso y fallos que puedes desactivar o limpiar cuando quieras.</small></div>
+    </div>
+    <h4>seguridad y privacidad</h4>
+    ${list([['Inicio de sesión','Correo y contraseña o Google Sign-In en la TV'],['Datos locales','Diagnósticos de uso y fallos con interruptor ON/OFF y borrado'],['Actualizaciones','Solo vía HTTPS oficial con comprobación SHA-256'],['Código fuente','100% privado en MundoN']])}`,
+
+  ()=>`<h3 class="pt">cable <em>directo</em></h3>
+    <p>¿Tu TV aún no tiene ADB Wi-Fi abierto? Conéctalo por cable USB usando Chrome o Edge para reconocerlo al instante y copiar el comando de configuración exacta.</p>
+    <div class="row">
+      <button class="b go" id="usb-connect" type="button">${ic('usb')} 1. Conectar TV por USB</button>
+      <button class="b" id="usb-setup" type="button" disabled>2. Mostrar comando Wi-Fi</button>
+      <button class="b" id="usb-restore" type="button" disabled>Restaurar stock</button>
+      <span class="pill" id="usb-status">Sin dispositivo USB</span>
+    </div>
+    <div class="ptrack"><div class="pfill" id="usb-progress"></div></div>
+    <pre class="code" id="usb-log">Listo. Activa Depuración USB en tu Android TV y pulsa «1. Conectar TV por USB» (requiere Chrome o Edge en PC).</pre>
+    <h4>verificación oficial del apk</h4>
+    ${list([['Archivo',`Neralu-TV-Launcher-v${LIVE.versionName}-release.apk`],['Versión',`v${LIVE.versionName} (versionCode ${LIVE.versionCode})`],['Paquete',APP_ID],['SHA-256',`<span id="usb-sha">${LIVE.sha256}</span>`]])}`,
+
+  ()=>`<canvas id="port" role="img" aria-label="Emblema 3D interactivo de partículas de Neralu TV"></canvas>
+    <h3 class="pt">mundo <em>neralu</em></h3>
+    <p>Emblema Neralu TV de partículas multicolores. Pasa el cursor por encima para interactuar con el cristal líquido.</p>
+    ${list([['Producto','Neralu TV Launcher'],['Editorial','MundoN'],['Paquete',APP_ID],['Versión actual',`v${LIVE.versionName} (code ${LIVE.versionCode})`],['Compatibilidad','Android TV / Google TV 7.0 a 16'],['Firma permanente','MundoN TV (CN=Neralu TV Launcher)']])}
+    <h4>novedades recientes</h4>
+    <div class="tiles">
+      <div class="tile wm tilt">v2.2.4<small style="display:block;margin-top:4px;font-weight:400;letter-spacing:0">Ícono 3D, .BAT multi-TV y web de partículas</small></div>
+      <div class="tile wm tilt">v2.2.3<small style="display:block;margin-top:4px;font-weight:400;letter-spacing:0">Filtro solo video, diagnóstico y Cloud Sync</small></div>
+      <div class="tile wm tilt">v2.2.2<small style="display:block;margin-top:4px;font-weight:400;letter-spacing:0">Blur tvOS, Ken Burns y 3 carriles</small></div>
+    </div>
+    <h4>preguntas frecuentes</h4>
+    ${QA.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}
+    <h4>estado del repositorio</h4>
+    <p>Código fuente: <b>privado</b> en <code>Naro-Equals/Neralu-TV-Launcher-</code>.<br>Distribución estática y APK firmado: <b>neralu-tv-web</b> en GitHub Pages.</p>`
+];
+
+const main=$('#main'),page=$('#page'),pbody=$('#pbody'),back=$('#back'),secs=[];
+let cur=0,CUSTOM_ACC='',CUSTOM_ON='',usbDevice=null;
+
+S.forEach(([n,h,p,b],i)=>{
+  const s=document.createElement('section');
+  const heroBtns=i===0
+    ? `<div class="row">
+         <a class="b go" href="${batUrl()}" download="Instalar-Neralu-TV.bat">${ic('download')} Descargar instalador .BAT</a>
+         <button class="b" id="hero-setup" type="button">${ic('wifi')} Configurar red / Wi-Fi</button>
+         <a class="b" id="hero-apk" href="${LIVE.apkUrl}" download>${ic('tv')} APK v${LIVE.versionName}</a>
+       </div>
+       <small>Windows: doble clic al .BAT · Escanea todos los Android TV de tu Wi-Fi</small>
+       <div class="mq" aria-hidden="true"><div>${[0,1].map(()=>[
+         ['wifi','Auto-detecta todos tus TVs'],
+         ['bolt','Ejecutable .BAT real'],
+         ['play','Seguir viendo real'],
+         ['layers','Pendientes + Recomendados'],
+         ['spark','Blur Apple tvOS 60 fps'],
+         ['cloud','Sync Multi-TV'],
+         ['shield','Coexiste con Couch TV'],
+         ['check','SHA-256 verificado']
+       ].map(([k,t])=>`<span>${ic(k)}${t}</span>`).join('')).join('')}</div></div>`
+    : `<button class="b go" type="button">${b}</button>`;
+  s.innerHTML=`<${i?'h2':'h1'} class="pt">${h}</${i?'h2':'h1'}><p>${p}</p>${heroBtns}`;
+  if(i>0) s.querySelector('button').onclick=e=>{lastClick=[e.clientX,e.clientY];viaNav=true;location.hash=ROUTES[i]};
+  if(i===0) s.querySelector('#hero-setup').onclick=()=>{viaNav=true;location.hash='instalar'};
+  main.append(s);secs.push(s);
+  const m=document.createElement('button');m.textContent=n;m.type='button';
+  m.onclick=()=>s.scrollIntoView({behavior:'smooth'});
+  $('#nav').append(m);
+});
+
+/* Logo Neralu TV "N" muestreado del nuevo ícono 3D Liquid Glass (Y hacia ARRIBA para #gl) */
+const L=[112,125,110,-188,-96,191,210,57,-196,137,112,-43,218,-88,197,-144,-210,-179,150,134,199,-123,180,-86,-150,-158,145,179,-61,172,-159,226,-155,39,136,-158,-51,32,-91,39,-7,10,91,-78,98,-135,-162,176,-155,193,-238,-106,-194,221,-148,-95,-176,121,-133,-86,-190,106,178,-50,-72,69,204,230,59,20,-21,155,-169,216,-134,-88,134,79,49,-134,-203,17,-215,97,30,-3,148,88,119,-93,-192,160,-47,127,-194,-25,-143,135,189,-160,-2,22,145,64,68,-36,84,-24,117,-81,-140,-116,143,-114,-143,43,72,-142,187,-38,164,-13,51,-59,31,-132,93,118,175,167,238,200,94,-116,119,-195,197,31,236,104,150,-170,110,-38,-154,114,-17,163,105,-25,-227,-102,183,-20,-66,109,-138,-128,-70,135,161,-153,114,-135,-224,172,-234,-10,196,-186,-185,137,-224,-125,178,-79,-180,158,-65,10,-94,-3,-168,104,152,235,-68,59,157,-22,-238,-118,19,81,-215,-65,196,-92,-162,-186,-51,90,-220,183,-42,128,143,183,115,176,94,41,155,151,82,-55,180,-93,7,62,-152,203,140,153,154,-160,182,146,44,-158,82,-34,-3,-13,131,-34,211,-10,103,-10,35,-79,-80,60,147,29,107,-184,-122,203,-70,46,-194,72,-208,76,-141,-62,-197,85,220,-59,-150,64,93,-132,115,-181,73,-95,-105,-177,143,4,185,237,134,-36,220,-85,171,-11,10,-120,-162,113,236,210,-112,76,-161,-127,-194,-57,-77,81,175,-183,87,-15,-143,100,192,95,138,137,-91,-11,-21,-71,35,-32,103,29,75,-196,-96,86,100,38,115,-6,-124,121,-59,17,166,-163,-58,134,-23,160,173,-38,121,-188,-150,200,-93,-78,-217,135,140,24,-108,-65,-154,-29,148,155,-93,231,-65,-8,148,123,169,-88,208,53,3,132,-157,109,190,25,162,179,-147,-24,14,39,143,-200,-7,32,-98,-71,89,-186,28,-130,-59,-4,-136,226,47,41,196,-190,-208,32,-103,169,210,64,-147,39,231,149,-119,31,-203,34,121,52,211,62,117,100,-204,-200,218,83,-183,-190,-133,-38,232,38,86,-158,218,60,164,-102,161,-76,-210,-205,103,-186,-31,18,-203,74,12,45,-159,181,-236,65,-80,93,-234,52,-73,107,91,-24,155,141,-47,81,-190,-132,-222,125,23,-67,-3,72,-28,100,51,38,93,-207,-96,162,79,-6,141,-216,136,6,220,223,96,-135,155,-127,-98,104,-218,-85,162,-135,-169,-52,-239,-67,103,-79,190,158,-164,121,-190,109,224,-57,-166,224,-143,121,101,-57,-236,111,-124,125,189,6,194,172,119,-67,183,179,-115,-90,-239,46,138,-212,-180,11,140,25,54,-86,-196,-181,-101,-113,-211,-36,-201,79,138,-181,-141,-193,-150,167,103,50,93,148,-19,-57,-215,-205,-143,-130,224,88,217,8,-175,151,-218,107,-164,-207,45,-109,190,-39,114,-22,-206,177,133,-90,-93,-155,229,-13,-31,167,-105,104,-208,134,-66,100,-98,-107,-232,-203,-94,139,208,-127,-224,176,-140,-90,58,-57,-21,45,211,121,169,-53,-161,102,-52,100,-231,116,-154,-57,-9,86,238,-107,231,-111,194,62,141,24,157,230,-47,-8,-7,45,211,-1,178,176,-108,-179,128,186,154,-39,-190,-93,175,130,-225,135,148,-207,128,-198,-110,123,121,-50,-213,-193,-89,62,173,-116,166,-193,38,-142,56,-162,-89,32,-148,-104,232,230,33,-79,122,177,-134,184,213,-188,189,-118,182,174,-192,163,24,86,-136,-65,-134,114,-147,-48,-154,205,87,-17,211,20,-72,55,-75,85,-220,92,96,83,-173,135,-136,92,152,114,-117,20,108,-195,-21,65,-187,-125,192,107,-101,15,-213,-18,-56,111,107,183,164,76,-145,200,-38,43,229,155,231,233,-215,130,122,65,239,118,-114,64,231,235,-187,228,-169,219,-105,190,168,3,-159,195,-147,104,-148,-18,-189,125,143,177,-196,-203,218,-169,-45,104,183,-100,171,43,-161,-183,79,-86,-98,55,94,97,145,-72,136,205,-66,59,215,221,189,72,190,169,-107,-48,121,-81,203,114,134,162,178,-188,-38,169,105,85,-82,36,-231,158,65,-116,-145,212,33,-69,218,-60,-133,-120,-98,-134,-222,52,-182,169,225,219,-108,141,-84,144,94,-64,-210,-153,236,-93,-164,-67,-82,193,100,146,-68,81,-136,13,-68,95,133,97,-173,-65,-210,22,-211,109,38,-106,134,-32,-66,216,211,-85,72,-176,-93,196,80,-85,-159,125,103,107,91,-193,-150,195,210,-29,-194,209,185,-39,176,-205,105,25,-227,22,-75,34,-171,144,150,217,229,-167,185,-17,-96,237,107,-3,168,-165,154,-186,-162,155,82,-83,98,3,7,-15,152,-41,-190,55,-178,121,59,-97,100,149,-108,165,-136,-38,-197,17,231,224,115,158,238,-46,238,169,89,-209,121,-203,-26,1,161,212,84,-8,224,-137,-141,-13,-236,43,-121,83,218,-167,93,-139,-108,202,96,-139,-134,-71,211,200,117,-52,-155,153,-31,88,201,-36,-52,50,-133,-106,-231,193,141,109,138,191,-134,81,-187,-67,23,-135,31,20,58,-78,-220,200,103,128,166,-99,-129,165,-161,207,59,-169,9,-52,-150,-88,-187,-186,-103,228,-107,97,-94,-10,-192,205,114,50,-80,142,91,-137,-96,60,150,162,232,11,-30,-34,166,-132,-51,41,-54,11,-133,72,148,134,-189,127,79,-200,-180,41,-152,169,-166,100,77,-114,143,104,229,38,-75,118,-168,-207,101,-38,28,-125,-31,8,154,125,-103,137,134,-196,-231,-85,-178,-130,114,71,232,-95,54,53,150,174,159,216,61,-104,-162,24,-215,-137,134,-53,121,134,180,95,217,146,-68,109,61,-17,-245,118,-192,104,236,1,-101,-15,-204,176,122,-149,107,-71,-37,120,-63,106,-187,90,227,118,-192,195,-61,72,-213,-3,40,50,-31,-34,-203,-74,100,-193,-119,153,-79,113,134,-88,-154,48,19,22,159,-148,-38,128,-51,174,238,223,-182,-52,-49,141,-197,-176,49,38,5,60,110,-31,-210,155,72,11,210,29,-196,88,185,57,65,-74,110,55,82,-139,152,-29,-224,195,-168,226,-157,149,-94,212,136,148,189,160,-84,125,-35,181,213,-156,-103,65,-93,1,124,134,-115,27,-218,212,-161,114,-72,67,103,149,-17,27,21,39,-94,-88,-143,50,-100,99,-164,172,38,-11,190,217,215,-120,-164,34,38,-141,-117,22,80,-196,175,-10,-73,114,-147,-151,73,-172,119,-183,129,-90,147,-142,-12,-13,47,45,-133,223,-94,228,218,-100,-218,148,-128,151,-218,-198,73,-179,190,-71,-208,-169,-229,-72,229,-43,7,64,131,69,117,-88,-213,6,-16,-3,-141,69,-161,223,-73,130,168,-83,-220,198,38,-104,33,-29,-136,-53,2,134,-213,-53,-154,97,-98,113,169,-22,-143,-139,-86,183,155,71,213,-38,-175,-203,141,62,-227,116,217,-53,108,-116,134,-132,-63,55,147,34,63,27,-103,-104,-220,-24,-10,109,-217,106,-121,-4,115,-118,-145,183,147,217,-206,132,148,-83,-98,155,148,-163,-134,-39,215,158,-225,202,-238,97,211,170,122,-181,225,83,-45,111,-86,41,197,-137,-238,-184,26,-116,-166,162,-147,-188,12,41,140,36,72,-135,-215,-120,-108,38,-9,-29,72,-177,238,25,-185,-76,-229,195,58,-32,143,-179,-115,181,215,163,166,-127,19,34,-218,72,-161,212,94,-15,65,-167,-93,181,-3,-90,194,71,-161,137,-204,-193,-128,18,72,31,126,-156,-157,176,180,155,-72,36,-96,172,164,-95,-154,106,176,-97,-2,88,-224,-92,-2,-74,-204,74,218,120,192,-81,98,-81,75,-176,98,-176,112,67,87,-43,164,-11,229,125,185,-135,-201,27,173,-196,182,27,-70,88,96,106,147,179,121,-39,-24,142,-164,130,-24,25,47,-90,-164,-174,229,149,208,-62,115,90,-194,169,-150,207,-182,78,66,27,33,-85,-100,230,93,163,157,137,-148,45,-59,205,-138,-41,134,125,63,-127,-217,100,-222,71,-150,-179,-171,209,-180,-186,192,90,-133,71,-93,121,-150,125,-152,-151,204,-139,108,146,171,-158,52,-69,42,-146,-241,160,103,-4,82,-198,-75,4,-21,55,-176,125,140,-151,-66,15,-138,139,136,-55,161,-41,14,-120,204,-172,19,-114,-124,188,148,116,-133,-93,96,130,-72,11,114,-29,180,36,-54,176,128,-127,220,-146,140,-32,-61,148,136,-72,141,-139,176,-57,-206,190,-121,121,-225,149,-96,-134,93,13,40,-107,171,-64,128,-11,141,167,-100,118,-236,-172,-89,123,-103,-111,-204,92,-208,102,225,-165,229,-3,185,-142,-169,-177,189,-62,147,-15,-157,-183,-101,113,-138,151,-218,125,-215,-76,-217,-167,-199,144,70,-39,168,151,-189,114,-190,149,-162,207,7,107,-222,-130,211,-174,-96,104,-176,132,16,-107,129,41,-187,191,16,-60,-159,135,-77,165,121,-106,-89,109,-115,120,35,-141,225,172,-210,36,91,-141,145,-200,-91,226,-164,162,-152,-146,-21,-43,-196,27,-129,-118,211,190,94,65,-24,-43,70,-79,38,-55,-10,153,176,237,98,29,-101,-167,-124,-186,175,-160,-89,219,234,-41,-103,27,220,125,10,106,141,-52,155,39,208,137,238,46,154,235,-129,60,80,-176,-203,203,145,-188,185,-59,105,134,70,-78,51,-100,-157,-170,147,121,-44,107,93,74,-93,221,51,-62,-203,10,175,-65,-131,-155,155,-90,143,219,-107,116,134,-74,190,114,-108,167,227,102,218,-46,-115,-158,-42,196,164,-59,-241,69,-7,134,155,52,-103,172,-204,104,-145,106,86,-86,108,-135,-232,86,189,-100,145,-135,47,-65,-107,174,-133,-184,-84,170,-157,104,-176,-134,162,83,79,-57,-143,-27,-140,-102,190,-167,190,106,-218,205,128,-48,-52,121,-54,116,187,132,9,120,-215,-32,-173,-149,164,-10,211,-177,117,-181,105,-137,122,-78,232,-36,98,67,84,-188,66,-125,-49,151,98,-8,40,-67,239,-13,148,216,-96,83,-68,188,-10,-67,-189,190,2,17,140,-184,232,-72,75,-74,-124,155,143,-22,0,22,-222,-153,59,-163,133,-142,134,64,30,72,-103,34,110,-6,-161,64,-100,45,-145,132,-196,139,-208,100,-178,132,94,62,-70,64,-171,-172,159,121,178,-186,138,57,154,-121,147,100,-232,92,166,237,121,-144,98,-167,-138,-121,162,-198,23,-113,119,142,105,144,131,39,-70,106,72,-107,-103,165,227,-165,-154,-165,108,-120,37,-120,100,-134,-77,169,89,-155,17,102,176,24,-122,-167,-94,-83,215,188,61,-85,168,-50,189,-64,-176,41,-105,-160,-93,177,134,-71,157,-121,-168,-65,-61,109,42,-74,-19,-3,54,-97,103,-17,166,-64,134,78,40,-88,-124,-109,-164,132,100,-195,56,-32,-115,1,-143,139,-77,85,-77,100,117,-78,-31,181,96,67,-112,-179,82,-6,-105,156,133,39,61,-81,-54,137,-211,64,93,55,115,-24,-173,176,141,-72,-211,92,176,-116,-98,-109,-213,207,-94,210,94,-67,157,39,91,-195,-183,-196,-21,-55,227,48,-12,46,129,-100,-189,22,164,135,175,-74,91,-76,-220,-188,16,-121,-100,-76,-52,36,-84,205,-77,186,176,156,108,-74,37,-148,98,-155,86,-57,-93,224,19,-55,-93,-95,225,62,-159,-183,115,-179,166,-8,-187,-59,94,-134,-107,-158,-38,109,121,-69,-168,-116,-192,-57,-108,214,-145,-22,-30,-48,12,27,-190,-39,155,217,44,-15,-47,155,-98,107,-103,114,117,-6,-91,78,210,-179,-133,137,208,183,-208,210,-129,162,-80,106,-72,97,-107,-151,-141,-179,-31,-55,107,198,-159,205,28,81,114,-141,-2,95,-161,130,196,-62,-246,95,134,-55,-145,219,-225,125,176,-149,96,6,173,-43,-187,-113,31,86,-52,32,224,-146,-169,163,-26,76,-37,-29,-204,123,-182,-169,192,31,-152,46,119,60,199,-43,-129,-15,93,132,128,-36,107,-149,-159,221,-218,-170,161,-195,164,-160,129,-141,-45,186,-124,212,33,-141,-16,137,182,224,-100,106,-208,38,157,-214,-227,48,103,-53,-141,-76,-103,-53,-173,-78,-189,-100,-166,134,239,53,-42,188,231,203,-166,186,-134,-50,-75,155,162,-169,-192,-190,-101,65,-143,148,224,230,-96,-86,227,57,-40,41,-171,207,-236,104,218,188,42,74,204,-181,-183,-71,-58,120,35,-139,-131,113,173,230,-44,25,49,-76,101,-118,231,226,-169,214,-10,-29,-225,-95,208,88,-7,74,-164,106,145,114,134,46,-35,137,-72,107,86,-71,-93,-100,63,-38,238,-104,215,-149,93,-92,225,-116,-75,27,-141,-106,182,18,-94,48,176,15,-227,183,-140,85,-215,184,-173,-170,-234,20,138,88,79,-104,-246,120,-100,-137,-183,-170,40,79,148,-188,-182,-186,126,-144,63,-130,215,148,-187,8,-176,-31,-171,-79,94,-34,75,-62,131,-67,84,-153,-215,6,201,233,-190,210,225,209,220,113,-225,121,-162,149,108,-53,183,-57,89,-196,44,-167,150,-156,-189,-43,-236,127,-141,137,136,209,128,176,-182,179,-196,48,-82,123,9,90,-19,151,148,132,-89,230,-14,27,7,6,93,17,-65,15,211,153,-239,111,-54,214,-183,38,-128,214,3,134,-30,114,-5,130,80,-39,121,-146,-166,24,-227,81,-218,-99,-86,224,63,18,-112,167,-224,123,-215,-125,215,120,-143,-71,94,-76,-45,38,-94,53,-7,3,222,149,131,-207,161,-31,199,-174,-133,-179,-121,224,-28,170,-9,60,147,125,129,4,199,231,-100,135,217,-174,-189,155,140,-90,232,97,101,-43,40,-141,210,71,-105,-146,-66,36,-105,167,211,230,93,-116,190,97,40,-29,98,-146,-215,-25,122,107,-217,-90,-58,93,-87,48,208,-95,211,-116,232,4,-155,165,-208,193,-128,219,224,-53,229,-104,192,-13,112,-198,-196,13,203,-3,169,53,185,3,115,-163,-87,186,47,-102,239,116,217,162,-107,-179,166,-167,12,102,140,128,140,69,-143,137,115,106,-215,-52,21,-60,217,86,-141,158,148,-8,-122,95,121,-93,126,-67,-49,81,3,106,-187,43,126,132,-63,141,-168,121,-28,158,-164,224,-154,-127,148,-15,-162,216,21,-11,-128,99,147,-69,211,104,108,31,26,32,187,67,-224,-149,-98,79,168,121,-89,169,91,-181,-40,52,-94,113,169,224,58,-177,96,55,224,-160,217,-36,-232,-148,232,-4,-145,18,-210,-188,-155,-76,-175,-88,-30,11,-124,210,218,149,217,-179,182,237,94,-142,-131,167,-239,69,-54,27,136,104,-168,29,-23,-43,-178,-62,-100,-160,-150,8,100,142,190,153,-126,64,171,158,98,-65,154,-32,-96,-85,-73,53,126,71,-96,29,-147,31,56,-83,33,-135,222,134,218,-59,236,-85,164,4,-19,29,-77,116,-133,93,58,27,143,-188,-70,207,-77,121,-189,60,122,196,180,-71,-147,-196,143,-125,220,176,131,-121,126,186,215,-24,91,-65,26,38,-133,97,101,-36,-17,142,-79,92,110,-78,-110,186,-140,191,-148,190,-12,137,-140,97,70,-141,-161,155,-138,-125,201,-155,201,-181,-107,113,218,-99,-128,118,-24,79,168,83,33,-38,138,149,-241,149,77,-57,-201,144,217,128,210,-95,-232,-25,-222,-39,121,-191,-178,198,140,-167,-94,106,131,-83,-28,120,-166,146,215,-184,-224,116,143,169,-35,52,54,-83,-234,-41,-218,191,87,-174,19,-38,-194,10,101,1,182,-13,220,100,-157,146,175,-118,-63,205,134,-27,-94,83,63,-169,-155,-202,108,-128,196,-188,-199,50,12,34,17,11,192,43,93,20,176,-25,-143,-29,23,1,-63,41,-24,158,68,-59,-141,4,51,-17,183,104,-171,-107,89,-69,86,-111,-147,-191,220,69,-157,217,3,8,197,190,-107,149,234,233,201,237,162,-123,150,137,-141,-181,-51,186,-124,205,-224,-202,231,-62,14,118,44,-86,152,-132,238,104,-103,-43,-82,34,101,38,236,-106,107,-170,-229,46,-58,4,208,-50,108,135,236,125,110,-151,141,-59,227,-97,134,-52,19,-74,-42,170,-157,160,-143,-90,-114,85,-215,-195,-115,116,-238,6,231,-3,122,-183,-79,31,164,-76,65,-76,218,-177,-131,-141,114,-137,210,-78,-26,43,129,200,-87,202,73,-155,117,-156,-105,-172,10,43,-31,162,239,99,-208,86,-86,97,-239,-79,100,174,133,205,143,13,-220,195,-225,17,77,-78,131,-113,-168,1,-192,-88,-68,24,37,18,138,156,-93,97,-190,-74,164,-43,-72,125,-65,13,-194,210,162,135,-2,69,220,137,199,-57,100,55,-54,57,234,-79,-133,-148,-227,-123,-224,-188,-80,198,-72,71,16,95,-236,-169,112,-130,189,69,-145,-25,178,69,175,-114,-150,-99,145,-1,190,-114,40,-142,47,-32,72,-36,-117,216,145,-111,84,-174,35,-93,-19,-8,-133,104,208,162,122,137,45,-88,-121,210,51,-109,199,-62,180,137,-58,193,103,-123,-37,118,-155,-11,-134,90,-145,-181,-128,121,91,153,166,93,-164,74,140,95,141,92,108,144,80,-79,-143,-123,-155,-196,-234,139,182,-92,115,-46,0,10,93,135,-141,22,239,125,-217,-106,-129,114,-164,146,152,111,-182,121,234,-109,162,-144,-145,217,141,193,-103,205,150,153,-229,149,-225,114,-140,-106,155,-10,110,-184,96,-60,-107,141,87,-130,152,3,49,41,94,10,-61,67,-206,158,190,72,171,-67,-2,76,-220,88,133,-34,-234,120,-136,113,192,-172,121,-72,150,36,89,-205,-7,114,122,-135,189,-97,80,-191,93,-55,162,219,45,-148,35,67,45,46,-16,155,140,170,-196,53,166,-88,183,-184,-217,55,103,-24,-185,-31,-222,104,145,148,-128,29,-3,-22,-61,102,-187,17,-45,36,-107,-78,-215,-107,-105,50,-190,-190,-162,10,-89,125,-238,-113,-173,120,-21,-50,210,-160,-196,11,220,106,-176,181,-183,146,-31,-39,-231,3,-75,55,147,163,176,219,-94,-92,-215,-116,-183,60,232,-125,133,-59,194,121,121,-212,-86,203,-141,-69,-82,71,180,78,-175,228,-250,102,128,-15,30,-128,93,-36,129,-114,154,-41,-138,-123,16,1,-19,-60,215,-128,-157,118,-101,-99,-171,-174,105,-181,115,-127,-185,-155,61,-160,-239,-148,175,113,-138,-65,-86,228,103,-172,-129,-190,143,-120,52,-155,-114,186,173,59,217,-165,-185,18,224,-83,17,48,-134,76,-185,81,114,92,-217,165,45,-116,61,-48,-82,85,-103,116,239,181,-84,169,-166,79,37,-71,-128,-188,-225,191,239,97,-171,217,-192,-22,234,155,128,177,-121,43,-108,57,-157,-191,-152,139,-145,-88,-145,-184,68,-38,-82,83,-28,43,229,209,96,-38,-166,-169,206,172,217,107,162,-36,-211,-191,19,-111,12,99,227,-76,210,-45,-35,57,-187,216,122,-134,-176,183,24,-41,37,-36,103,-46,194,-148,232,-86,-79,165,89,-17,94,-141,145,-53,-49,148,131,10,-38,132,-211,-188,-211,67,59,-95,-206,43,-61,100,42,-85,-143,-193,-187,-39,224,144,94,83,-121,120,-24,93,175,183,-187,132,140,144,197,-65,-16,31,49,-85,94,78,128,99,-59,86,140,-148,-211,-120,231,-85,91,-130,-133,113,190,38,-218,90,187,-160,-119,102,143,-25,-229,116,-129,116,176,-128,-89,172,100,-86,-51,202,182,-27,-134,-156,189,141,147,104,213,135,-140,-125,124,-59,-79,181,65,-163,140,-3,-210,-86,-192,-130,148,-95,-107,193,-129,144,-61,149,-173,8,133,111,82,-132,-187,-163,182,-130,129,-113,-77,148,-10,-25,-61,86,-98,-59,145,-179,73,-65,-148,169,-96,-57,-117,99,162,6,-79,97,93,46,-66,196,-189,-120,166,-144,-150,-125,101,55,-150,55,190,-11,161,74,-110,120,19,-132,98,142,-89,97,-231,172,-220,-113,-141,102,-140,-193,-222,130,-112,83,199,-106,-225,-167,215,-90,122,-79,-63,4,197,-22,-155,111,159,22,-150,123,-175,-46,12,107,128,-27,-89,104,183,-116,-45,90,-178,200,182,107,28,-60,-119,146,-30,-55,169,-81,-161,11,-176,78,10,3,-61,62,131,-92,-190,18,77,-62,-164,-202,159,-170,220,163,224,99,133,-53,-128,-184,-38,111,168,106,10,-39,217,120,-185,169,126,-137,210,-100,-110,72,-210,-169,-157,165,-3,52,56,-13,148,190,-103,41,-161,170,23,-116,-84,188,-5,97,238,-60,-229,86,138,36,-222,-165,-140,-34,-185,224,-93,25,-175,-205,-128,162,225,-153,236,165,-100,216,148,-165,239,-8,-91,146,14,-15,44,-13,201,62,-141,-174,-133,-53,-42,60,105,-130,-161,193,157,-177,-185,226,-96,118,152,-169,168,113,87,-52,126,97,164,-207,-122,99,147,72,45,-153,38,-102,-122,165,-66,97,145,13,-182,72,-168,162,-222,-27,-107,65,-94,50,-185,-195,215,-132,173,15,-236,-65,16,-125,-166,216,-66,162,180,-8,134,-125,12,-100,75,-113,91,-198,101,-29,-164,156,-154,134,-203,165,-63,93,-236,24,-119,-4,16,-41,91,139,164,-162,-190,71,-140,-146,229,-107,-164,210,204,-135,-164,93,89,-191,171,233,162,-85,-7,-22,220,8,-162,78,72,-195,122,52,-218,153,131,-71,-211,20,-162,162,101,-188,162,130,-138,69,119,-46,-80,111,-185,69,56,32,84,128,210,-22,-86,25,94,-202,169,-52,-138,-69,-236,20,101,72,100,156,70,-62,162,216,128,-107,103,-45,201,-86,-155,93,-190,-100,-175,-114,218,137,-117,146,155,-104,-166,-25,-169,-3,-192,-67,115,-146,-93,24,218,118,-218,-121,124,-163,175,-205,222,92,45,-128,24,90,169,45,-40,123,-79,38,-133,-60,176,-125,169,-160,86,-53,231,205,-121,113,115,-55,-38,121,-196,111,108,69,145,212,136,165,103,-198,12,-41,-150,109,-239,-121,-173,123,100,-137,134,148,-112,17,-56,121,129,-167,100,-62,147,135,119,-116,239,36,133,-195,2,-76,-234,-181,-131,134,222,-65,-141,-116,96,-8,-208,118,178,-107,122,-167,-70,123,-112,139,-108,169,206,-43,-30,8,-93,41,-84,127,190,137,-40,-43,232,55,0,20,-26,32,204,-64,-232,3,-176,207,100,-57,138,172,-114,57,-30,134,10,-118,86,-13,-75,45,98,52,129,-148,58,-151,93,29,-199,224,-211,163,-107,71,-173,146,-145,-52,-31,107,94,-39,26,-99,199,64,73,-128,-79,67,192,-188,-222,-183,122,-72,145,176,114,-38,-143,48,-12,130,58,-67,-117,212,-114,-104,-168,86,103,24,-93,86,-178,-34,-96,-163,-145,27,-175,-36,-140,-62,-112,36,-236,-62,107,69,121,169,-171,-81,-93,226,-59,-13,47,-167,-217,-45,238,-72,-42,62,173,221,140,151,150,72,-224,-170,96,137,-138,-106,150,10,-147,202,-141,-31,9,106,133,193,-227,57,182,-203,-93,223,-77,113,-166,151,-143,18,168,-86,-183,221,190,118,218,121,-180,116,-199,17,87,6,19,-106,14,-55,-136,-183,-203,25,44,-121,-206,53,-231,188,96,100,-121,226,173,139,168,-64,19,83,-239,39,147,17,-82,228,128,174,140,53,93,-13,-112,137,28,18,-173,121,-141,-111,-215,151,-187,128,-114,151,138,-55,31,-139,129,-55,124,-212,28,32,183,132,108,1,152,-53,105,-39,-178,165,-2,25,-222,184,147,11,178,-11,30,-11,-23,170,217,83,-126,132,-98,142,-171,-130,190,34,98,-83,-98,88,-134,183,-122,111,-54,71,222,-69,-203,-3,-180,223,-45,-8,107,-76,220,146,143,106,-183,-45,-164,90,-82,102,-110,81,94,-90,-147,65,-126,-148,145,128,56,-48,-124,149,-103,62,30,-141,164,78,-229,-46,-107,139,-168,93,-108,146,180,67,-159,210,128,-71,-108,88,166,-100,-44,137,183,6,173,216,238,-1,-147,4,23,-62,112,-153,-100,-65,161,-102,-103,-160,-225,109,-152,88,-227,104,134,123,-5,134,-154,207,59,-125,161,111,-152,-1,107,-86,185,137,-44,50,80,-6,222,104,-16,-53,154,-31,-56,113,147,162,-45,184,136,176,-157,41,96,-196,-143,-198,143,134,-80,78,-157,-116,61,-148,-238,102,-44,-24,-126,99,-161,-188,236,-95,133,-137,5,6,-161,210,124,-170,-103,-97,164,-99,-154,-18,122,-18,72,-181,-197,13,56,34,239,62,96,-29,-238,95,236,160,63,-29,-190,3,227,-8,98,-79,166,20,-24,-6,201,-174];
+const LP=Math.floor(L.length/2);
+
+/* Escultura 3D fija: las mismas partículas se transforman en 6 formas de Neralu TV */
+const N=matchMedia('(max-width:700px)').matches?2600:4800,R_=Math.random,TAU=Math.PI*2;
+const line=(a,b,z=0,j=.016)=>{const t=R_();return[a[0]+(b[0]-a[0])*t+(R_()-.5)*j,a[1]+(b[1]-a[1])*t+(R_()-.5)*j,z]};
+const poly=(P,z)=>{const Ln=P.map((p,i)=>Math.hypot(P[(i+1)%P.length][0]-p[0],P[(i+1)%P.length][1]-p[1]));let r=R_()*Ln.reduce((a,b)=>a+b),i=0;while(r>Ln[i])r-=Ln[i++];return line(P[i],P[(i+1)%P.length],z)};
+const ring=(r,cx=0,cy=0,z=0)=>{const a=R_()*TAU;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r,z]};
+const ball=(r,x,y,z)=>{const u=R_()*2-1,a=R_()*TAU,s=Math.sqrt(1-u*u);return[x+r*s*Math.cos(a),y+r*u,z+r*s*Math.sin(a)]};
+const rectPts=(cx,cy,w,h)=>[[cx-w/2,cy+h/2],[cx+w/2,cy+h/2],[cx+w/2,cy-h/2],[cx-w/2,cy-h/2]];
+
+const orbs=[[.56,-.32,-.06,0],[.34,.55,.32,.2],[.26,.22,-.62,-.22],[.2,-.46,.66,.12],[.15,.78,-.28,.28]];
+const tvNodes=[[-.92,.55,.15],[.92,.55,-.15],[0,-.72,.2]];
+const F=[
+  /* [0] Neralu TV Liquid Glass N */
+  i=>{const idx=i%LP;return[L[idx*2]/250,L[idx*2+1]/250,((i%5)-2)*.055]},
+  /* [1] Wi-Fi Multi-TV Radar + 3 pantallas orbitando */
+  i=>{const k=i%12;
+    if(k<3)return ring(.98,0,0,(R_()-.5)*.14);
+    if(k<5)return ring(.68,0,0,.1);
+    if(k<6)return ring(.38,0,0,.22);
+    if(k<9){const tv=tvNodes[i%3];return poly(rectPts(tv[0],tv[1],.42,.26),tv[2])}
+    if(k<11){const tv=tvNodes[i%3];return line([0,0],[tv[0],tv[1]],.05,.018)}
+    return ball(.12,0,0,.26)},
+  /* [2] Smart TV 16:9 + Play Prism + Watch Next bar */
+  i=>{const k=i%12;
+    if(k<5)return poly(rectPts(0,.12,2.24,1.26),(i&1)?.12:-.12);
+    if(k<8)return poly([[-.26,.44],[.42,.12],[-.26,-.2]],.18);
+    if(k<10)return line([-.82,-.34],[.82,-.34],.16,.025);
+    return k<11?line([-.46,-.8],[.46,-.8],0,.018):line([0,-.51],[0,-.8],0,.018)},
+  /* [3] Temas Liquid Glass orbs */
+  i=>{const b=orbs[i%7<3?0:i%5];return ball(b[0],b[1],b[2],b[3])},
+  /* [4] Multi-TV Cloud Sync orbital rings + mirrored TVs */
+  i=>{const k=i%10;
+    if(k<3){const p=ring(1.05,0,0,0);return[p[0],p[1]*.48,p[1]*.86]}
+    if(k<6){const p=ring(1.05,0,0,0);return[p[0]*.48,p[1],p[0]*.86]}
+    if(k<8)return poly(rectPts(-.66,.12,.68,.42),.28);
+    return poly(rectPts(.66,-.12,.68,.42),-.28)},
+  /* [5] WebUSB + Escudo SHA-256 */
+  i=>{const k=i%10,sh=[[0,1.02],[.82,.68],[.72,-.2],[0,-1.0],[-.72,-.2],[-.82,.68]];
+    if(k<6)return poly(sh,(i&1)?.12:-.12);
+    if(k<8)return poly([[-.18,.28],[.18,.28],[.18,-.22],[-.18,-.22]],.22);
+    return line([0,-.22],[0,-.58],.22,.02)}
+].map(f=>Array.from({length:N},(_,i)=>f(i)));
+
+const DIR=Array.from({length:N},()=>{const u=R_()*2-1,a=R_()*TAU,q=Math.sqrt(1-u*u);return[q*Math.cos(a),u,q*Math.sin(a),.6+R_()*1.7]});
+let bo=0;
+const P=F[0].map(p=>p.map(v=>v*2.8*(R_()-.5)));
+const cv=$('#gl'),g=cv.getContext('2d');let W,H,mx=0,my=0,D;
+const fit=()=>{D=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*D;cv.height=H*D;g.setTransform(D,0,0,D,0,0)};
+addEventListener('resize',fit);fit();
+addEventListener('pointermove',e=>{mx=e.clientX/W-.5;my=e.clientY/H-.5});
+
+/* Paletas por pantalla [fondo, tinta partículas/acento, texto] */
+const dark=[
+  ['#080B14','#1A7BFF','#F4F7FC'],
+  ['#0A1020','#E6FF00','#F4F7FC'],
+  ['#120B1C','#FF2E7E','#F4F7FC'],
+  ['#0D1526','#00E5FF','#F4F7FC'],
+  ['#141022','#FF9500','#F4F7FC'],
+  ['#08181A','#00E5FF','#F4F7FC'],
+  ['#0A0D16','#1A7BFF','#F4F7FC']
+];
+const light=[
+  ['#EEF3FA','#1A7BFF','#0B1120'],
+  ['#E7EEFA','#0E4ECF','#0B1120'],
+  ['#F7ECF3','#C81661','#190C15'],
+  ['#E5F3F8','#007799','#081A22'],
+  ['#FAF1E5','#C96A00','#1F1204'],
+  ['#E6F4F1','#0F766E','#07211D'],
+  ['#EEF3FA','#1A7BFF','#0B1120']
+];
+let ink='#1A7BFF',last='';
+function paint(){
+  const th=(document.documentElement.dataset.theme=='light'?light:dark)[cur];
+  const acc=CUSTOM_ACC||th[1];
+  const on=CUSTOM_ACC?(CUSTOM_ON||'#080B14'):(document.documentElement.dataset.theme=='light'?'#FFFFFF':'#080B14');
+  const k=th.join()+acc+on;
+  if(k===last)return;
+  last=k;
+  document.body.style.background=th[0];
+  document.body.style.color=th[2];
+  ink=acc;
+  const s=document.documentElement.style;
+  s.setProperty('--bg',th[0]);
+  s.setProperty('--fg',th[2]);
+  s.setProperty('--acc',acc);
+  s.setProperty('--on',on);
+}
+$('#theme').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme=='light'?'dark':'light';last='';paint()};
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+function frame(t){
+  const pos=main.scrollTop/(main.clientHeight||1),i=Math.min(NS-1,Math.floor(pos)),j=Math.min(NS-1,i+1),m=pos-i,e=m*m*(3-2*m);
+  bo*=.93;const c=Math.round(pos);
+  if(c!=cur&&frame.on)bo=.85;
+  if(c!=cur||!frame.on){frame.on=1;cur=Math.min(NS-1,c);[...$('#nav').children].forEach((b,n)=>b.setAttribute('aria-current',n==cur));if(page.hidden)back.disabled=cur==0}
+  paint();
+  const wide=W>820,sw0=Math.min(1,pos)*.72+.28;
+  const ry=((still?.28:Math.sin(t/2800)*.58)+mx*.85)*sw0,rx=-.1+my*.45;
+  const cy=Math.cos(ry),sy=Math.sin(ry),cxr=Math.cos(rx),sx=Math.sin(rx);
+  const S_=wide?Math.min(W*.22,H*.33):Math.min(W*.34,H*.21);
+  const ox=wide?W*(.69+.05*(1-Math.min(1,pos))):W/2;
+  const oy=wide?H*.43:H*.28;
+  g.clearRect(0,0,W,H);
+  const cols=cur===0?[ink,'#FF2E7E','#FF9500']:[ink];
+  for(let n=0;n<N;n++){
+    const a=F[SH[i]][n],b=F[SH[j]][n],p=P[n],d=DIR[n],X=Math.sin(m*Math.PI)*d[3]*1.3+bo*d[3]*1.15;
+    for(let k=0;k<3;k++)p[k]+=(a[k]+(b[k]-a[k])*e+d[k]*X-p[k])*(still?1:.11);
+    const x=p[0]*cy+p[2]*sy,z=p[2]*cy-p[0]*sy,y=p[1]*cxr-z*sx,zz=z*cxr+p[1]*sx,f=3.2/(3.2-zz);
+    const s=(n%19?1.65:3.3)*f*f*(1+.28*Math.max(0,1-pos));
+    g.fillStyle=cols[n%cols.length];
+    g.globalAlpha=Math.max(.18,Math.min(1,.58+zz*.42+.25*Math.max(0,1-pos)));
+    g.fillRect(ox+x*S_*f,oy-y*S_*f,s,s);
+  }
+  g.globalAlpha=1;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- Títulos de partículas (.pt) + Emblema interactivo (#port) ---------- */
+const DPR=Math.min(window.devicePixelRatio||1,2);
+const PT=[];let ptLast=0,gx=-999,gy=-999,lastClick=null,viaNav=false;
+addEventListener('pointermove',e=>{gx=e.clientX;gy=e.clientY});
+addEventListener('pointerdown',e=>{gx=e.clientX;gy=e.clientY});
+addEventListener('pointerleave',()=>{gx=gy=-999});
+const seeds=(n,f)=>Array.from({length:n},f);
+
+function ptInit(el){
+  if(el._pt)return;
+  const label=el.textContent;
+  const it=el._pt={el,html:el.innerHTML,cv:document.createElement('canvas'),vis:false,frozen:false,t0:0,col:getComputedStyle(el).color,tick:0};
+  it.cv.setAttribute('role','img');it.cv.setAttribute('aria-label',label);it.cv.style.display='block';
+  el.textContent='';el.style.width='100%';el.append(it.cv);
+  ptFit(it);PT.push(it);
+  new IntersectionObserver(([e])=>{it.vis=e.isIntersecting;if(it.vis){it.t0=performance.now();it.frozen=false;ptScatter(it)}},{threshold:.18}).observe(el);
+}
+function ptFit(it){
+  const el=it.el,cs=getComputedStyle(el),fs=parseFloat(cs.fontSize);
+  const W=Math.max(160,Math.floor(el.clientWidth||el.parentElement.clientWidth)),words=[];
+  const tmp=document.createElement('div');tmp.innerHTML=it.html;
+  tmp.childNodes.forEach(n=>{const em=n.nodeName=='EM';(n.textContent||'').toLowerCase().split(/\s+/).filter(Boolean).forEach(t=>words.push({t,em}))});
+  const o=document.createElement('canvas').getContext('2d'),f=em=>em?`italic 400 ${fs*1.04}px "Instrument Serif",Georgia,serif`:`800 ${fs}px "Inter Tight",-apple-system,Arial,sans-serif`,sp=fs*.2,ls=(-.05*fs)+'px';
+  const lines=[[]];let x=0;
+  words.forEach(w=>{o.font=f(w.em);if('letterSpacing'in o)o.letterSpacing=w.em?'0px':ls;w.w=o.measureText(w.t).width;if(x+w.w>W&&lines.at(-1).length){lines.push([]);x=0}w.x=x;lines.at(-1).push(w);x+=w.w+sp});
+  const lh=fs*.96,H=Math.ceil(lines.length*lh+fs*.32);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const cg=c.getContext('2d');cg.fillStyle='#fff';cg.textBaseline='alphabetic';
+  lines.forEach((ln,i)=>ln.forEach(w=>{cg.font=f(w.em);if('letterSpacing'in cg)cg.letterSpacing=w.em?'0px':ls;cg.fillText(w.t,w.x,(i+1)*lh-fs*.04)}));
+  let step=Math.max(2,Math.round(fs/40));const d=cg.getImageData(0,0,W,H).data;let tg;
+  for(;;){tg=[];for(let y=0;y<H;y+=step)for(let xx=0;xx<W;xx+=step)if(d[(y*W+xx)*4+3]>125)tg.push(xx+(Math.random()-.5)*step*.45,y+(Math.random()-.5)*step*.45);if(tg.length/2<6200)break;step++}
+  it.W=W;it.H=H;it.s=step*.82;it.tg=tg;it.cv.width=W*DPR;it.cv.height=H*DPR;it.cv.style.height=H+'px';it.cv.style.width=W+'px';
+  it.cx=it.cv.getContext('2d');it.cx.setTransform(DPR,0,0,DPR,0,0);ptScatter(it);
+}
+function ptScatter(it){
+  const n=it.tg.length/2;it.n=n;it.p=new Float32Array(n*4);it.dl=new Float32Array(n);
+  for(let i=0;i<n;i++){const tx=it.tg[i*2],ty=it.tg[i*2+1],a=Math.random()*6.283,r=(.25+Math.random())*it.H*.95;
+    it.p[i*4]=tx+Math.cos(a)*r*1.4;it.p[i*4+1]=ty+Math.sin(a)*r+it.H*.32;it.dl[i]=(tx/it.W)*480+Math.random()*240}
+  it.frozen=false;if(still)ptSnap(it);
+}
+function ptSnap(it){for(let i=0;i<it.n;i++){it.p[i*4]=it.tg[i*2];it.p[i*4+1]=it.tg[i*2+1];it.p[i*4+2]=it.p[i*4+3]=0;it.dl[i]=0}it.t0=-9999;it.frozen=false}
+function ptStep(it,now,mx,my,near){
+  const cx=it.cx,p=it.p,t=now-it.t0;let mv=0;
+  cx.clearRect(0,0,it.W,it.H);cx.fillStyle=it.col;const s=it.s,R=72;
+  for(let i=0;i<it.n;i++){const k=i*4,tx=it.tg[i*2],ty=it.tg[i*2+1];
+    if(t<it.dl[i]){const al=Math.min(.32,(t+320-it.dl[i])/900);if(al>0){cx.globalAlpha=al;cx.fillRect(p[k],p[k+1],s,s)}continue}
+    let vx=p[k+2],vy=p[k+3],x=p[k],y=p[k+1];
+    vx+=(tx-x)*.095;vy+=(ty-y)*.095;
+    if(near){const dx=x-mx,dy=y-my,d2=dx*dx+dy*dy;if(d2<R*R&&d2>.1){const d=Math.sqrt(d2),f=(1-d/R)*5.2;vx+=dx/d*f;vy+=dy/d*f}}
+    vx*=.81;vy*=.81;x+=vx;y+=vy;p[k]=x;p[k+1]=y;p[k+2]=vx;p[k+3]=vy;mv+=Math.abs(vx)+Math.abs(vy)+Math.abs(tx-x)+Math.abs(ty-y);
+    cx.globalAlpha=Math.min(1,(t-it.dl[i])/220);cx.fillRect(x,y,s,s)}
+  cx.globalAlpha=1;if(t>1200&&mv/it.n<.05&&!near)it.frozen=true;
+}
+function ptLoop(now){
+  if(now-ptLast>=14){ptLast=now;
+    for(let j=PT.length-1;j>=0;j--){const it=PT[j];
+      if(!it.el.isConnected){PT.splice(j,1);continue}
+      if(it.port){portStep(it,now);continue}
+      if(!it.vis)continue;
+      if(++it.tick%16==1){const c=getComputedStyle(it.el).color;if(c!=it.col){it.col=c;it.frozen=false}}
+      const r=it.cv.getBoundingClientRect(),near=gx>r.left-80&&gx<r.right+80&&gy>r.top-80&&gy<r.bottom+80;
+      if(it.frozen&&!near)continue;if(near)it.frozen=false;ptStep(it,now,gx-r.left,gy-r.top,near)}}
+  requestAnimationFrame(ptLoop);
+}
+requestAnimationFrame(ptLoop);
+const ptScan=root=>root.querySelectorAll('.pt').forEach(ptInit);
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>PT.forEach(it=>{if(it.port)return;if(it.el.isConnected){it.frozen=false;ptFit(it);it.t0=performance.now()}}),250)});
+(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>PT.forEach(it=>{if(!it.port){ptFit(it);it.t0=performance.now()}}));
+
+/* Emblema interactivo de partículas multicolores Neralu TV (#port) */
+const PORT={"p":[341,161,1,340,400,0,183,110,1,416,213,1,106,151,1,341,289,2,423,323,2,407,366,3,96,393,2,371,154,1,408,350,3,394,322,2,141,377,1,367,119,1,209,124,1,134,83,1,137,226,1,360,377,2,217,231,0,187,226,1,251,249,1,325,315,3,331,360,3,132,122,1,137,108,1,74,337,2,108,87,1,142,329,2,121,163,1,154,322,2,110,175,0,392,294,3,201,203,1,412,80,1,301,241,3,240,138,1,126,91,1,153,323,2,359,195,1,293,358,3,101,243,1,92,182,1,279,258,2,370,189,1,347,327,3,109,134,1,220,159,1,108,275,1,146,152,1,400,378,2,255,239,1,367,207,2,308,283,2,320,274,3,345,318,2,149,345,2,366,343,2,146,223,1,311,365,3,399,285,3,382,266,3,295,301,2,280,357,2,327,166,0,390,128,1,438,103,1,328,345,3,347,405,2,407,233,3,436,177,1,371,386,2,340,285,2,138,169,1,243,131,1,336,275,2,82,334,3,396,271,2,205,173,1,150,354,2,203,152,1,379,373,3,343,360,3,85,124,1,77,263,1,406,398,2,114,151,1,85,351,3,392,317,2,118,135,1,207,249,1,184,258,1,128,177,1,372,76,0,204,211,1,376,273,3,74,346,2,271,194,1,92,306,2,406,326,2,132,398,0,217,187,1,88,116,1,224,158,0,366,116,1,344,122,1,328,225,1,375,140,1,319,298,2,394,327,3,261,209,1,140,100,0,363,139,0,374,378,3,395,144,1,289,377,2,319,282,3,253,266,1,356,282,3,418,263,2,335,263,2,283,317,2,195,210,1,368,234,2,337,397,0,163,100,1,203,221,1,108,201,1,97,198,1,148,303,2,105,191,0,424,301,3,141,207,1,327,357,3,344,394,2,312,329,2,176,392,1,366,253,2,398,75,0,359,283,2,424,321,3,387,265,3,264,347,2,132,170,1,436,95,1,171,198,1,133,353,2,108,299,3,197,194,1,390,396,2,323,267,2,146,179,1,403,183,1,362,151,1,187,265,1,240,310,2,283,281,2,335,234,2,313,406,0,183,190,1,332,227,2,344,261,3,161,163,1,211,243,1,383,381,3,212,154,1,239,134,1,388,285,2,348,400,2,141,103,1,185,315,2,90,152,1,363,238,2,173,306,1,138,278,1,370,138,1,185,79,0,207,262,1,370,162,1,386,323,3,415,215,1,259,155,1,136,173,1,402,237,2,380,119,1,144,274,2,267,226,1,366,409,2,251,231,1,181,310,2,324,398,0,277,356,2,211,259,1,152,83,1,292,225,2,406,401,0,97,231,1,177,127,1,416,207,1,144,226,1,432,142,1,165,233,1,101,230,1,348,217,1,418,209,1,345,179,1,100,409,1,423,193,1,116,401,1,154,285,2,434,227,3,321,377,3,423,210,1,382,334,3,379,314,3,96,413,2,335,398,0,232,242,1,101,199,1,265,222,1,134,118,1,76,206,0,195,185,1,77,217,0,200,174,1,325,274,2,375,148,1,220,194,1,110,357,2,86,161,1,273,307,2,253,201,1,235,179,1,295,227,2,327,414,3,183,132,1,316,261,2,364,421,3,360,251,2,424,86,1,329,360,3,375,353,2,181,177,1,89,321,2,380,360,2,126,295,1,73,307,3,335,317,3,402,135,0,130,163,1,110,173,0,427,299,2,129,84,1,146,163,1,333,299,3,76,171,1,161,161,1,400,251,2,404,124,1,347,307,3,396,119,1,168,325,3,73,221,1,362,418,3,118,247,1,363,237,2,297,322,2,106,394,1,179,342,2,94,283,1,102,195,1,362,394,2,148,404,1,141,128,1,335,218,2,327,143,0,241,299,2,92,413,0,146,356,2,427,189,1,422,250,2,122,140,0,89,174,1,130,414,1,291,339,2,402,286,3,343,273,3,98,120,1,358,325,3,185,374,1,431,266,2,232,128,1,176,177,1,97,154,1,205,179,1,181,338,2,78,412,0,184,150,1,415,353,3,85,122,1,149,325,2,300,299,2,240,222,1,418,163,1,386,297,3,133,178,1,216,179,1,80,167,1,138,299,3,249,190,1,438,338,3,432,341,3,404,209,1,364,238,2,376,80,1,220,262,0,251,222,1,418,257,2,392,122,1,173,393,0,354,114,1,374,286,2,110,327,2,390,156,1,84,152,0,370,414,3,354,408,1,172,162,1,348,294,3,93,404,0,188,209,1,388,345,2,383,404,2,285,365,2,299,380,2,188,231,1,142,335,2,434,80,1,281,317,2,349,120,1,153,115,1,419,400,2,400,346,2,395,123,1,109,131,1,275,190,1,152,306,2,153,169,1,144,293,2,138,99,0,323,269,2,418,241,2,201,214,1,199,191,1,88,186,1,329,193,1,124,152,1,152,186,0,372,169,1,167,241,1,339,405,2,240,206,1,113,351,2,403,174,1,179,245,1,93,270,1,213,171,1,337,116,1,382,198,1,145,103,1,227,223,1,431,138,1,432,78,1,92,156,1,349,206,1,439,166,0,169,207,1,432,76,1,113,82,1,126,88,1,176,111,1,384,254,3,134,107,0,144,177,1,142,270,1,112,161,1,366,120,1,106,412,1,423,385,1,221,177,1,396,333,3,387,223,2,133,396,1,316,322,3,181,214,1,328,182,1,367,311,2,360,99,1,205,211,1,420,87,1,400,201,2,402,127,1,175,293,1,348,318,2,411,169,1,359,132,0,392,400,2,227,127,1,336,191,0,193,229,1,80,135,1,305,345,3,145,94,0,281,309,2,423,302,3,154,347,2,181,358,2,86,217,1,117,127,1,428,88,1,173,148,1,192,146,1,328,305,0,96,373,2,436,327,3,130,307,2,193,108,1,332,144,0,204,194,1,152,246,1,204,183,1,358,182,1,124,306,3,96,239,1,94,173,1,285,337,3,359,281,2,205,91,1,418,321,3,311,390,2,185,106,1,317,321,3,134,161,1,335,174,0,325,404,0,141,107,1,416,278,2,108,96,1,398,286,3,391,413,3,336,237,2,82,239,1,199,230,1,125,146,1,371,90,1,431,384,2,398,269,3,183,75,1,337,258,2,384,382,2,374,398,2,132,138,0,319,319,3,331,254,2,261,267,1,372,287,3,110,214,1,120,163,1,301,330,3,332,142,1,173,130,1,152,285,2,105,243,1,432,84,1,344,135,1,438,291,2,438,127,1,324,416,3,348,412,0,236,255,1,379,94,1,320,262,2,427,361,3,148,266,2,76,223,1,164,193,0,423,384,1,327,362,2,173,102,1,329,362,2,153,310,2,418,103,1,345,295,3,137,139,0,232,189,1,410,283,3,216,218,1,154,337,2,80,108,1,364,173,0,362,110,1,153,194,1,113,307,2,273,360,2,280,241,1,300,315,2,88,103,0,335,158,0,383,331,3,157,130,1,133,98,0,301,385,1,263,295,2,141,323,2,113,398,0,177,82,1,175,182,1,184,263,1,109,99,0,343,218,1,195,147,1,325,361,2,183,210,0,371,132,1,434,247,2,233,282,2,383,357,2,217,225,1,215,247,1,154,201,1,370,154,1,112,159,1,316,409,2,118,225,1,140,127,1,129,179,1,315,343,3,366,177,0,431,227,1,199,166,1,128,414,1,333,285,2,277,351,2,232,250,1,374,161,1,177,151,1,359,406,2,80,321,3,120,356,2,343,202,1,434,329,3,297,215,2,371,123,0,378,91,2,303,335,3,132,238,1,92,361,2,359,297,2,348,154,1,394,183,1,422,144,1,204,173,1,303,269,2,69,166,1,109,177,1,436,255,2,179,267,1,100,122,1,349,370,2,337,310,3,228,165,1,208,175,1,113,187,1,430,166,1,109,107,1,209,201,1,93,258,1,287,218,1,232,282,2,101,313,3,332,404,0,165,139,1,196,170,1,359,323,2,138,219,1,271,239,1,378,369,2,227,158,1,217,123,1,438,86,1,117,295,2,219,148,1,105,390,1,293,227,2,260,210,0,340,279,2,96,138,1,311,247,2,416,234,3,106,189,1,398,213,2,305,313,2,340,214,1,319,362,2,372,278,3,85,107,0,128,83,1,136,142,1,184,94,1,360,143,1,400,134,0,192,161,1,229,118,1,419,376,2,177,206,1,185,255,1,351,154,1,168,235,1,89,94,1,133,169,1,201,205,1,335,142,0,243,235,1,272,226,1,184,323,2,146,218,1,180,181,0,130,124,1,285,265,2,402,90,1,420,347,3,130,230,1,285,364,2,167,239,1,317,406,0,390,263,3,200,169,1,144,372,2,312,388,3,347,396,0,355,325,3,368,365,2,247,266,2,292,222,1,154,86,0,184,82,0,423,333,2,89,143,1,158,140,1,89,408,0,312,393,1,402,310,2,97,385,1,81,311,3,431,289,3,261,207,1,356,203,1,345,323,3,93,251,1,244,258,1,148,203,1,133,86,1,200,156,1,384,319,3,88,104,0,285,335,3,281,278,2,152,297,2,257,154,1,93,297,2,138,182,1,181,170,1,386,273,3,146,362,2,191,116,1,375,202,1,419,285,2,122,412,1,364,209,2,82,167,1,422,297,2,339,345,3,359,357,2,208,214,1,368,230,2,304,235,3,177,335,2,88,274,1,248,173,1,90,175,1,164,259,1,344,346,3,145,116,1,368,90,1,98,155,1,370,319,2,181,138,1,370,381,0,153,286,2,420,135,1,84,102,1,74,182,1,418,126,1,349,394,0,428,193,1,221,171,1,191,225,1,407,361,3,74,397,1,276,345,2,129,132,0,144,400,1,265,225,1,363,229,2,311,360,2,92,347,2,173,227,1,249,278,2,311,392,0,438,237,2,114,314,2,81,107,1,300,281,2,366,393,2,168,118,1,420,131,1,383,353,2,271,230,1,89,201,1,133,94,0,328,267,3,305,384,0,185,118,1,253,325,3,404,202,1,133,151,1,100,404,1,158,242,1,311,233,2,352,376,3,136,122,1,394,138,1,201,229,1,183,124,1,382,329,3,138,175,1,391,330,3,255,189,1,85,326,3,255,313,2,100,199,0,423,165,1,403,318,0,331,318,2,313,390,0,331,390,2,341,205,1,323,289,3,382,265,3,431,161,1,398,360,3,102,235,1,388,406,2,395,235,2,203,189,1,329,175,1,368,119,1,348,286,2,237,147,1,130,156,1,237,237,1,292,325,2,130,389,1,431,142,1,415,303,2,344,187,1,108,127,1,141,98,0,117,197,1,307,235,3,281,321,2,180,80,0,327,131,1,376,151,1,142,222,1,211,99,1,150,287,2,359,161,0,304,353,2,90,179,1,86,202,1,141,393,1,125,96,0,118,398,0,403,187,1,154,202,1,185,163,1,141,161,1,140,372,1,412,362,3,339,144,1,387,377,1,296,309,2,288,368,2,72,134,1,335,259,2,319,408,0,199,253,1,240,214,1,121,161,1,363,372,1,205,245,0,150,150,1,360,298,0,379,287,3,267,347,2,412,388,2,271,343,2,161,112,1,370,167,1,154,327,2,329,156,1,201,247,1,343,278,2,394,229,2,215,122,1,354,353,3,424,368,3,363,281,2,209,143,1,360,311,2,364,362,2,391,299,3,98,111,1,164,163,1,84,142,1,183,358,2,327,246,2,287,338,3,387,305,3,354,265,3,364,128,1,180,166,1,76,388,1,188,162,1,177,341,2,100,186,1,97,178,1,428,382,1,431,258,2,398,365,3,126,392,1,400,303,2,368,267,2,136,396,1,179,170,1,150,140,1,89,161,1,92,314,2,90,384,1,104,146,1,309,286,2,384,140,1,112,169,1,110,142,1,132,98,0,261,174,1,86,356,3,418,389,1,183,177,1,121,155,1,268,338,2,355,225,1,113,110,1,268,302,2,134,152,1,197,130,1,348,337,3,188,173,1,168,165,1,283,364,3,428,124,1,96,229,1,325,364,2,367,409,2,187,83,0,130,132,0,140,368,2,240,289,3,106,235,1,157,346,3,418,111,1,328,206,1,237,289,2,309,317,2,285,298,2,248,139,1,391,75,0,331,234,2,179,384,1,161,398,1,390,378,3,188,88,0,435,287,2,177,235,1,424,161,1,264,175,1,364,295,2,375,226,2,415,151,1,438,221,1,374,76,1,157,210,1,317,390,2,101,100,0,367,400,2,398,301,2,336,154,0,309,315,2,295,333,2,136,386,1,368,163,0,223,174,1,327,199,0,185,87,0,295,303,2,101,249,1,390,306,3,156,374,1,375,325,3,366,88,1,175,167,1,359,313,2,402,169,0,173,128,1,430,178,1,423,291,2,168,377,1,224,106,1,382,301,3,72,203,1,251,154,1,375,217,1,177,124,1,100,177,0,145,175,1,321,322,2,339,360,3,78,190,1,400,333,3,367,360,2,292,306,2,175,123,1,154,397,0,192,126,1,136,177,1,121,358,2,380,193,1,316,299,2,146,277,2,149,334,2,402,384,0,402,175,0,89,99,0,354,293,2,216,163,1,215,167,1,399,155,1,263,165,1,92,281,2,124,370,1,382,263,3,418,392,1,345,394,0,336,361,3,349,315,2,434,283,3,331,205,1,320,400,1,307,351,2,219,140,1,331,262,2,287,307,2,439,266,2,370,91,1,183,193,1,204,112,1,248,307,2,112,111,1,257,243,1,363,397,2,434,311,3,313,313,2,161,138,1,366,273,2,256,239,1,86,373,3,301,381,0,358,365,2,359,207,1,279,201,1,177,230,1,340,261,3,133,207,1,180,222,1,145,155,1,106,150,1,97,179,1,120,155,1,328,209,1,203,207,1,125,388,1,378,163,1,392,398,2,362,213,2,374,349,2,368,179,0,78,186,1,383,75,0,348,366,2,331,384,3,150,349,2,380,408,2,273,342,2,347,147,1,336,146,0,356,226,1,203,175,1,311,338,3,177,130,1,430,382,1,138,382,1,339,347,3,284,347,3,332,358,3,197,127,1,324,374,3,269,178,1,391,238,2,163,384,1,184,319,2,420,112,1,303,321,2,384,294,3,400,305,2,121,225,1,176,378,1,185,120,0,359,310,2,376,349,2,128,306,2,209,173,1,288,313,2,241,258,1,297,330,3,335,269,2,383,305,3,359,197,1,287,323,2,161,339,3,130,155,1,332,405,0,299,281,2,168,255,1,146,150,1,197,191,1,197,179,1,345,315,2,232,118,1,329,205,1,171,393,1,319,261,2,176,136,1,358,226,3,303,318,2,215,151,1,94,207,1,327,214,1,344,274,3,124,122,1,364,311,2,94,186,1,391,345,2,181,339,2,93,98,0,184,95,1,328,307,2,376,226,2,325,405,0,116,406,1,240,298,2,430,219,2,247,221,1,355,333,3,112,239,1,382,152,1,390,313,3,325,314,2,88,400,1,268,349,2,180,314,2,216,229,1,192,99,1,197,114,1,391,136,1,339,313,2,284,369,2,331,374,3,321,299,2,185,84,0,271,298,2,185,329,2,428,209,1,134,396,1,344,393,0,383,262,3,113,301,2,328,358,3,175,377,2,227,173,1,348,309,3,128,345,2,109,299,2,173,92,1,145,273,2,233,293,1,265,235,1,110,286,2,375,90,2,289,267,2,220,138,1,181,174,1,177,169,1,345,261,3,187,197,1,416,393,1,154,151,1,415,116,1,97,95,0,157,132,1,195,175,1,201,182,1,175,372,0,148,393,1,232,298,2,337,104,1,134,99,0,277,194,1,343,364,3,255,183,1,133,156,1,406,303,3,68,183,1,359,298,2,145,88,1,84,161,1,391,370,2,329,251,2,388,289,2,113,342,2,280,190,1,216,231,1,427,368,3,126,131,0,236,198,1,228,278,1,100,162,1,117,385,1,403,233,2,140,221,1,347,210,1,408,289,3,157,267,1,327,155,0,354,283,3,337,370,2,134,87,1,89,386,1,379,405,2,382,378,3,355,364,2,221,114,1,161,94,1,281,364,3,244,151,1,395,84,1,180,175,1,97,227,1,376,420,3,82,219,1,335,297,3,148,314,2,177,297,2,124,315,3,112,333,2,129,154,1,439,215,1,224,112,1,432,100,1,129,114,1,153,294,2,199,138,1,380,385,2,109,401,1,179,206,1,146,143,1,427,80,1,183,322,2,430,213,1,225,225,1,125,98,0,76,177,1,423,112,1,288,199,1,412,394,2,116,310,2,212,165,1,283,362,3,156,170,1,388,80,1,223,237,1,293,314,2,333,346,3,432,83,1,126,92,0,248,278,3,84,329,3,415,189,1,251,199,1,130,175,1,367,169,0,359,221,2,229,151,1,201,174,1,321,310,2,185,333,2,304,285,2,438,335,3,420,370,0,327,326,3,428,345,3,199,235,1,148,337,2,395,242,2,184,219,1,391,245,2,82,116,1,149,191,1,92,115,1,124,386,1,77,241,1,362,189,1,316,335,3,68,165,1,180,361,2,116,386,1,287,195,1,370,400,2,117,398,0,352,366,2,304,356,2,420,143,1,113,250,1,121,279,1,125,317,3,328,282,2,313,303,2,356,307,2,320,373,3,92,251,1,410,78,1,110,95,0,428,96,1,424,170,1,84,163,1,132,142,1,339,297,3,396,299,3,324,406,0,289,384,2,371,376,2,112,289,2,76,159,1,148,151,1,360,96,1,354,122,1,117,119,1,106,219,1,193,162,1,263,187,1,241,140,1,370,155,1,188,80,0,245,235,1,261,251,1,327,243,2,207,245,0,418,139,1,73,171,1,215,92,1,116,227,1,158,92,1,259,154,1,233,169,1,252,156,1,317,286,3,348,368,3,129,238,1,82,194,1,89,331,3,191,84,0,304,242,2,171,128,1,85,162,1,92,351,2,420,165,1,146,310,2,328,314,2,221,227,1,184,215,1,251,254,1,426,142,1,356,414,3,379,279,3,408,389,2,154,393,1,164,84,1,235,126,1,249,210,1,368,161,0,355,253,3,408,79,1,180,152,1,422,389,1,112,138,1,363,325,3,434,182,1,333,289,2,287,364,2,416,202,1,176,368,1,205,229,1,176,128,1,418,80,1,327,345,3,402,182,0,287,278,2,331,368,2,92,275,2,349,174,1,90,325,2,212,185,1,189,219,0,415,329,3,418,345,3,434,253,2,137,130,0,97,108,1,158,88,1,427,297,3,431,335,3,403,266,2,341,408,2,106,246,1,411,258,3,386,215,1,398,254,2,344,381,3,189,114,1,292,334,2,439,167,0,422,132,1,175,393,1,383,384,2,265,178,1,363,158,0,363,203,2,146,151,1,344,175,1,92,295,2,272,302,2,422,190,1,148,135,1,370,262,2,163,183,1,348,327,3,352,307,2,219,194,1,259,175,1,113,223,1,352,155,1,208,148,1,128,163,1,235,135,1,130,84,1,138,353,2,370,267,2,132,91,0,272,265,3,158,181,0,368,309,2,418,177,1,339,233,1,276,231,1,399,205,2,85,370,3,181,195,1,384,163,1,188,127,1,325,394,2,225,217,1,184,170,1,386,84,1,300,392,3,329,214,1,427,378,1,422,283,3,78,369,2,434,259,2,145,242,1,96,400,1,137,314,3,122,323,3,233,247,1,161,95,1,423,142,1,422,393,2,395,75,0,328,365,2,156,128,0,73,203,1,215,235,1,360,177,1,128,234,1,239,289,2,120,303,2,180,378,1,141,250,1,332,147,0,402,139,0,160,207,1,387,135,1,331,306,2,374,281,2,183,321,2,200,215,1,352,202,1,183,234,1,144,233,1,299,319,2,281,360,3,426,154,1,423,301,2,436,321,3,382,253,3,241,234,1,197,167,1,154,185,1,300,235,2,366,400,2,203,98,1,197,163,1,112,210,1,349,106,1,394,310,3,144,406,0,366,351,2,424,122,1,356,349,3,352,114,1,420,274,3,325,306,2,276,227,1,154,182,1,333,283,2,243,147,1,196,186,1,340,315,2,172,114,1,149,110,1,142,111,1,247,151,1,149,182,1,309,364,3,133,138,0,150,351,2,410,374,3,410,394,2,175,170,1,423,331,2,158,166,1,237,195,1,384,193,1,281,285,2,362,142,1,72,142,1,315,299,2,102,146,1,422,158,1,416,329,3,78,275,1,86,286,2,348,402,3,120,104,1,363,384,1,184,175,1,356,319,2,235,165,1,129,144,1,420,397,2,85,167,1,366,127,1,229,217,1,297,319,2,77,287,2,89,110,1,323,389,2,271,285,2,108,249,1,333,255,2,395,266,2,424,179,1,136,144,1,390,346,2,208,99,1,359,277,2,184,193,1,304,385,2,137,410,1,339,354,3,406,400,2,104,218,1,265,230,1,269,247,1,403,223,2,327,241,2,391,275,3,146,278,2,273,255,1,208,225,1,237,135,1,308,301,2,148,253,1,295,269,2,396,177,1,125,338,3,324,309,2,321,341,3,144,402,0,424,203,1,136,90,1,259,250,1,407,111,1,175,142,1,435,78,1,410,75,1,380,350,2,371,151,1,148,394,1,217,114,1,161,99,1,85,410,1,432,303,3,267,166,1,289,322,2,372,357,3,438,177,1,177,289,2,193,230,1,333,227,2,436,337,3,337,386,3,81,221,1,212,253,0,415,294,2,339,152,1,436,161,1,340,372,2,364,301,2,430,330,3,359,295,2,271,313,3,224,126,1,136,134,0,146,325,2,169,191,1,92,405,0,168,167,1,74,251,1,432,258,2,349,396,0,196,233,1,382,314,3,305,314,2,423,392,2,156,364,1,343,361,3,416,315,3,236,223,1,355,103,1,189,102,1,312,374,3,345,376,3,176,388,1,264,223,1,232,132,1,439,181,1,97,190,0,191,182,1,73,317,3,332,123,1,358,99,1,366,246,2,88,107,1,84,243,1,315,315,3,356,342,3,128,255,1,109,323,2,204,238,0,284,242,2,362,136,1,185,182,1,110,313,2,382,289,3,201,161,1,207,246,0,108,95,0,380,152,1,255,203,1,424,151,1,408,299,2,332,214,1,215,213,1,435,317,3,154,369,2,82,350,3,85,400,0,195,104,1,201,202,1,268,183,1,76,385,1,341,356,3,400,203,2,145,275,2,392,203,2,390,343,2,141,331,2,367,257,2,402,343,2,287,365,2,292,281,2,311,283,0,167,91,1,367,341,2,320,389,2,283,327,2,241,262,1,154,177,1,415,132,1,349,151,1,291,323,2,164,95,1,295,339,2,408,303,2,394,151,1,212,108,1,335,350,3,228,166,1,137,265,1,153,187,0,145,394,1,158,163,1,325,139,1,383,185,1,130,199,1,363,183,0,364,186,0,339,146,1,317,317,3,146,350,2,137,406,1,77,150,1,395,326,3,344,291,3,256,249,1,327,152,0,148,239,1,439,161,0,90,337,3,157,169,1,130,144,1,372,171,1,117,163,1,435,339,3,380,366,3,145,90,0,364,108,1,177,99,1,371,139,1,81,142,0,84,169,1,149,337,2,375,263,3,340,397,2,329,302,0,175,148,1,323,356,3,372,254,2,293,225,2,328,249,2,209,205,1,98,135,1,402,201,2,387,307,3,255,198,1,88,189,1,358,282,3,77,165,1,152,170,1,403,388,0,348,311,2,371,229,2,324,413,0,251,169,1,349,360,2,400,330,3,317,402,1,327,298,2,380,88,2,291,369,2,283,205,1,291,221,1,244,138,1,363,126,1,106,215,1,383,323,3,396,397,2,90,214,1,335,274,3,114,279,1,86,177,1,367,143,0,158,234,1,253,273,2,209,178,1,113,243,1,221,229,1,175,315,2,92,338,2,176,218,1,110,401,1,132,249,1,188,161,1,74,342,2,124,165,1,240,294,2,416,378,2,106,247,1,424,175,1,121,118,1,116,144,1,232,286,1,80,254,1,199,214,1,368,131,0,391,88,1,184,326,2,92,345,2,116,210,1,434,351,0,358,301,0,404,163,1,348,418,3,191,100,1,148,309,2,193,202,1,394,197,1,122,82,1,65,178,1,354,267,3,279,354,2,327,283,2,355,343,3,374,287,3,150,350,2,268,255,1,241,302,2,420,354,3,136,166,1,179,331,2,125,389,1,336,394,2,344,353,3,114,374,1,303,378,3,73,369,1,390,170,1,150,306,2,191,82,0,335,388,2,157,401,1,366,347,3,296,374,0,169,114,1,388,211,2,422,382,1,114,242,1,427,319,2,269,219,1,153,198,1,114,194,1,343,186,1,90,130,1,291,345,3,303,293,2,193,191,1,177,167,1,439,118,1,192,127,1,129,195,1,284,310,2,158,400,1,84,110,1,439,182,1,125,90,1,109,273,1,435,138,1,354,120,1,164,223,1,173,213,1,136,402,1,140,150,1,145,323,2,145,397,1,308,285,2,193,193,1,235,223,1,431,96,1,329,285,2,129,385,1,414,124,1,422,174,1,380,283,3,94,402,0,271,341,2,265,181,1,430,314,3,416,290,2,229,213,1,113,91,1,349,358,3,121,116,1,275,287,2,284,283,2,335,291,2,404,369,3,434,322,3,196,130,1,324,269,2,328,364,2,367,297,2,219,143,1,356,249,3,227,155,1,94,400,1,94,205,1,301,329,3,98,223,1,209,179,1,288,321,2,146,404,1,113,286,2,427,146,1,328,193,1,164,165,1,237,185,1,390,116,0,113,155,1,363,146,0,407,306,2,244,233,1,293,321,2,328,197,1,354,181,1,211,190,1,363,369,1,94,347,0,432,321,3,325,356,3,154,170,1,402,227,2,89,187,1,399,378,2,165,178,1,366,275,2,81,167,1,157,167,1,391,354,2,188,124,1,332,322,3,217,102,1,395,277,3,153,376,1,400,148,0,368,177,0,419,152,1,149,351,2,351,301,2,196,118,1,305,381,3,363,258,2,96,322,2,109,356,3,370,329,3,175,108,1,157,146,1,209,142,1,124,250,1,358,171,1,319,357,3,113,381,1,395,356,3,355,342,3,197,143,1,248,275,0,209,190,1,181,301,2,367,393,2,312,306,2,142,127,1,183,299,2,167,181,1,380,251,3,196,182,1,327,221,2,205,106,1,112,347,2,383,366,2,141,351,2,333,214,2,141,214,1,402,265,2,379,199,1,172,165,1,271,357,2,331,147,0,188,182,1,80,124,1,88,342,3,148,178,1,149,404,1,86,156,1,171,193,1,408,337,3,84,384,1,420,325,3,349,317,2,208,253,1,407,273,3,137,171,0,378,239,2,141,162,1,122,291,2,265,174,1,354,277,3,188,177,1,396,345,3,221,187,1,120,103,1,395,174,1,277,302,2,165,144,1,233,298,2,386,318,2,133,247,1,121,197,1,264,254,1,209,209,1,356,326,3,110,242,1,315,303,2,130,410,1,378,386,2,424,131,1,427,181,1,358,297,3,158,397,1,227,171,1,384,175,1,264,286,2,422,165,1,114,127,1,352,361,2,416,333,3,172,201,1,96,385,1,136,130,0,253,217,1,299,266,2,370,111,1,177,225,1,133,126,1,273,345,2,192,112,1,252,182,1,438,302,3,81,190,1,362,229,2,86,382,1,149,282,2,114,84,1,185,237,1,122,413,1,158,132,1,428,373,3,436,130,1,180,91,1,370,382,0,439,262,2,187,144,1,267,267,3,289,266,2,410,209,1,148,389,1,154,297,2,224,210,1,336,356,3,133,108,1,376,392,0,114,83,1,183,166,1,372,385,2,384,170,1,323,295,3,352,182,1,382,414,3,163,181,1,368,201,1,291,373,0,285,334,3,163,130,1,205,182,1,367,246,2,117,201,1,128,132,0,86,277,1,175,206,1,184,218,1,114,405,1,420,357,3,388,245,3,76,306,2,268,351,2,129,91,0,205,132,0,394,262,2,359,351,2,265,333,0,313,342,3,325,408,0,333,278,2,130,136,0,138,154,1,101,130,1,208,185,1,76,238,1,165,259,1,268,287,2,325,150,1,382,380,3,110,202,1,149,368,2,431,338,3,130,95,0,412,360,3,130,185,1,324,402,0,387,78,1,380,321,3,251,273,2,424,250,2,132,197,1,311,405,0,349,217,1,89,139,1,356,310,2,94,241,1,132,132,0,333,400,0,380,156,1,150,203,1,347,291,3,195,171,1,114,203,1,299,231,2,320,158,1,416,273,2,191,237,1,328,410,0,386,295,3,150,309,2,76,241,1,333,201,0,332,136,1,309,303,2,380,91,2,354,338,3,335,290,2,410,322,3,137,185,1,110,333,2,122,343,3,423,151,1,167,144,1,375,335,3,129,275,1,126,258,1,109,307,2,344,368,3,185,238,1,423,166,1,89,349,3,351,381,3,390,413,3,426,186,1,291,354,3,275,187,1,386,222,2,225,162,1,196,227,1,154,302,2,391,351,2,386,378,3,321,297,2,432,99,1,164,170,0,344,298,2,227,163,1,106,171,1,339,203,1,367,94,1,360,130,1,335,408,0,265,287,2,141,173,1,73,349,3,124,162,1,332,361,3,359,143,0,171,243,1,213,163,1,355,384,2,332,303,3,368,152,0,347,345,3,439,229,2,358,405,0,257,314,3,77,394,0,156,154,1,426,306,2,148,345,2,329,262,2,97,166,1,392,338,2,349,384,3,203,162,1,171,150,1,173,127,1,414,289,2,233,250,1,185,225,1,192,159,1,402,151,0,225,289,1,434,214,1,256,241,1,236,231,1,412,305,2,78,254,1,121,98,0,332,299,2,362,124,1,169,213,1,233,154,1,264,346,2,321,266,2,199,222,1,331,217,1,355,369,2,300,372,3,327,234,2,104,84,1,94,131,1,175,202,1,124,144,0,145,295,2,232,174,1,328,286,2,276,331,3,408,207,1,312,354,3,196,205,1,403,400,2,86,396,0,349,311,2,367,122,1,343,285,2,146,219,1,247,156,1,300,307,2,167,94,1,169,335,3,128,190,1,335,238,2,185,190,1,120,282,2,183,381,1,145,235,1,122,283,1,149,303,2,171,229,1,76,303,2,337,203,2,348,127,1,125,318,3,185,83,0,211,266,1,292,384,2,90,290,2,438,311,3,224,209,1,388,87,1,363,140,0,371,201,1,85,386,1,329,151,1,150,337,2,371,249,3,144,102,1,148,279,2,263,175,1,358,108,1,82,213,1,395,412,3,185,86,0,197,170,1,129,140,0,146,242,1,384,322,2,116,87,1,402,166,0,423,163,1,118,167,0,104,243,1,323,251,2,271,337,2,267,298,2,152,396,1,101,237,1,289,349,3,98,215,1,80,112,1,329,179,1,164,83,1,388,150,1,384,305,3,271,193,1,73,226,1,368,243,2,193,82,1,354,123,1,363,215,2,327,266,3,171,151,1,277,242,1,124,163,1,148,341,2,92,140,1,113,158,1,169,140,1,362,298,0,280,362,3,355,298,2,351,418,3,277,231,1,396,155,1,339,255,2,372,297,3,336,286,2,120,130,1,255,237,1,86,115,1,368,247,2,392,265,3,279,265,2,239,126,1,422,193,1,160,155,1,181,147,1,125,356,2,402,230,2,331,319,2,181,189,1,153,116,1,163,171,0,215,202,1,426,309,2,101,258,1,118,86,1,221,262,1,337,314,2,424,144,1,366,175,0,116,290,2,130,187,1,193,178,1,172,194,1,328,325,3,144,206,1,160,369,1,367,158,0,299,293,2,161,142,1,177,209,1,279,364,2,382,197,1,81,291,1,175,150,1,128,185,1,173,144,1,394,205,2,134,95,0,354,310,2,173,189,1,383,333,3,223,151,1,396,251,2,388,91,2,438,257,2,144,253,1,273,303,2,341,373,2,180,306,2,379,334,3,177,378,1,84,173,1,140,189,1,82,177,1,359,162,0,252,154,1,138,98,0,301,351,2,379,171,1,140,257,1,337,322,2,398,151,1,223,218,1,317,261,2,426,177,1,244,297,2,374,279,2,213,170,1,368,132,0,221,115,1,360,122,0,136,225,1,329,406,0,146,408,0,366,154,0,195,197,1,136,345,2,303,369,3,74,178,1,223,274,1,160,181,1,133,400,1,436,329,3,358,361,2,260,251,1,133,95,0,351,386,2,177,330,2,382,331,3,138,270,1,349,270,3,311,394,1,105,246,1,299,230,2,439,209,1,329,278,2,74,183,1,436,134,1,304,278,2,110,254,1,430,262,2,331,317,3,383,241,2,237,261,2,410,389,2]};
+const PCOL=['rgba(248,250,252,.94)','rgba(26,123,255,.94)','#FF2E7E','rgba(255,149,0,.92)'];
+function portInit(cv){
+  const S=Math.min(440,cv.parentElement.clientWidth||440),cx=cv.getContext('2d');
+  cv.width=S*DPR;cv.height=S*DPR;cv.style.width=cv.style.height=S+'px';cx.setTransform(DPR,0,0,DPR,0,0);
+  const k=S/512,n=PORT.p.length/3;
+  const it={port:true,el:cv,cv,cx,S,k,n,p:new Float32Array(n*4),tg:new Float32Array(n*2),cl:new Uint8Array(n),dl:new Float32Array(n),t0:performance.now()};
+  for(let i=0;i<n;i++){const x=PORT.p[i*3]*k,y=PORT.p[i*3+1]*k;it.tg[i*2]=x;it.tg[i*2+1]=y;it.cl[i]=PORT.p[i*3+2];
+    const a=Math.random()*6.283,r=S*(.35+Math.random()*.55);it.p[i*4]=S/2+Math.cos(a)*r;it.p[i*4+1]=S/2+Math.sin(a)*r;it.dl[i]=(y/S)*820+Math.random()*380}
+  if(still)for(let i=0;i<n;i++){it.p[i*4]=it.tg[i*2];it.p[i*4+1]=it.tg[i*2+1];it.dl[i]=0;it.t0=-9999}
+  PT.push(it);
+}
+function portStep(it,now){
+  const r=it.cv.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+  const cx=it.cx,t=now-it.t0,S=it.S,p=it.p,mx=gx-r.left,my=gy-r.top,near=gx>r.left-60&&gx<r.right+60&&gy>r.top-60&&gy<r.bottom+60;
+  cx.clearRect(0,0,S,S);
+  const isLight=document.documentElement.dataset.theme=='light';
+  for(let c=0;c<4;c++){cx.fillStyle=(c===0&&isLight)?'rgba(11,17,32,.88)':PCOL[c];
+    for(let i=0;i<it.n;i++){if(it.cl[i]!=c)continue;const k=i*4;
+      if(t<it.dl[i])continue;
+      let vx=p[k+2],vy=p[k+3],x=p[k],y=p[k+1];
+      vx+=(it.tg[i*2]-x)*.08;vy+=(it.tg[i*2+1]-y)*.08;
+      if(near){const dx=x-mx,dy=y-my,d2=dx*dx+dy*dy;if(d2<5625&&d2>.1){const d=Math.sqrt(d2),f=(1-d/75)*5.5;vx+=dx/d*f;vy+=dy/d*f}}
+      vx*=.82;vy*=.82;x+=vx;y+=vy;p[k]=x;p[k+1]=y;p[k+2]=vx;p[k+3]=vy;
+      const sz=c===2?2.4:c===0?1.9:2.1;cx.globalAlpha=Math.min(1,(t-it.dl[i])/260);cx.fillRect(x,y,sz,sz)}}
+  cx.globalAlpha=1;
+}
+
+/* ---------- Revelar secciones y bloques ---------- */
+const rvIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('shw');rvIO.unobserve(e.target)}}),{threshold:.1});
+const secIO=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('shw',e.isIntersecting&&e.intersectionRatio>.42)),{threshold:[.42]});
+secs.forEach(s=>secIO.observe(s));
+
+/* ---------- Enrutador de páginas ---------- */
+const NEXT=i=>i%6+1;
+function openPage(i){
+  pbody.innerHTML=`<div class="hico">${ic(ICONS[i])}</div>`+R[i]()+`<hr class="sep"><button class="b go" id="nx" type="button">Siguiente: ${S[NEXT(i)][0]} →</button>`;
+  page.hidden=false;main.inert=true;document.body.classList.add('pg');back.disabled=false;page.scrollTop=0;
+  [...pbody.children].forEach(c=>{if(!c.classList.contains('pt')&&c.tagName!='CANVAS'){c.classList.add('rv');rvIO.observe(c)}});
+  ptScan(pbody);
+  const pc=$('#port');if(pc)portInit(pc);
+  bindPageHandlers(i);
+  $('#nx').onclick=()=>{viaNav=true;location.replace('#'+ROUTES[NEXT(i)])};
+  if(!still)page.animate([{opacity:0,transform:'translateY(34px)'},{opacity:1,transform:'none'}],{duration:460,easing:'cubic-bezier(.2,.8,.2,1)'});
+  lastClick=null;paint();
+}
+function closePage(){
+  if(page.hidden)return;page.hidden=true;main.inert=false;document.body.classList.remove('pg');
+  PT.forEach(it=>{if(it.el&&page.contains(it.el))it.el=document.createElement('i')});
+  pbody.innerHTML='';back.disabled=cur==0;
+}
+function route(){
+  const i=ROUTES.indexOf(location.hash.slice(1));
+  if(i>0){if(!page.hidden)closePage();openPage(i);const s=secs[i];if(s)main.scrollTo({top:s.offsetTop})}
+  else closePage();
+}
+addEventListener('hashchange',route);
+const goHome=()=>{if(!page.hidden){if(viaNav)history.back();else location.hash=''}else secs[Math.max(0,cur-1)].scrollIntoView({behavior:'smooth'})};
+back.onclick=goHome;
+addEventListener('keydown',e=>e.key=='Escape'&&!page.hidden&&goHome());
+
+/* ---------- Particle loader (pLoad) para #boot y botón #okgo ---------- */
+function pLoad(cv){
+  const cx=cv.getContext('2d'),w=cv.clientWidth||160,h=cv.clientHeight||48;
+  cv.width=w*DPR;cv.height=h*DPR;cx.setTransform(DPR,0,0,DPR,0,0);
+  const Rm=Math.min(w,h)*.3,n=64,ps=seeds(n,(_,i)=>({a:i/n*6.283,s:.042+Math.random()*.03,k:Math.random()*6,x:w/2,y:h/2,vx:0,vy:0}));
+  const u=Math.min(w,h),ck=[[.3,.52],[.44,.66],[.72,.34]];let fin=false,t0=performance.now(),tf=0,res;
+  const tgt=i=>{const q=i/n*2,seg=q<1?0:1,f=q%1,a=ck[seg],b=ck[seg+1];return[w/2+(a[0]+(b[0]-a[0])*f-.5)*u*1.12,h/2+(a[1]+(b[1]-a[1])*f-.5)*u*1.12]};
+  function tick(now){
+    cx.clearRect(0,0,w,h);cx.fillStyle=getComputedStyle(cv).color;const t=(now-t0)/1000;
+    ps.forEach((p,i)=>{
+      if(!fin){p.a+=p.s;const rr=Rm*(1+.22*Math.sin(t*3.2+p.k));p.x=w/2+Math.cos(p.a)*rr*1.85;p.y=h/2+Math.sin(p.a)*rr}
+      else{const[tx,ty]=tgt(i);p.vx=(p.vx+(tx-p.x)*.14)*.72;p.vy=(p.vy+(ty-p.y)*.14)*.72;p.x+=p.vx;p.y+=p.vy}
+      cx.globalAlpha=.42+.58*((Math.sin(p.k+t*4.5)+1)/2);cx.fillRect(p.x,p.y,2.3,2.3);
     });
-    const savedTheme = localStorage.getItem("neralu_web_theme");
-    if (savedTheme === "light" || savedTheme === "dark") {
-      document.documentElement.dataset.theme = savedTheme;
-    }
+    cx.globalAlpha=1;if(fin&&now-tf>580){res();return}requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  return{finish:()=>new Promise(r=>{res=r;fin=true;tf=performance.now();if(still)r()})};
+}
 
-    // Swatches de acento
-    const ACCENTS = [
-      ["Azul Apple", "#3888ff", "#ff3e8a"],
-      ["Esmeralda", "#30d158", "#0a84ff"],
-      ["Amatista", "#bf5af2", "#ff375f"],
-      ["Atardecer", "#ff9f0a", "#ff375f"],
-      ["Cian Ártico", "#32ade6", "#5e5ce6"],
-      ["Neón Dorado", "#ffd60a", "#ff9f0a"]
-    ];
-    const swatchList = $("#swatch-list");
-    ACCENTS.forEach(([name, c1, c2]) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "swatch";
-      b.innerHTML = `<i style="background:${c1}"></i>${name}`;
-      b.addEventListener("click", () => {
-        document.documentElement.style.setProperty("--accent", c1);
-        document.documentElement.style.setProperty("--accent-2", c2);
-        showToast(`Paleta aplicada: ${name}`);
+/* ---------- Modal de confirmación con palomita de partículas ---------- */
+const ok=$('#ok'),okgo=$('#okgo'),okc=$('#okc'),okat=$('#okat');
+let okText='',okAction=null,okNeedsWarn=false,okFocus=null;
+function okSync(){const blocked=okNeedsWarn&&!okc.checked;okgo.classList.toggle('off',blocked);okgo.setAttribute('aria-disabled',blocked)}
+function okOpen({title,desc,preview,btnLabel,warnText,action}){
+  $('#okt').textContent=title;
+  $('#okp').textContent=desc;
+  $('#okm').textContent=preview;
+  okText=preview;okAction=action;okNeedsWarn=!!warnText;
+  okc.checked=false;okat.hidden=!warnText;
+  $('#okal').textContent=warnText||'';
+  okgo.querySelector('.lbl').textContent=btnLabel||'Confirmar';
+  okgo.dataset.s='';$('#okcp').textContent='Copiar';
+  okFocus=document.activeElement;
+  document.querySelectorAll('#main,#page,nav,header,#back').forEach(e=>e.inert=true);
+  ok.hidden=false;okSync();okgo.focus();
+}
+function okClose(){
+  ok.hidden=true;
+  document.querySelectorAll('#main,#page,nav,header,#back').forEach(e=>e.inert=false);
+  if(page.hidden)main.inert=false;else main.inert=true;
+  okFocus&&okFocus.focus&&okFocus.focus();
+}
+okc.onchange=okSync;$('#okno').onclick=okClose;ok.addEventListener('click',e=>{if(e.target==ok)okClose()});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&!ok.hidden){e.stopImmediatePropagation();okClose()}},true);
+$('#okcp').onclick=async e=>{
+  const b=e.currentTarget;
+  try{await navigator.clipboard.writeText(okText);b.textContent='Copiado'}
+  catch(_){b.textContent='Selecciona y copia'}
+};
+okgo.addEventListener('click',()=>{
+  if(okgo.classList.contains('off')||okgo.dataset.s)return;
+  okgo.dataset.s='busy';
+  const c=pLoad(okgo.querySelector('canvas'));
+  try{if(okAction)okAction()}catch(_){}
+  setTimeout(()=>c.finish().then(()=>{okgo.dataset.s='done';setTimeout(okClose,950)}),750);
+});
+
+/* ---------- Eventos interactivos por página ---------- */
+const triggerBlobDownload=(content,filename)=>{
+  const blob=new Blob([content],{type:'application/x-bat;charset=ascii'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+};
+
+function refreshInstallerPreviews(){
+  const ps=$('#ps-preview'),ux=$('#unix-preview');
+  if(ps)ps.textContent=buildPsCmd();
+  if(ux)ux.textContent=buildUnixCmd();
+}
+
+function bindPageHandlers(i){
+  if(i===1){
+    const ipIn=$('#inst-ip'),portIn=$('#inst-port');
+    ipIn.oninput=()=>{INST.ip=ipIn.value;refreshInstallerPreviews()};
+    portIn.oninput=()=>{INST.port=portIn.value;refreshInstallerPreviews()};
+    pbody.querySelectorAll('[data-opt]').forEach(btn=>{
+      btn.onclick=()=>{
+        const k=btn.dataset.opt;
+        INST[k]=!INST[k];
+        if(k==='restore'&&INST.restore){INST.lock=false;pbody.querySelector('[data-opt="lock"]').setAttribute('aria-pressed','false')}
+        if(k==='lock'&&INST.lock){INST.restore=false;pbody.querySelector('[data-opt="restore"]').setAttribute('aria-pressed','false')}
+        btn.setAttribute('aria-pressed',String(INST[k]));
+        refreshInstallerPreviews();
+      };
+    });
+    $('#btn-custom-bat').onclick=()=>{
+      const bat=buildCustomBat();
+      okOpen({
+        title:'Descargar .BAT personalizado',
+        desc:'Se descargará un ejecutable real para Windows con tus opciones seleccionadas y escaneo Wi-Fi multi-TV.',
+        preview:bat,
+        btnLabel:'Descargar .BAT',
+        warnText:INST.lock?'Entiendo que "Ocultar launcher stock" desactivará Google TV / Xiaomi Home de forma 100% reversible (Couch TV y Claro TV quedan intactos).':'',
+        action:()=>triggerBlobDownload(bat,'Instalar-Neralu-TV-Personalizado.bat')
       });
-      swatchList.appendChild(b);
-    });
-
-    // Generador de comandos Wi-Fi (Windows / Mac-Linux)
-    let activeOs = "win";
-    function buildInstallerCmd() {
-      const ip = ($("#tv-ip").value || "").trim();
-      const port = ($("#tv-port").value || "5555").trim() || "5555";
-      const doInstall = $("#opt-install").checked;
-      const doPerms = $("#opt-perms").checked;
-      const doServices = $("#opt-services").checked;
-      const doHome = $("#opt-home").checked;
-      const doLock = $("#opt-lock").checked;
-      const doRestore = $("#opt-restore").checked;
-
-      if (activeOs === "win") {
-        const envParts = [];
-        if (ip && ip.toUpperCase() !== "AUTO") envParts.push(`$env:NERALU_TV_IP='${ip}'`);
-        if (port !== "5555") envParts.push(`$env:NERALU_TV_PORT='${port}'`);
-        if (!doInstall) envParts.push(`$env:NERALU_INSTALL='false'`);
-        if (!doPerms) envParts.push(`$env:NERALU_PERMS='false'`);
-        if (!doServices) envParts.push(`$env:NERALU_SERVICES='false'`);
-        if (!doHome) envParts.push(`$env:NERALU_HOME='false'`);
-        if (doLock) envParts.push(`$env:NERALU_LOCK_STOCK='true'`);
-        if (doRestore) envParts.push(`$env:NERALU_RESTORE_STOCK='true'`);
-        envParts.push(`irm '${PS1_URL}' | iex`);
-        return envParts.join("; ");
-      } else {
-        const target = ip && ip.toUpperCase() !== "AUTO" ? `${ip}:${port}` : "192.168.100.5:" + port;
-        const lines = [`adb connect ${target}`];
-        if (doRestore) {
-          STOCK_LAUNCHERS.forEach((p) => lines.push(`adb -s ${target} shell pm enable ${p} || true`));
-          return lines.join(" && ");
-        }
-        if (doInstall) {
-          lines.push(`curl -fsSL '${APK_URL}' -o /tmp/neralu.apk`);
-          lines.push(`adb -s ${target} install -r -g /tmp/neralu.apk`);
-        }
-        if (doPerms) {
-          lines.push(`adb -s ${target} shell pm grant ${APP_ID} android.permission.READ_TV_LISTINGS || true`);
-          lines.push(`adb -s ${target} shell appops set ${APP_ID} GET_USAGE_STATS allow || true`);
-          lines.push(`adb -s ${target} shell appops set ${APP_ID} WRITE_SETTINGS allow || true`);
-          lines.push(`adb -s ${target} shell appops set ${APP_ID} SYSTEM_ALERT_WINDOW allow || true`);
-        }
-        if (doServices) {
-          lines.push(`adb -s ${target} shell settings put secure enabled_accessibility_services ${A11Y_SVC} || true`);
-          lines.push(`adb -s ${target} shell settings put secure accessibility_enabled 1 || true`);
-          lines.push(`adb -s ${target} shell cmd notification allow_listener ${MEDIA_SVC} || true`);
-        }
-        if (doHome) {
-          lines.push(`adb -s ${target} shell pm set-home-activity ${MAIN_ACT} || true`);
-          lines.push(`adb -s ${target} shell am start -n ${MAIN_ACT}`);
-        }
-        return lines.join(" \\\n  && ");
-      }
-    }
-
-    function refreshCmd() {
-      $("#generated-cmd").textContent = buildInstallerCmd();
-    }
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((x) => x.classList.remove("active"));
-        btn.classList.add("active");
-        activeOs = btn.dataset.os;
-        refreshCmd();
+    };
+    $('#btn-copy-ps').onclick=()=>{
+      const cmd=buildPsCmd();
+      okOpen({
+        title:'Copiar 1 línea PowerShell',
+        desc:'Pégala en PowerShell en Windows para ejecutar la instalación o actualización automática con verificación SHA-256.',
+        preview:cmd,
+        btnLabel:'Copiar comando',
+        warnText:INST.lock?'Entiendo que "Ocultar launcher stock" es reversible y no toca Couch TV ni Claro TV.':'',
+        action:()=>{if(navigator.clipboard)navigator.clipboard.writeText(cmd).catch(()=>{})}
       });
+    };
+  }
+  if(i===3){
+    pbody.querySelectorAll('[data-accent]').forEach(btn=>{
+      btn.onclick=()=>{
+        CUSTOM_ACC=btn.dataset.accent;CUSTOM_ON=btn.dataset.on;last='';paint();
+        pbody.querySelectorAll('[data-accent]').forEach(x=>x.setAttribute('aria-pressed',String(x===btn)));
+      };
     });
-    ["tv-ip", "tv-port", "opt-install", "opt-perms", "opt-services", "opt-home", "opt-lock", "opt-restore"].forEach((id) => {
-      $("#" + id).addEventListener("input", refreshCmd);
-      $("#" + id).addEventListener("change", refreshCmd);
-    });
-    refreshCmd();
-
-    $("#copy-quick-ps1").addEventListener("click", () => copyText(`irm '${PS1_URL}' | iex`, "Comando 1-línea copiado"));
-    $("#copy-quick-inline").addEventListener("click", () => copyText($("#quick-cmd-text").textContent, "Comando copiado"));
-    $("#copy-generated").addEventListener("click", () => copyText($("#generated-cmd").textContent, "Comando de instalación copiado"));
-
-    // Consulta en vivo de version.json
-    fetch(`${VERSION_URL}?ts=${Date.now()}`)
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-      .then((d) => {
-        $("#ota-pill").textContent = `● En vivo: v${d.versionName} (code ${d.versionCode})`;
-        $("#meta-ver").textContent = `v${d.versionName} (versionCode ${d.versionCode})`;
-        $("#ota-json").textContent = JSON.stringify(d, null, 2);
-      })
-      .catch(() => {
-        $("#ota-pill").textContent = `● Publicado: ${APP_VERSION} (code ${APP_VERSION_CODE})`;
-        $("#ota-json").textContent = `Versión actual: ${APP_VERSION} (versionCode ${APP_VERSION_CODE})`;
-      });
-
-    // WebUSB ADB básico en navegador (Chrome / Edge)
-    let usbDevice = null;
-    const usbLogEl = $("#usb-log");
-    const usbStatusEl = $("#usb-status");
-    const usbProgressEl = $("#usb-progress");
-    function appendUsbLog(line) {
-      usbLogEl.textContent += `\n${line}`;
-      usbLogEl.scrollTop = usbLogEl.scrollHeight;
-    }
-
-    $("#usb-connect").addEventListener("click", async () => {
-      if (!navigator.usb) {
-        appendUsbLog("[AVISO] Tu navegador no soporta WebUSB. Usa Chrome o Edge en PC, o el instalador Wi-Fi de arriba.");
-        showToast("Usa Chrome o Edge para WebUSB");
-        return;
-      }
-      try {
-        usbDevice = await navigator.usb.requestDevice({
-          filters: [{ classCode: 0xff, subclassCode: 0x42, protocolCode: 0x01 }]
-        });
+  }
+  if(i===5){
+    const logEl=$('#usb-log'),stEl=$('#usb-status'),pfEl=$('#usb-progress');
+    const log=t=>{logEl.textContent+=`\n${t}`;logEl.scrollTop=logEl.scrollHeight};
+    $('#usb-connect').onclick=async()=>{
+      if(!navigator.usb){log('[AVISO] Tu navegador no soporta WebUSB. Usa Chrome o Edge en PC, o descarga Instalar-Neralu-TV.bat.');return}
+      try{
+        usbDevice=await navigator.usb.requestDevice({filters:[{classCode:255,subclassCode:66,protocolCode:1},{classCode:255}]});
         await usbDevice.open();
-        if (usbDevice.configuration === null) await usbDevice.selectConfiguration(1);
-        const name = usbDevice.productName || "Android TV USB";
-        usbStatusEl.textContent = `Conectado: ${name}`;
-        usbStatusEl.classList.add("live");
-        $("#usb-setup").disabled = false;
-        $("#usb-restore").disabled = false;
-        usbProgressEl.style.width = "35%";
-        appendUsbLog(`[OK] Dispositivo USB detectado: ${name}. Acepta el diálogo RSA en la pantalla del TV si aparece.`);
-      } catch (err) {
-        appendUsbLog(`[ERROR] ${err.message || err}`);
-      }
-    });
+        if(usbDevice.configuration===null)await usbDevice.selectConfiguration(1);
+        const nm=usbDevice.productName||'Android TV USB';
+        stEl.textContent=`Conectado: ${nm}`;stEl.classList.add('ok');
+        $('#usb-setup').disabled=false;$('#usb-restore').disabled=false;pfEl.style.width='40%';
+        log(`[OK] Dispositivo reconocido: ${nm} (VID 0x${usbDevice.vendorId.toString(16)} / PID 0x${usbDevice.productId.toString(16)})`);
+      }catch(err){log(`[INFO] Conexión cancelada o sin permiso USB: ${err.message||err}`)}
+    };
+    $('#usb-setup').onclick=()=>{
+      if(!usbDevice)return;pfEl.style.width='100%';
+      log(`[INFO] Ejecuta Instalar-Neralu-TV.bat o pega en PowerShell:\n  ${buildPsCmd()}`);
+    };
+    $('#usb-restore').onclick=()=>{
+      const cmd=`$env:NERALU_DO_RESTORE='true'; irm '${ps1Url()}' | iex`;
+      log(`[INFO] Para restaurar launchers de fábrica:\n  ${cmd}`);
+    };
+  }
+}
 
-    $("#usb-setup").addEventListener("click", () => {
-      if (!usbDevice) return;
-      usbProgressEl.style.width = "100%";
-      appendUsbLog(`[INFO] Dispositivo listo (${usbDevice.productName || "TV"}). Para completar la instalación automática por Wi-Fi con verificación SHA-256, ejecuta:\n  irm '${PS1_URL}' | iex`);
-      copyText(`irm '${PS1_URL}' | iex`, "Comando PowerShell copiado para completar permisos");
-    });
+/* ---------- Cargar version.json vivo desde GitHub Pages ---------- */
+fetch('version.json?ts='+Date.now()).then(r=>r.ok?r.json():null).then(v=>{
+  if(!v)return;
+  LIVE={...LIVE,...v};
+  const vb=$('#vbadge');if(vb)vb.textContent='v'+LIVE.versionName;
+  const ha=$('#hero-apk');if(ha){ha.href=LIVE.apkUrl;ha.innerHTML=`${ic('tv')} APK v${LIVE.versionName}`}
+  const lp=$('#live-pill');if(lp)lp.textContent=`Versión viva: v${LIVE.versionName} (code ${LIVE.versionCode})`;
+  const sn=$('#sha-note');if(sn)sn.textContent=`SHA-256 oficial: ${LIVE.sha256}`;
+  const us=$('#usb-sha');if(us)us.textContent=LIVE.sha256;
+  const dl=$('#dl-apk');if(dl){dl.href=LIVE.apkUrl;dl.innerHTML=`${ic('tv')} APK v${LIVE.versionName}`}
+  refreshInstallerPreviews();
+}).catch(()=>{});
 
-    $("#usb-restore").addEventListener("click", () => {
-      const cmd = `$env:NERALU_RESTORE_STOCK='true'; irm '${PS1_URL}' | iex`;
-      appendUsbLog(`[INFO] Comando seguro para restaurar launchers de fábrica:\n  ${cmd}`);
-      copyText(cmd, "Comando de restauración copiado");
-    });
-  </script>
-</body>
-</html>
+ptScan(main);route();
+
+/* ---------- Efectos: chispas de cursor, imán, inclinación 3D, progreso ---------- */
+const fx=$('#fx'),fcx=fx.getContext('2d');let sp=[],fxOn=0;
+const fxSize=()=>{fx.width=innerWidth;fx.height=innerHeight};
+addEventListener('resize',fxSize);fxSize();
+function fxRun(){
+  if(fxOn)return;fxOn=1;
+  (function tick(){
+    fcx.clearRect(0,0,fx.width,fx.height);
+    fcx.fillStyle=ink;
+    sp=sp.filter(p=>(p.l-=.024)>0);
+    sp.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.03;fcx.globalAlpha=p.l;fcx.fillRect(p.x,p.y,2.5*p.l+.6,2.5*p.l+.6)});
+    fcx.globalAlpha=1;
+    if(sp.length)requestAnimationFrame(tick);else fxOn=0;
+  })();
+}
+let mag=null;
+addEventListener('pointermove',e=>{
+  if(e.pointerType!='mouse'||still)return;
+  for(let i=0;i<2;i++)sp.push({x:e.clientX,y:e.clientY,vx:(Math.random()-.5)*1.8,vy:(Math.random()-.9)*1.6,l:1});
+  if(sp.length>150)sp.splice(0,sp.length-150);fxRun();
+  const m=e.target.closest&&e.target.closest('.b.go,.tile');
+  if(mag&&mag!==m){mag.style.translate='';mag=null}
+  if(m){const r=m.getBoundingClientRect();m.style.translate=`${(e.clientX-r.left-r.width/2)*.11}px ${(e.clientY-r.top-r.height/2)*.16}px`;mag=m}
+  const t=e.target.closest&&e.target.closest('.tilt');
+  document.querySelectorAll('.tilt.on').forEach(x=>{if(x!==t){x.style.transform='';x.classList.remove('on')}});
+  if(t){const r=t.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;t.style.transform=`perspective(650px) rotateY(${px*13}deg) rotateX(${-py*13}deg)`;t.classList.add('on')}
+});
+const prog=$('#prog');
+(function pg(){const e=page.hidden?main:page,m=e.scrollHeight-e.clientHeight;prog.style.transform=`scaleX(${m>0?e.scrollTop/m:0})`;requestAnimationFrame(pg)})();
+
+/* ---------- Pantalla de carga de partículas -> palomita ---------- */
+{const b=$('#boot'),c=pLoad(b.querySelector('canvas'));
+  Promise.all([(document.fonts&&document.fonts.ready)||0,new Promise(r=>setTimeout(r,850))]).then(()=>c.finish()).then(()=>{b.classList.add('out');setTimeout(()=>b.remove(),700)})}
+</script>
+</body></html>

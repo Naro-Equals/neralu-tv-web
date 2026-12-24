@@ -1,8 +1,8 @@
 {
-  "versionCode": 7,
-  "versionName": "2.2.3",
-  "apkUrl": "https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-v2.2.3-release.apk",
-  "changelogEs": "Auto-limpieza de títulos basura (Neralu TV / Tus apps) y filtro estricto solo apps de video, Hero sin recorte superior, ajustes más limpios, recopilatorio local de uso y fallos (con opción a desactivar), login con correo o Google para sincronizar todos tus TVs y web renovada sin partículas.",
-  "changelogEn": "Auto-purge polluted launcher titles and strict video-only filtering, fixed Hero top margin, cleaner Settings, opt-out Usage & Fault Diagnostics collector, Email/Google multi-TV Cloud Sync login, and clean particle-free web portal.",
-  "sha256": "02b6c5987fb28ad72cd22e00420a8ea70ba47c404429e1fbab2848851f1e44d6"
+  "versionCode": 8,
+  "versionName": "2.2.4",
+  "apkUrl": "https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-v2.2.4-release.apk",
+  "changelogEs": "Nuevo ícono 3D Liquid Glass y banner Android TV (sin rastros antiguos), ejecutable real Instalar-Neralu-TV.bat con auto-detección Wi-Fi multi-TV (ADB, mDNS, subred física y ARP), y portal web 3D renovado con todos los efectos de partículas para Neralu TV.",
+  "changelogEn": "New 3D Liquid Glass icon and Android TV banner, real Windows executable Instalar-Neralu-TV.bat with full multi-TV Wi-Fi auto-discovery (ADB, mDNS, physical subnet scan, and ARP), and rebuilt 3D particle web portal for Neralu TV.",
+  "sha256": "23f6ac446cb5873b9be1f6f83655311e6508fc5349011140cea29bd05b9502ff"
 }
