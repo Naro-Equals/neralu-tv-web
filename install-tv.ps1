@@ -1,7 +1,7 @@
-# Neralu TV Launcher v2.2.5 - Instalador Automatico Multi-TV Wi-Fi (PowerShell 5.1 / 7+)
+# Neralu TV Launcher v2.2.6 - Instalador Automatico Multi-TV Wi-Fi (PowerShell 5.1 / 7+)
 # Ejecucion recomendada: doble clic en Instalar-Neralu-TV.bat
 # Ejecucion en 1 linea:
-#   irm 'https://naro-equals.github.io/neralu-tv-web/install-tv.ps1?v=2.2.5' | iex
+#   irm 'https://naro-equals.github.io/neralu-tv-web/install-tv.ps1?v=2.2.6' | iex
 
 $ErrorActionPreference = 'Continue'
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
@@ -492,8 +492,8 @@ function Find-AllNetworkDevices {
 }
 
 function Invoke-NeraluInstaller {
-    $appVersion   = '2.2.5'
-    $remoteCode   = 9
+    $appVersion   = '2.2.6'
+    $remoteCode   = 10
     $appId        = 'com.MundoN.NeraluTVLauncher'
     $mainAct      = 'com.MundoN.NeraluTVLauncher/com.MundoN.NeraluTVLauncher.MainActivity'
     $a11y         = 'com.MundoN.NeraluTVLauncher/com.MundoN.NeraluTVLauncher.system.NeraluRemoteAccessibilityService'
@@ -884,16 +884,21 @@ function Invoke-NeraluInstaller {
         }
 
         if ($doServices) {
+            # Modo Video 0% Conflicto: desacoplar Accesibilidad de Neralu en reposo (preserva Couch TV u otros)
             $aRes = Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'settings', 'get', 'secure', 'enabled_accessibility_services') -TimeoutMs 8000
             $curA11y = $aRes.Output.Trim()
-            $a11yList = @()
+            $otherA11y = @()
             if ($curA11y -and $curA11y -ne 'null') {
-                $a11yList = @($curA11y -split ':' | Where-Object { $_ -and $_.Trim() -ne '' })
+                $otherA11y = @($curA11y -split ':' | Where-Object {
+                    $entry = $_.Trim()
+                    $entry -ne '' -and $entry -notmatch [regex]::Escape('NeraluRemoteAccessibilityService')
+                })
             }
-            if ($a11yList -notcontains $a11y) { $a11yList += $a11y }
-            $mergedA11y = ($a11yList -join ':')
+            $mergedA11y = ($otherA11y -join ':')
             [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'settings', 'put', 'secure', 'enabled_accessibility_services', $mergedA11y) -TimeoutMs 8000)
-            [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'settings', 'put', 'secure', 'accessibility_enabled', '1') -TimeoutMs 8000)
+            if ($otherA11y.Count -eq 0) {
+                [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'settings', 'put', 'secure', 'accessibility_enabled', '0') -TimeoutMs 8000)
+            }
             [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'cmd', 'notification', 'allow_listener', $media) -TimeoutMs 8000)
         }
 
@@ -923,7 +928,7 @@ function Invoke-NeraluInstaller {
         $writeOk = if ($opsOut -match 'WRITE_SETTINGS:\s*allow') { 'OK' } else { 'Revisar' }
         $overOk  = if ($opsOut -match 'SYSTEM_ALERT_WINDOW:\s*allow') { 'OK' } else { 'Revisar' }
         $a11yNow = (Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'settings', 'get', 'secure', 'enabled_accessibility_services') -TimeoutMs 8000).Output
-        $a11yOk  = if ($a11yNow -match [regex]::Escape($appId)) { 'OK' } else { 'Revisar' }
+        $a11yOk  = if ($a11yNow -match 'NeraluRemoteAccessibilityService') { 'Activa' } else { 'Bajo demanda (0% conflicto video)' }
         $pkgDumpFinal = (Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'dumpsys', 'package', $appId) -TimeoutMs 10000).Output
         $tvListOk = if ($pkgDumpFinal -match 'android\.permission\.READ_TV_LISTINGS:\s*granted=true') { 'OK' } else { 'Revisar' }
         $pkgsOut = (Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'pm', 'list', 'packages') -TimeoutMs 10000).Output

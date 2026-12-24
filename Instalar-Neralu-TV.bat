@@ -1,15 +1,15 @@
 @echo off
 setlocal
 chcp 65001 >nul
-title Neralu TV Launcher v2.2.5 - Instalador Automatico Multi-TV Wi-Fi
+title Neralu TV Launcher v2.2.6 - Instalador Automatico Multi-TV Wi-Fi
 set "NERALU_FROM_BAT=true"
 echo.
 echo ================================================================
-echo   Neralu TV Launcher v2.2.5 - Instalador Automatico Wi-Fi
+echo   Neralu TV Launcher v2.2.6 - Instalador Automatico Wi-Fi
 echo   Escanea TODOS los TVs y dispositivos de tu red Wi-Fi
 echo ================================================================
 echo.
-set "PS_URL=https://naro-equals.github.io/neralu-tv-web/install-tv.ps1?v=2.2.5"
+set "PS_URL=https://naro-equals.github.io/neralu-tv-web/install-tv.ps1?v=2.2.6"
 set "PS_SCRIPT=%TEMP%\neralu-install-tv.ps1"
 if exist "%PS_SCRIPT%" del /f /q "%PS_SCRIPT%" >nul 2>&1
 echo Descargando motor de instalacion Wi-Fi...

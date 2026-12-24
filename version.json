@@ -1,8 +1,8 @@
 {
-  "versionCode": 9,
-  "versionName": "2.2.5",
-  "apkUrl": "https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-v2.2.5-release.apk",
-  "changelogEs": "Solo portadas reales en Seguir viendo y Hero (bloqueo total de '¿Quién está viendo?' y banners de apps), los 6 diseños de inicio adaptados 100% en 1 sola pantalla sin scroll vertical, y corrección de desconexiones Bluetooth y trabas en Android TV (sin WifiLock/MulticastLock, Accesibilidad ultra ligera y 0% CPU en reposo).",
-  "changelogEn": "Strict real-poster-only Continue Watching and Hero (blocks 'Who's watching?' and app-banner fallbacks), all 6 Home layouts fitted 100% on a single screen with zero vertical scroll, and fix for Bluetooth disconnects and lag on Android TV (removed WifiLock/MulticastLock, lightweight Accessibility probing, and zero idle CPU).",
-  "sha256": "e7feb8687258c4d2cc8ebf085dca02b58b92021e07f9f643ab73edf65f897ed3"
+  "versionCode": 10,
+  "versionName": "2.2.6",
+  "apkUrl": "https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-v2.2.6-release.apk",
+  "changelogEs": "Modo Video 0% Conflicto: Accesibilidad bajo demanda (se apaga al abrir apps de video y preserva Couch TV), MediaSession silencioso sin recomprimir portadas ni saturar disco, eliminación de consultas ADB automáticas (content query), reposo total de receptores/bucles en segundo plano y liberación de cachés de pósters en RAM.",
+  "changelogEn": "Zero-Conflict Video Mode: on-demand Accessibility (detached while video apps run, preserves Couch TV), silent throttled MediaSession with disk poster reuse, removed automatic local ADB content queries, paused background receivers/loops, and evicted poster RAM caches while watching video.",
+  "sha256": "999358cfee2933e12c06b7ca320045cc037e51558276136cfe22f50cd3238ca9"
 }
