@@ -1,10 +1,10 @@
 # Neralu TV Launcher v2.2.4 - Instalador Automatico Multi-TV Wi-Fi (PowerShell 5.1 / 7+)
 # Ejecucion recomendada: doble clic en Instalar-Neralu-TV.bat
 # Ejecucion en 1 linea:
-#   irm 'https://naro-equals.github.io/neralu-tv-web/install-tv.ps1?v=2.2.4' | iex
+#   irm 'https://naro-equals.github.io/neralu-tv-web/install-tv.ps1?v=2.2.4b' | iex
 
 $ErrorActionPreference = 'Continue'
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
 
 function Get-NeraluBoolFlag {
     param(
@@ -22,57 +22,45 @@ function Get-NeraluBoolFlag {
     return $Default
 }
 
-$appVersion   = '2.2.4'
-$remoteCode   = 8
-$appId        = 'com.MundoN.NeraluTVLauncher'
-$mainAct      = 'com.MundoN.NeraluTVLauncher/com.MundoN.NeraluTVLauncher.MainActivity'
-$a11y         = 'com.MundoN.NeraluTVLauncher/com.MundoN.NeraluTVLauncher.system.NeraluRemoteAccessibilityService'
-$media        = 'com.MundoN.NeraluTVLauncher/com.MundoN.NeraluTVLauncher.system.NeraluMediaSessionListenerService'
-
-$manualIp     = if ($env:NERALU_TV_IP)   { $env:NERALU_TV_IP.Trim() } else { 'AUTO' }
-$port         = if ($env:NERALU_TV_PORT) { [int]$env:NERALU_TV_PORT } else { 5555 }
-$apkUrl       = if ($env:NERALU_APK_URL) { $env:NERALU_APK_URL.Trim() } else { "https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-v$appVersion-release.apk" }
-$forceInstall = Get-NeraluBoolFlag -Names @('NERALU_FORCE_INSTALL') -Default $false
-$allDevices   = Get-NeraluBoolFlag -Names @('NERALU_ALL_DEVICES') -Default $false
-
-# Soporta ambos nombres de variable (NERALU_DO_* y NERALU_*)
-$doInstall    = Get-NeraluBoolFlag -Names @('NERALU_DO_INSTALL', 'NERALU_INSTALL') -Default $true
-$doPerms      = Get-NeraluBoolFlag -Names @('NERALU_DO_PERMS', 'NERALU_PERMS') -Default $true
-$doServices   = Get-NeraluBoolFlag -Names @('NERALU_DO_SERVICES', 'NERALU_SERVICES') -Default $true
-$doHome       = Get-NeraluBoolFlag -Names @('NERALU_DO_HOME', 'NERALU_HOME') -Default $true
-$doLock       = Get-NeraluBoolFlag -Names @('NERALU_DO_LOCK', 'NERALU_LOCK_STOCK') -Default $false
-$doRestore    = Get-NeraluBoolFlag -Names @('NERALU_DO_RESTORE', 'NERALU_RESTORE_STOCK') -Default $false
-
-# Nunca desactiva Couch TV ni Claro TV: solo launchers stock de fabrica (y 100% reversible)
-$stockPkgs = @(
-    'com.google.android.apps.tv.launcherx',
-    'com.google.android.tvlauncher',
-    'com.google.android.leanbacklauncher',
-    'com.mitv.tvhome',
-    'com.xiaomi.mitv.tvhome',
-    'com.xiaomi.tv.launcher'
-)
-
-try { $Host.UI.RawUI.WindowTitle = "Neralu TV Launcher v$appVersion - Instalador Automatico Multi-TV Wi-Fi" } catch {}
-
-Write-Host ''
-Write-Host "================================================================" -ForegroundColor Cyan
-Write-Host "  Neralu TV Launcher v$appVersion ($appId)" -ForegroundColor Cyan
-Write-Host "  Instalador Automatico Multi-TV Wi-Fi (MundoN)" -ForegroundColor Cyan
-Write-Host "================================================================" -ForegroundColor Cyan
-Write-Host ''
-
-# 1) Localizar o descargar ADB oficial de Google
-$adb = (Get-Command adb -ErrorAction SilentlyContinue).Source
-if (-not $adb) {
-    $localAdb = Join-Path $env:TEMP 'neralu-adb\platform-tools\adb.exe'
-    if (-not (Test-Path $localAdb)) {
-        Write-Host '[1/5] Descargando ADB oficial de Google (solo la primera vez)...' -ForegroundColor Yellow
-        $zip = Join-Path $env:TEMP 'platform-tools.zip'
-        Invoke-WebRequest -UseBasicParsing -Uri 'https://dl.google.com/android/repository/platform-tools-latest-windows.zip' -OutFile $zip
-        Expand-Archive -Path $zip -DestinationPath (Join-Path $env:TEMP 'neralu-adb') -Force
+function Invoke-Adb {
+    param(
+        [string]$AdbPath,
+        [string[]]$ArgList,
+        [int]$TimeoutMs = 10000
+    )
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = $AdbPath
+    $escaped = foreach ($a in $ArgList) {
+        if ($a -match '[\s"]') { '"' + ($a -replace '"', '\"') + '"' } else { $a }
     }
-    $adb = $localAdb
+    $psi.Arguments = ($escaped -join ' ')
+    $psi.UseShellExecute = $false
+    $psi.CreateNoWindow = $true
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $true
+
+    $proc = New-Object System.Diagnostics.Process
+    $proc.StartInfo = $psi
+    try {
+        [void]$proc.Start()
+        $outTask = $proc.StandardOutput.ReadToEndAsync()
+        $errTask = $proc.StandardError.ReadToEndAsync()
+        $finished = $proc.WaitForExit($TimeoutMs)
+        if (-not $finished) {
+            try { $proc.Kill() } catch {}
+            return [PSCustomObject]@{ TimedOut = $true; ExitCode = -1; Output = 'TIMEOUT' }
+        }
+        $outStr = ''
+        $errStr = ''
+        try { $outStr = $outTask.GetAwaiter().GetResult() } catch {}
+        try { $errStr = $errTask.GetAwaiter().GetResult() } catch {}
+        $combined = ($outStr + "`n" + $errStr).Trim()
+        return [PSCustomObject]@{ TimedOut = $false; ExitCode = $proc.ExitCode; Output = $combined }
+    } catch {
+        return [PSCustomObject]@{ TimedOut = $false; ExitCode = -1; Output = $_.Exception.Message }
+    } finally {
+        try { $proc.Dispose() } catch {}
+    }
 }
 
 function Test-PrivateLanIp {
@@ -86,21 +74,24 @@ function Test-PrivateLanIp {
     return $false
 }
 
-function Test-AdbDeviceReady {
+function Get-AdbDeviceState {
     param([string]$AdbPath, [string]$Serial)
-    $lines = & $AdbPath devices 2>$null
-    foreach ($line in $lines) {
-        if ($line -match "^$([regex]::Escape($Serial))\s+device(\s|$)") { return 'device' }
-        if ($line -match "^$([regex]::Escape($Serial))\s+unauthorized(\s|$)") { return 'unauthorized' }
+    $res = Invoke-Adb -AdbPath $AdbPath -ArgList @('devices') -TimeoutMs 6000
+    if ($res.TimedOut) { return 'offline' }
+    $esc = [regex]::Escape($Serial)
+    foreach ($line in ($res.Output -split "`r?`n")) {
+        if ($line -match "^$esc\s+device(\s|$)") { return 'device' }
+        if ($line -match "^$esc\s+unauthorized(\s|$)") { return 'unauthorized' }
+        if ($line -match "^$esc\s+offline(\s|$)") { return 'offline' }
     }
-    return 'offline'
+    return 'none'
 }
 
-function Get-PhysicalLanSubnets {
-    $subnets = [System.Collections.Generic.List[string]]::new()
-    $virtualPattern = 'Hyper-V|WSL|vEthernet|VirtualBox|VMware|Loopback|TAP|Tailscale|ZeroTier|Docker|Bluetooth|Npcap|VPN|WireGuard'
+function Get-PhysicalLanInfo {
+    $subnets = New-Object System.Collections.ArrayList
+    $localIps = New-Object System.Collections.ArrayList
+    $virtualPattern = 'Hyper-V|WSL|vEthernet|VirtualBox|VMware|Loopback|TAP|Tailscale|ZeroTier|Docker|Bluetooth|Npcap|VPN|WireGuard|Radmin|Hamachi'
 
-    # Fuente 1: Adaptadores fisicos activos Wi-Fi/Ethernet
     try {
         $upIfaces = Get-NetAdapter -ErrorAction Stop | Where-Object {
             $_.Status -eq 'Up' -and ($_.InterfaceDescription -notmatch $virtualPattern) -and ($_.Name -notmatch $virtualPattern)
@@ -110,14 +101,14 @@ function Get-PhysicalLanSubnets {
             foreach ($ipObj in $ips) {
                 $ip = [string]$ipObj.IPAddress
                 if (Test-PrivateLanIp -Ip $ip) {
+                    if (-not $localIps.Contains($ip)) { [void]$localIps.Add($ip) }
                     $sub = (($ip -split '\.')[0..2] -join '.')
-                    if (-not $subnets.Contains($sub)) { $subnets.Add($sub) }
+                    if (-not $subnets.Contains($sub)) { [void]$subnets.Add($sub) }
                 }
             }
         }
     } catch {}
 
-    # Fuente 2 (fallback): todos los IPv4 privados no virtuales
     if ($subnets.Count -eq 0) {
         try {
             $allIps = Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object {
@@ -126,14 +117,14 @@ function Get-PhysicalLanSubnets {
             foreach ($ipObj in $allIps) {
                 $ip = [string]$ipObj.IPAddress
                 if (Test-PrivateLanIp -Ip $ip) {
+                    if (-not $localIps.Contains($ip)) { [void]$localIps.Add($ip) }
                     $sub = (($ip -split '\.')[0..2] -join '.')
-                    if (-not $subnets.Contains($sub)) { $subnets.Add($sub) }
+                    if (-not $subnets.Contains($sub)) { [void]$subnets.Add($sub) }
                 }
             }
         } catch {}
     }
 
-    # Fuente 3 (fallback): ipconfig
     if ($subnets.Count -eq 0) {
         try {
             $cfg = ipconfig 2>$null
@@ -141,507 +132,844 @@ function Get-PhysicalLanSubnets {
                 if ($line -match 'IPv4.*?:\s*(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})') {
                     $ip = $Matches[1]
                     if (Test-PrivateLanIp -Ip $ip) {
+                        if (-not $localIps.Contains($ip)) { [void]$localIps.Add($ip) }
                         $sub = (($ip -split '\.')[0..2] -join '.')
-                        if (-not $subnets.Contains($sub)) { $subnets.Add($sub) }
+                        if (-not $subnets.Contains($sub)) { [void]$subnets.Add($sub) }
                     }
                 }
             }
         } catch {}
     }
 
-    return @($subnets)
+    return [PSCustomObject]@{
+        Subnets  = @($subnets)
+        LocalIps = @($localIps)
+    }
 }
 
-function Get-ArpNeighborIps {
-    $ips = [System.Collections.Generic.List[string]]::new()
+function Get-LanNeighborIps {
+    $ips = New-Object System.Collections.ArrayList
+    $seen = @{}
+
+    # Fuente preferida: Get-NetNeighbor (independiente del idioma de Windows)
+    try {
+        $neighbors = Get-NetNeighbor -AddressFamily IPv4 -ErrorAction Stop | Where-Object {
+            $_.State -in @('Reachable', 'Stale', 'Delay', 'Probe') -and $_.LinkLayerAddress -and $_.LinkLayerAddress -ne '00-00-00-00-00-00' -and $_.LinkLayerAddress -ne 'FF-FF-FF-FF-FF-FF'
+        }
+        foreach ($n in $neighbors) {
+            $ip = [string]$n.IPAddress
+            if ((Test-PrivateLanIp -Ip $ip) -and -not $seen.ContainsKey($ip)) {
+                $seen[$ip] = $true
+                [void]$ips.Add($ip)
+            }
+        }
+    } catch {}
+
+    # Fallback: arp -a
     try {
         $arpLines = arp -a 2>$null
         foreach ($line in $arpLines) {
-            if ($line -match '^\s*(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})\s+[0-9a-fA-F-]{17}\s+(din|dyn|dynamic)') {
+            if ($line -match '^\s*(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})\s+([0-9a-fA-F]{2}-){5}[0-9a-fA-F]{2}\s+') {
                 $ip = $Matches[1]
-                if ((Test-PrivateLanIp -Ip $ip) -and -not $ips.Contains($ip)) {
-                    $ips.Add($ip)
-                }
-            } elseif ($line -match '^\s*(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})\s+([0-9a-fA-F]{2}-){5}[0-9a-fA-F]{2}\s+') {
-                $ip = $Matches[1]
-                if ((Test-PrivateLanIp -Ip $ip) -and -not $ips.Contains($ip)) {
-                    $ips.Add($ip)
+                if ((Test-PrivateLanIp -Ip $ip) -and -not $seen.ContainsKey($ip)) {
+                    $seen[$ip] = $true
+                    [void]$ips.Add($ip)
                 }
             }
         }
     } catch {}
+
     return @($ips)
 }
 
-function Invoke-ParallelPortProbe {
+function Invoke-BatchedPortScan {
     param(
         [string[]]$IpList,
         [int]$TargetPort,
-        [int]$TimeoutMs = 1500
+        [int]$BatchSize = 32,
+        [int]$TimeoutMs = 700
     )
-    $openIps = [System.Collections.Generic.List[string]]::new()
+    $openIps = New-Object System.Collections.ArrayList
     if (-not $IpList -or $IpList.Count -eq 0) { return @() }
 
-    $tasks = [System.Collections.Generic.List[object]]::new()
-    foreach ($cand in $IpList) {
-        try {
-            $client = New-Object System.Net.Sockets.TcpClient
-            $ar = $client.BeginConnect($cand, $TargetPort, $null, $null)
-            $tasks.Add([PSCustomObject]@{ Ip = $cand; Client = $client; Ar = $ar })
-        } catch {}
-    }
-
-    $elapsed = 0
-    while ($elapsed -lt $TimeoutMs) {
-        $pending = $false
-        foreach ($t in $tasks) {
-            if (-not $t.Ar.IsCompleted) { $pending = $true; break }
+    for ($offset = 0; $offset -lt $IpList.Count; $offset += $BatchSize) {
+        $end = [Math]::Min($offset + $BatchSize - 1, $IpList.Count - 1)
+        $tasks = New-Object System.Collections.ArrayList
+        for ($i = $offset; $i -le $end; $i++) {
+            $cand = $IpList[$i]
+            try {
+                $client = New-Object System.Net.Sockets.TcpClient
+                $ar = $client.BeginConnect($cand, $TargetPort, $null, $null)
+                [void]$tasks.Add([PSCustomObject]@{ Ip = $cand; Client = $client; Ar = $ar })
+            } catch {}
         }
-        if (-not $pending) { break }
-        Start-Sleep -Milliseconds 100
-        $elapsed += 100
-    }
 
-    foreach ($t in $tasks) {
-        try {
-            if ($t.Ar.IsCompleted -and $t.Client.Connected) {
-                $openIps.Add($t.Ip)
+        $elapsed = 0
+        while ($elapsed -lt $TimeoutMs) {
+            $pending = $false
+            foreach ($t in $tasks) {
+                if (-not $t.Ar.IsCompleted) { $pending = $true; break }
             }
-        } catch {}
-        try { $t.Client.Close() } catch {}
-        try { $t.Client.Dispose() } catch {}
+            if (-not $pending) { break }
+            Start-Sleep -Milliseconds 60
+            $elapsed += 60
+        }
+
+        foreach ($t in $tasks) {
+            try {
+                if ($t.Ar.IsCompleted -and $t.Client.Connected) {
+                    try { $t.Client.EndConnect($t.Ar) } catch {}
+                    [void]$openIps.Add($t.Ip)
+                }
+            } catch {}
+            try { $t.Client.Close() } catch {}
+            try { $t.Client.Dispose() } catch {}
+        }
     }
 
     return @($openIps)
 }
 
-function Find-AllTvsOnWifi {
-    param(
-        [string]$AdbPath,
-        [int]$TargetPort
-    )
-
-    $candidates = [System.Collections.Generic.List[string]]::new()
-    $addCand = {
-        param([string]$Serial)
-        if ($Serial -and -not $candidates.Contains($Serial)) {
-            $candidates.Add($Serial)
-        }
-    }
-
-    # Fuente 1: dispositivos ya conocidos en ADB (USB o TCP)
-    $adbLines = & $AdbPath devices 2>$null
-    foreach ($line in $adbLines) {
-        if ($line -match '^(\S+)\s+(device|unauthorized)(\s|$)') {
-            & $addCand $Matches[1].Trim()
-        }
-    }
-
-    # Fuente 2: mDNS nativo de ADB (Android TV 11-16 wireless debugging)
+function Get-CastTvFriendlyName {
+    param([string]$Ip)
     try {
-        $mdnsLines = & $AdbPath mdns services 2>$null
-        foreach ($line in $mdnsLines) {
-            if ($line -match '(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}:\d+)') {
-                & $addCand $Matches[1].Trim()
-            }
+        $req = [System.Net.WebRequest]::Create("http://${Ip}:8008/setup/eureka_info?options=detail")
+        $req.Timeout = 1300
+        $resp = $req.GetResponse()
+        $sr = New-Object System.IO.StreamReader($resp.GetResponseStream())
+        $jsonText = $sr.ReadToEnd()
+        $sr.Close()
+        $resp.Close()
+        if ($jsonText) {
+            $obj = $jsonText | ConvertFrom-Json
+            if ($obj.name) { return [string]$obj.name }
         }
     } catch {}
-
-    # Fuente 3: Escaneo TCP paralelo en TODAS las subredes fisicas Wi-Fi/Ethernet
-    $subnets = Get-PhysicalLanSubnets
-    $scannedIps = [System.Collections.Generic.HashSet[string]]::new()
-    if ($subnets.Count -gt 0) {
-        Write-Host ("[1/5] Escaneando subred(es) Wi-Fi: " + (($subnets | ForEach-Object { "$_.0/24" }) -join ', ') + " (puerto $TargetPort)...") -ForegroundColor Yellow
-    } else {
-        Write-Host "[1/5] Escaneando red Wi-Fi (puerto $TargetPort)..." -ForegroundColor Yellow
-    }
-
-    foreach ($sub in $subnets) {
-        $ipBatch = [System.Collections.Generic.List[string]]::new()
-        for ($i = 1; $i -le 254; $i++) {
-            $candIp = "$sub.$i"
-            if ($scannedIps.Add($candIp)) {
-                $ipBatch.Add($candIp)
-            }
-        }
-        $open = Invoke-ParallelPortProbe -IpList @($ipBatch) -TargetPort $TargetPort -TimeoutMs 1600
-        foreach ($hit in $open) {
-            & $addCand "${hit}:${TargetPort}"
-        }
-    }
-
-    # Fuente 4: Vecinos dinamicos de tabla ARP no escaneados aun
-    $arpIps = Get-ArpNeighborIps
-    $extraIps = @($arpIps | Where-Object { -not $scannedIps.Contains($_) })
-    if ($extraIps.Count -gt 0) {
-        $openArp = Invoke-ParallelPortProbe -IpList $extraIps -TargetPort $TargetPort -TimeoutMs 800
-        foreach ($hit in $openArp) {
-            & $addCand "${hit}:${TargetPort}"
-        }
-    }
-
-    # Deduplicar entradas IP si ya existe IP:puerto
-    return [PSCustomObject]@{
-        Candidates = @($candidates)
-        Subnets    = @($subnets)
-        ArpIps     = @($arpIps)
-    }
+    return 'Android TV / Google Cast'
 }
 
-function Probe-TvDevice {
+function Probe-AdbCandidate {
     param(
         [string]$AdbPath,
         [string]$Serial,
-        [string]$PkgId
+        [string]$PkgId,
+        [string]$CastHint = ''
     )
-    if ($Serial -match '^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}:\d+$') {
-        & $AdbPath connect $Serial 2>$null | Out-Null
+    $isTcp = ($Serial -match '^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}:\d+$')
+    $connectReason = ''
+
+    if ($isTcp) {
+        # Si quedo colgado en estado offline, desconectar primero para evitar falso "already connected"
+        $preState = Get-AdbDeviceState -AdbPath $AdbPath -Serial $Serial
+        if ($preState -eq 'offline') {
+            [void](Invoke-Adb -AdbPath $AdbPath -ArgList @('disconnect', $Serial) -TimeoutMs 4000)
+            Start-Sleep -Milliseconds 300
+        }
+
+        $conn = Invoke-Adb -AdbPath $AdbPath -ArgList @('connect', $Serial) -TimeoutMs 6000
+        if ($conn.TimedOut -or $conn.Output -match 'unable|cannot|refused|failed|10061|10060') {
+            # Un reintento limpio por si el Wi-Fi del TV estaba despertando
+            [void](Invoke-Adb -AdbPath $AdbPath -ArgList @('disconnect', $Serial) -TimeoutMs 3000)
+            Start-Sleep -Milliseconds 400
+            $conn = Invoke-Adb -AdbPath $AdbPath -ArgList @('connect', $Serial) -TimeoutMs 6000
+        }
+        $connectReason = ($conn.Output -replace "`r?`n", ' ').Trim()
     }
-    $state = Test-AdbDeviceReady -AdbPath $AdbPath -Serial $Serial
+
+    $state = Get-AdbDeviceState -AdbPath $AdbPath -Serial $Serial
     if ($state -eq 'unauthorized') {
-        Write-Host ">> [$Serial] Acepta 'Permitir depuracion USB' en la pantalla de tu TV (esperando hasta 20s)..." -ForegroundColor Yellow
-        for ($w = 0; $w -lt 10; $w++) {
+        $label = if ($CastHint) { "$Serial ($CastHint)" } else { $Serial }
+        Write-Host ">> [$label] Acepta 'Permitir depuracion USB' en la pantalla del TV (esperando hasta 24s)..." -ForegroundColor Yellow
+        for ($w = 0; $w -lt 12; $w++) {
             Start-Sleep -Seconds 2
-            $state = Test-AdbDeviceReady -AdbPath $AdbPath -Serial $Serial
+            $state = Get-AdbDeviceState -AdbPath $AdbPath -Serial $Serial
             if ($state -eq 'device') { break }
         }
     }
+
     if ($state -ne 'device') {
-        return $null
+        $reason = if ($state -eq 'unauthorized') {
+            'SIN AUTORIZAR (acepta el aviso en la pantalla del TV y pulsa [R])'
+        } elseif ($state -eq 'offline') {
+            'OFFLINE (el TV no respondio al saludo ADB; reinicia Depuracion Wi-Fi)'
+        } elseif ($connectReason -match '10061|refused') {
+            'PUERTO CERRADO (activa Depuracion ADB/Wi-Fi en el TV)'
+        } elseif ($connectReason -match 'TIMEOUT|10060') {
+            'TIEMPO AGOTADO (TV suspendido o bloqueado por router)'
+        } elseif ($connectReason) {
+            $connectReason
+        } else {
+            'NO RESPONDIO POR ADB'
+        }
+        return [PSCustomObject]@{
+            Ready      = $false
+            Serial     = $Serial
+            Model      = if ($CastHint) { $CastHint } else { 'Dispositivo ADB' }
+            AndroidRel = '?'
+            TvCode     = 0
+            TvName     = ''
+            StatusText = $reason
+        }
     }
 
-    $model = (& $AdbPath -s $Serial shell getprop ro.product.model 2>$null | Out-String).Trim()
-    if (-not $model) { $model = 'Android TV' }
-    $androidRel = (& $AdbPath -s $Serial shell getprop ro.build.version.release 2>$null | Out-String).Trim()
-    if (-not $androidRel) { $androidRel = '?' }
-    $dump = (& $AdbPath -s $Serial shell dumpsys package $PkgId 2>$null | Out-String)
+    $mRes = Invoke-Adb -AdbPath $AdbPath -ArgList @('-s', $Serial, 'shell', 'getprop', 'ro.product.model') -TimeoutMs 6000
+    $model = if (-not $mRes.TimedOut -and $mRes.Output) { ($mRes.Output -split "`r?`n")[0].Trim() } else { '' }
+    if (-not $model) { $model = if ($CastHint) { $CastHint } else { 'Android TV' } }
+
+    $aRes = Invoke-Adb -AdbPath $AdbPath -ArgList @('-s', $Serial, 'shell', 'getprop', 'ro.build.version.release') -TimeoutMs 6000
+    $androidRel = if (-not $aRes.TimedOut -and $aRes.Output) { ($aRes.Output -split "`r?`n")[0].Trim() } else { '?' }
+
+    $dRes = Invoke-Adb -AdbPath $AdbPath -ArgList @('-s', $Serial, 'shell', 'dumpsys', 'package', $PkgId) -TimeoutMs 10000
+    $dump = if (-not $dRes.TimedOut) { $dRes.Output } else { '' }
     $tvCode = 0
     $tvName = ''
     if ($dump -match 'versionCode=(\d+)') { $tvCode = [int]$Matches[1] }
     if ($dump -match 'versionName=([^\s]+)') { $tvName = $Matches[1].Trim() }
 
     return [PSCustomObject]@{
+        Ready      = $true
         Serial     = $Serial
         Model      = $model
         AndroidRel = $androidRel
         TvCode     = $tvCode
         TvName     = $tvName
+        StatusText = 'ADB LISTO'
     }
 }
 
-# 2) Leer version.json UNA sola vez antes del bucle
-$manifest = $null
-try {
-    $manifestUrl = 'https://naro-equals.github.io/neralu-tv-web/version.json?ts=' + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-    $manifest = Invoke-RestMethod -UseBasicParsing -Uri $manifestUrl -TimeoutSec 10
-    if ($manifest.versionCode) { $remoteCode = [int]$manifest.versionCode }
-    if ($manifest.versionName) { $appVersion = [string]$manifest.versionName }
-    if (-not $env:NERALU_APK_URL -and $manifest.apkUrl) { $apkUrl = [string]$manifest.apkUrl }
-} catch {
-    Write-Host "[AVISO] No se pudo leer version.json en linea; usando v$appVersion (code $remoteCode)." -ForegroundColor Yellow
-}
+function Find-AllNetworkDevices {
+    param(
+        [string]$AdbPath,
+        [int]$TargetPort,
+        [string]$PkgId
+    )
 
-# 3) Detectar TODOS los dispositivos Android TV disponibles en Wi-Fi / USB
-$discoveredDevices = [System.Collections.Generic.List[object]]::new()
-$seenSerials = [System.Collections.Generic.HashSet[string]]::new()
+    # Arrancar demonio ADB y dar un respiro a mDNS
+    [void](Invoke-Adb -AdbPath $AdbPath -ArgList @('start-server') -TimeoutMs 10000)
+    Start-Sleep -Milliseconds 800
 
-if ($manualIp -and $manualIp.ToUpper() -ne 'AUTO') {
-    $candidate = if ($manualIp -match ':\d+$') { $manualIp } else { "${manualIp}:${port}" }
-    Write-Host "[2/5] Probando conexion directa con $candidate..." -ForegroundColor Cyan
-    $info = Probe-TvDevice -AdbPath $adb -Serial $candidate -PkgId $appId
-    if ($info) {
-        if ($seenSerials.Add($info.Serial)) { $discoveredDevices.Add($info) }
+    $lan = Get-PhysicalLanInfo
+    $subnets = $lan.Subnets
+    $localIpSet = @{}
+    foreach ($lip in $lan.LocalIps) { $localIpSet[$lip] = $true }
+
+    if ($subnets.Count -gt 0) {
+        $subText = ($subnets | ForEach-Object { "${_}.0/24" }) -join ', '
+        Write-Host ("[1/5] Tu PC: " + ($lan.LocalIps -join ', ') + " | Escaneando red Wi-Fi: $subText ...") -ForegroundColor Yellow
     } else {
-        Write-Host "[AVISO] No respondio $candidate. Escaneando toda la red Wi-Fi automaticamente..." -ForegroundColor Yellow
+        Write-Host '[1/5] Escaneando red Wi-Fi...' -ForegroundColor Yellow
     }
-}
 
-while ($discoveredDevices.Count -eq 0) {
-    $scan = Find-AllTvsOnWifi -AdbPath $adb -TargetPort $port
-    if ($scan.Candidates.Count -gt 0) {
-        Write-Host ("[2/5] Probando " + $scan.Candidates.Count + " dispositivo(s) encontrado(s)...") -ForegroundColor Cyan
-        foreach ($cand in $scan.Candidates) {
-            $info = Probe-TvDevice -AdbPath $adb -Serial $cand -PkgId $appId
-            if ($info -and $seenSerials.Add($info.Serial)) {
-                $discoveredDevices.Add($info)
+    $adbCandidates = New-Object System.Collections.ArrayList
+    $adbSeen = @{}
+    $castTvByIp = @{}
+
+    # Fuente 1: dispositivos ya conocidos en ADB (USB o TCP, incluye unauthorized y offline)
+    $devRes = Invoke-Adb -AdbPath $AdbPath -ArgList @('devices') -TimeoutMs 6000
+    foreach ($line in ($devRes.Output -split "`r?`n")) {
+        if ($line -match '^(\S+)\s+(device|unauthorized|offline)(\s|$)') {
+            $ser = $Matches[1].Trim()
+            if ($ser -and -not $adbSeen.ContainsKey($ser)) {
+                $adbSeen[$ser] = $true
+                [void]$adbCandidates.Add($ser)
             }
         }
     }
 
-    if ($discoveredDevices.Count -eq 0) {
+    # Fuente 2: mDNS nativo de ADB (detecta puertos dinamicos de Android TV 11-16)
+    $mdnsRes = Invoke-Adb -AdbPath $AdbPath -ArgList @('mdns', 'services') -TimeoutMs 6000
+    foreach ($line in ($mdnsRes.Output -split "`r?`n")) {
+        if ($line -match '(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}:\d+)') {
+            $ser = $Matches[1].Trim()
+            if (-not $adbSeen.ContainsKey($ser)) {
+                $adbSeen[$ser] = $true
+                [void]$adbCandidates.Add($ser)
+            }
+        }
+    }
+
+    # Construir lista completa de IPs de las subredes fisicas (omitiendo la propia PC)
+    $scanIps = New-Object System.Collections.ArrayList
+    $scanSeen = @{}
+    foreach ($sub in $subnets) {
+        for ($i = 1; $i -le 254; $i++) {
+            $candIp = "$sub.$i"
+            if (-not $localIpSet.ContainsKey($candIp) -and -not $scanSeen.ContainsKey($candIp)) {
+                $scanSeen[$candIp] = $true
+                [void]$scanIps.Add($candIp)
+            }
+        }
+    }
+
+    # Agregar tambien vecinos ARP que estuvieran en otra subred
+    $arpIps = Get-LanNeighborIps
+    foreach ($aip in $arpIps) {
+        if (-not $localIpSet.ContainsKey($aip) -and -not $scanSeen.ContainsKey($aip)) {
+            $scanSeen[$aip] = $true
+            [void]$scanIps.Add($aip)
+        }
+    }
+
+    # Fuente 3: Escaneo por lotes de 32 en puerto ADB (5555) - sin saturar Wi-Fi/router
+    Write-Host "  -> Buscando puertos ADB ($TargetPort) en lotes seguros de 32 IPs..." -ForegroundColor DarkCyan
+    $openAdbIps = Invoke-BatchedPortScan -IpList @($scanIps) -TargetPort $TargetPort -BatchSize 32 -TimeoutMs 700
+    foreach ($hit in $openAdbIps) {
+        $ser = "${hit}:${TargetPort}"
+        if (-not $adbSeen.ContainsKey($ser)) {
+            $adbSeen[$ser] = $true
+            [void]$adbCandidates.Add($ser)
+        }
+    }
+
+    # Fuente 4: Escaneo por lotes de 32 en puerto 8008 (Google Cast / Android TV / MiTV)
+    # Detecta TODOS los TVs de la red aunque tengan el puerto ADB 5555 cerrado!
+    Write-Host '  -> Buscando todos los Android TV / Google TV de la red (puerto Cast 8008)...' -ForegroundColor DarkCyan
+    $openCastIps = Invoke-BatchedPortScan -IpList @($scanIps) -TargetPort 8008 -BatchSize 32 -TimeoutMs 550
+    foreach ($cip in $openCastIps) {
+        $tvFriendly = Get-CastTvFriendlyName -Ip $cip
+        $castTvByIp[$cip] = $tvFriendly
+    }
+
+    # Probar puerto 5556 alterno en TVs Cast que no abrieron $TargetPort
+    $castNoAdb = @($openCastIps | Where-Object { -not $adbSeen.ContainsKey("${_}:${TargetPort}") })
+    if ($castNoAdb.Count -gt 0 -and $TargetPort -ne 5556) {
+        $openAlt = Invoke-BatchedPortScan -IpList $castNoAdb -TargetPort 5556 -BatchSize 16 -TimeoutMs 650
+        foreach ($hit in $openAlt) {
+            $ser = "${hit}:5556"
+            if (-not $adbSeen.ContainsKey($ser)) {
+                $adbSeen[$ser] = $true
+                [void]$adbCandidates.Add($ser)
+            }
+        }
+    }
+
+    # Probar cada candidato ADB y clasificar TODOS los dispositivos (listos vs con fallo)
+    $readyList = New-Object System.Collections.ArrayList
+    $issueList = New-Object System.Collections.ArrayList
+    $coveredIps = @{}
+
+    if ($adbCandidates.Count -gt 0) {
+        Write-Host ("[2/5] Verificando " + $adbCandidates.Count + " dispositivo(s) con ADB detectado...") -ForegroundColor Cyan
+        foreach ($cand in $adbCandidates) {
+            $ipOnly = if ($cand -match '^(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}):') { $Matches[1] } else { '' }
+            $hint = if ($ipOnly -and $castTvByIp.ContainsKey($ipOnly)) { $castTvByIp[$ipOnly] } else { '' }
+            $probe = Probe-AdbCandidate -AdbPath $AdbPath -Serial $cand -PkgId $PkgId -CastHint $hint
+            if ($ipOnly) { $coveredIps[$ipOnly] = $true }
+            if ($probe.Ready) {
+                [void]$readyList.Add($probe)
+            } else {
+                [void]$issueList.Add($probe)
+            }
+        }
+    }
+
+    # Agregar TVs detectados en Wi-Fi por Cast (8008) que tienen ADB cerrado
+    foreach ($cip in $openCastIps) {
+        if (-not $coveredIps.ContainsKey($cip)) {
+            $coveredIps[$cip] = $true
+            [void]$issueList.Add([PSCustomObject]@{
+                Ready      = $false
+                Serial     = $cip
+                Model      = $castTvByIp[$cip]
+                AndroidRel = '?'
+                TvCode     = 0
+                TvName     = ''
+                StatusText = "TV EN RED SIN ADB (puerto $TargetPort cerrado; activa Depuracion Wi-Fi o usa [P] Emparejar)"
+            })
+        }
+    }
+
+    # Refrescar ARP despues del escaneo para listar TODOS los demas equipos activos de la red
+    $freshArp = Get-LanNeighborIps
+    $otherLanIps = @($freshArp | Where-Object { -not $localIpSet.ContainsKey($_) -and -not $coveredIps.ContainsKey($_) })
+
+    return [PSCustomObject]@{
+        ReadyDevices = @($readyList)
+        IssueDevices = @($issueList)
+        OtherLanIps  = @($otherLanIps)
+        Subnets      = @($subnets)
+    }
+}
+
+function Invoke-NeraluInstaller {
+    $appVersion   = '2.2.4'
+    $remoteCode   = 8
+    $appId        = 'com.MundoN.NeraluTVLauncher'
+    $mainAct      = 'com.MundoN.NeraluTVLauncher/com.MundoN.NeraluTVLauncher.MainActivity'
+    $a11y         = 'com.MundoN.NeraluTVLauncher/com.MundoN.NeraluTVLauncher.system.NeraluRemoteAccessibilityService'
+    $media        = 'com.MundoN.NeraluTVLauncher/com.MundoN.NeraluTVLauncher.system.NeraluMediaSessionListenerService'
+
+    $manualIp     = if ($env:NERALU_TV_IP)   { $env:NERALU_TV_IP.Trim() } else { 'AUTO' }
+    $port         = if ($env:NERALU_TV_PORT) { [int]$env:NERALU_TV_PORT } else { 5555 }
+    $apkUrl       = if ($env:NERALU_APK_URL) { $env:NERALU_APK_URL.Trim() } else { "https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-v$appVersion-release.apk" }
+    $forceInstall = Get-NeraluBoolFlag -Names @('NERALU_FORCE_INSTALL') -Default $false
+    $allDevices   = Get-NeraluBoolFlag -Names @('NERALU_ALL_DEVICES') -Default $false
+
+    $doInstall    = Get-NeraluBoolFlag -Names @('NERALU_DO_INSTALL', 'NERALU_INSTALL') -Default $true
+    $doPerms      = Get-NeraluBoolFlag -Names @('NERALU_DO_PERMS', 'NERALU_PERMS') -Default $true
+    $doServices   = Get-NeraluBoolFlag -Names @('NERALU_DO_SERVICES', 'NERALU_SERVICES') -Default $true
+    $doHome       = Get-NeraluBoolFlag -Names @('NERALU_DO_HOME', 'NERALU_HOME') -Default $true
+    $doLock       = Get-NeraluBoolFlag -Names @('NERALU_DO_LOCK', 'NERALU_LOCK_STOCK') -Default $false
+    $doRestore    = Get-NeraluBoolFlag -Names @('NERALU_DO_RESTORE', 'NERALU_RESTORE_STOCK') -Default $false
+
+    # Nunca desactiva Couch TV ni Claro TV: solo launchers stock de fabrica (y 100% reversible)
+    $stockPkgs = @(
+        'com.google.android.apps.tv.launcherx',
+        'com.google.android.tvlauncher',
+        'com.google.android.leanbacklauncher',
+        'com.mitv.tvhome',
+        'com.xiaomi.mitv.tvhome',
+        'com.xiaomi.tv.launcher'
+    )
+
+    try { $Host.UI.RawUI.WindowTitle = "Neralu TV Launcher v$appVersion - Instalador Automatico Multi-TV Wi-Fi" } catch {}
+
+    Write-Host ''
+    Write-Host '================================================================' -ForegroundColor Cyan
+    Write-Host "  Neralu TV Launcher v$appVersion ($appId)" -ForegroundColor Cyan
+    Write-Host '  Instalador Automatico Multi-TV Wi-Fi (MundoN)' -ForegroundColor Cyan
+    Write-Host '================================================================' -ForegroundColor Cyan
+    Write-Host ''
+
+    # 1) Localizar o descargar ADB oficial de Google
+    $adb = (Get-Command adb -ErrorAction SilentlyContinue).Source
+    if (-not $adb) {
+        $localAdb = Join-Path $env:TEMP 'neralu-adb\platform-tools\adb.exe'
+        if (-not (Test-Path $localAdb)) {
+            Write-Host '[1/5] Descargando ADB oficial de Google (solo la primera vez)...' -ForegroundColor Yellow
+            $zip = Join-Path $env:TEMP 'platform-tools.zip'
+            try {
+                Invoke-WebRequest -UseBasicParsing -Uri 'https://dl.google.com/android/repository/platform-tools-latest-windows.zip' -OutFile $zip
+                Expand-Archive -Path $zip -DestinationPath (Join-Path $env:TEMP 'neralu-adb') -Force
+            } catch {
+                Write-Host ("[ERROR] No se pudo descargar ADB oficial: " + $_.Exception.Message) -ForegroundColor Red
+                return
+            }
+        }
+        $adb = $localAdb
+    }
+    if (-not (Test-Path $adb)) {
+        Write-Host "[ERROR] No se encontro adb.exe en $adb" -ForegroundColor Red
+        return
+    }
+
+    # 2) Leer version.json UNA sola vez
+    $manifest = $null
+    try {
+        $ts = [int64]((Get-Date).ToUniversalTime() - (Get-Date '1970-01-01')).TotalSeconds
+        $manifestUrl = "https://naro-equals.github.io/neralu-tv-web/version.json?ts=$ts"
+        $manifest = Invoke-RestMethod -UseBasicParsing -Uri $manifestUrl -TimeoutSec 10
+        if ($manifest.versionCode) { $remoteCode = [int]$manifest.versionCode }
+        if ($manifest.versionName) { $appVersion = [string]$manifest.versionName }
+        if (-not $env:NERALU_APK_URL -and $manifest.apkUrl) { $apkUrl = [string]$manifest.apkUrl }
+    } catch {
+        Write-Host "[AVISO] No se pudo leer version.json en linea; usando v$appVersion (code $remoteCode)." -ForegroundColor Yellow
+    }
+
+    # 3) Escaneo completo de red Wi-Fi + menu interactivo multi-TV
+    $readyDevices = New-Object System.Collections.ArrayList
+    $issueDevices = New-Object System.Collections.ArrayList
+    $otherLanIps  = @()
+    $scannedSubnets = @()
+    $needScan = $true
+
+    if ($manualIp -and $manualIp.ToUpper() -ne 'AUTO') {
+        $candidate = if ($manualIp -match ':\d+$') { $manualIp } else { "${manualIp}:${port}" }
+        Write-Host "[2/5] Probando conexion directa con $candidate..." -ForegroundColor Cyan
+        $p = Probe-AdbCandidate -AdbPath $adb -Serial $candidate -PkgId $appId
+        if ($p.Ready) {
+            [void]$readyDevices.Add($p)
+            $needScan = $false
+        } else {
+            Write-Host ("[AVISO] $candidate fallo: " + $p.StatusText + '. Escaneando toda la red Wi-Fi...') -ForegroundColor Yellow
+        }
+    }
+
+    $selectedDevices = New-Object System.Collections.ArrayList
+
+    while ($selectedDevices.Count -eq 0) {
+        if ($needScan) {
+            $readyDevices.Clear()
+            $issueDevices.Clear()
+            $scan = Find-AllNetworkDevices -AdbPath $adb -TargetPort $port -PkgId $appId
+            foreach ($d in $scan.ReadyDevices) { [void]$readyDevices.Add($d) }
+            foreach ($d in $scan.IssueDevices) { [void]$issueDevices.Add($d) }
+            $otherLanIps = $scan.OtherLanIps
+            $scannedSubnets = $scan.Subnets
+            $needScan = $false
+        }
+
         Write-Host ''
-        Write-Host "[AVISO] No se detecto ningun Android TV con ADB activo en el puerto $port." -ForegroundColor Yellow
-        if ($scan.Subnets.Count -gt 0) {
-            Write-Host ("  Subredes escaneadas: " + (($scan.Subnets | ForEach-Object { "$_.0/24" }) -join ', ')) -ForegroundColor DarkGray
+        Write-Host '================================================================' -ForegroundColor Green
+        Write-Host ("  DISPOSITIVOS DETECTADOS EN TU RED WI-FI") -ForegroundColor Green
+        Write-Host '================================================================' -ForegroundColor Green
+
+        if ($readyDevices.Count -gt 0) {
+            Write-Host "  [A] TVs LISTOS POR ADB ($($readyDevices.Count)):" -ForegroundColor Cyan
+            for ($i = 0; $i -lt $readyDevices.Count; $i++) {
+                $d = $readyDevices[$i]
+                if ($d.TvCode -le 0) {
+                    $verTxt = "No instalado -> INSTALAR v$appVersion"
+                } elseif ($d.TvCode -lt $remoteCode) {
+                    $verTxt = "Actual: v$($d.TvName) (code $($d.TvCode)) -> ACTUALIZAR a v$appVersion"
+                } else {
+                    $verTxt = "Actual: v$($d.TvName) (code $($d.TvCode)) -> AL DIA"
+                }
+                Write-Host ("    [{0}] {1} | {2} (Android {3}) | {4}" -f ($i + 1), $d.Serial, $d.Model, $d.AndroidRel, $verTxt) -ForegroundColor White
+            }
+        } else {
+            Write-Host '  [A] TVs LISTOS POR ADB: Ninguno todavia.' -ForegroundColor Yellow
         }
-        if ($scan.ArpIps.Count -gt 0) {
-            $hintIps = ($scan.ArpIps | Select-Object -First 10) -join ', '
-            Write-Host "  Otros equipos detectados en tu red (ARP): $hintIps" -ForegroundColor DarkGray
+
+        if ($issueDevices.Count -gt 0) {
+            Write-Host ''
+            Write-Host "  [B] TVs DETECTADOS EN TU WI-FI CON ADB PENDIENTE/CERRADO ($($issueDevices.Count)):" -ForegroundColor Yellow
+            foreach ($u in $issueDevices) {
+                Write-Host ("    [!] {0} | {1} -> {2}" -f $u.Serial, $u.Model, $u.StatusText) -ForegroundColor DarkYellow
+            }
         }
-        Write-Host '  Verifica en cada TV: Ajustes -> Opciones de desarrollador -> Depuracion USB / Wi-Fi ACTIVA.' -ForegroundColor Yellow
+
+        if ($otherLanIps.Count -gt 0) {
+            Write-Host ''
+            $shown = ($otherLanIps | Select-Object -First 16) -join ', '
+            $more = if ($otherLanIps.Count -gt 16) { " (+$($otherLanIps.Count - 16) mas)" } else { '' }
+            Write-Host "  [C] Otros equipos activos en tu Wi-Fi (ARP): $shown$more" -ForegroundColor DarkGray
+        }
+
         Write-Host ''
-        $ans = Read-Host 'Escribe la IP del TV, [R] para re-escanear Wi-Fi, o Enter para salir'
-        if (-not $ans) {
-            Write-Host 'Cancelado.' -ForegroundColor Red
-            exit 1
+        if ($readyDevices.Count -eq 1 -and $issueDevices.Count -eq 0 -and $allDevices) {
+            [void]$selectedDevices.Add($readyDevices[0])
+            Write-Host ("[OK] Seleccionado automaticamente: " + $readyDevices[0].Model + " (" + $readyDevices[0].Serial + ")") -ForegroundColor Green
+            break
         }
-        $ans = $ans.Trim()
-        if ($ans.ToUpper() -eq 'R') {
+        if ($readyDevices.Count -gt 0 -and $allDevices -and $issueDevices.Count -eq 0) {
+            foreach ($d in $readyDevices) { [void]$selectedDevices.Add($d) }
+            Write-Host ("[OK] Modo multi-TV automatico: procesando TODOS los " + $selectedDevices.Count + " TVs listos.") -ForegroundColor Green
+            break
+        }
+
+        Write-Host '  Opciones:' -ForegroundColor Cyan
+        if ($readyDevices.Count -gt 0) {
+            Write-Host '    [Enter / T] Instalar o actualizar en TODOS los TVs listos' -ForegroundColor Green
+            Write-Host '    [1,2...]    Elegir numeros especificos (ej. 1 o 1,2)' -ForegroundColor White
+        }
+        Write-Host '    [P]         Emparejar TV Android 11-16 por codigo Wi-Fi (adb pair)' -ForegroundColor White
+        Write-Host '    [M]         Conectar una IP:puerto manualmente (ej. 192.168.100.6:5555)' -ForegroundColor White
+        Write-Host '    [R]         Re-escanear toda la red Wi-Fi' -ForegroundColor White
+        Write-Host '    [S]         Salir' -ForegroundColor DarkGray
+        Write-Host ''
+
+        $promptTxt = if ($readyDevices.Count -gt 0) { 'Elige opcion (Enter = instalar en TODOS los listos)' } else { 'Elige opcion (P = emparejar, M = IP manual, R = re-escanear, S = salir)' }
+        $choice = Read-Host $promptTxt
+        $choice = if ($choice) { $choice.Trim() } else { '' }
+        $up = $choice.ToUpper()
+
+        if ($up -eq 'S' -or $up -eq 'Q' -or $up -eq 'SALIR') {
+            Write-Host 'Saliendo del instalador.' -ForegroundColor Yellow
+            return
+        }
+        if ($up -eq 'R') {
+            $needScan = $true
             continue
         }
-        $manualCand = if ($ans -match ':\d+$') { $ans } else { "${ans}:${port}" }
-        $info = Probe-TvDevice -AdbPath $adb -Serial $manualCand -PkgId $appId
-        if ($info -and $seenSerials.Add($info.Serial)) {
-            $discoveredDevices.Add($info)
-        } else {
-            Write-Host "[ERROR] No se pudo conectar a $manualCand." -ForegroundColor Red
-        }
-    }
-}
-
-# Mostrar tabla de TODOS los dispositivos detectados
-Write-Host ''
-Write-Host ("=== " + $discoveredDevices.Count + " dispositivo(s) Android TV detectado(s) en tu red ===") -ForegroundColor Green
-for ($i = 0; $i -lt $discoveredDevices.Count; $i++) {
-    $d = $discoveredDevices[$i]
-    if ($d.TvCode -le 0) {
-        $verTxt = "No instalado -> INSTALAR v$appVersion"
-    } elseif ($d.TvCode -lt $remoteCode) {
-        $verTxt = "Actual: v$($d.TvName) (code $($d.TvCode)) -> ACTUALIZAR a v$appVersion"
-    } else {
-        $verTxt = "Actual: v$($d.TvName) (code $($d.TvCode)) -> AL DIA"
-    }
-    Write-Host ("  [{0}] {1} | {2} (Android {3}) | {4}" -f ($i + 1), $d.Serial, $d.Model, $d.AndroidRel, $verTxt) -ForegroundColor White
-}
-Write-Host ''
-
-# Seleccion multi-dispositivo (1 = automatico, 2+ = Enter o T selecciona TODOS)
-$selectedDevices = [System.Collections.Generic.List[object]]::new()
-if ($discoveredDevices.Count -eq 1) {
-    $selectedDevices.Add($discoveredDevices[0])
-    Write-Host ("[OK] Seleccionado automaticamente: " + $discoveredDevices[0].Model + " (" + $discoveredDevices[0].Serial + ")") -ForegroundColor Green
-} elseif ($allDevices) {
-    foreach ($d in $discoveredDevices) { $selectedDevices.Add($d) }
-    Write-Host ("[OK] Modo multi-TV automatico: procesando TODOS los " + $selectedDevices.Count + " dispositivos.") -ForegroundColor Green
-} else {
-    $sel = Read-Host 'Instalar/actualizar en [T]odos (Enter = TODOS), o numeros separados por coma (ej. 1,2)'
-    $sel = if ($sel) { $sel.Trim().ToUpper() } else { 'T' }
-    if ($sel -in @('', 'T', 'ALL', 'TODOS', '*')) {
-        foreach ($d in $discoveredDevices) { $selectedDevices.Add($d) }
-    } else {
-        foreach ($part in ($sel -split '[,\s]+')) {
-            $idx = 0
-            if ([int]::TryParse($part, [ref]$idx)) {
-                $pos = $idx - 1
-                if ($pos -ge 0 -and $pos -lt $discoveredDevices.Count) {
-                    $candDev = $discoveredDevices[$pos]
-                    if (-not ($selectedDevices | Where-Object { $_.Serial -eq $candDev.Serial })) {
-                        $selectedDevices.Add($candDev)
+        if ($up -eq 'P') {
+            Write-Host ''
+            Write-Host '--- Emparejar Android TV 11-16 (Depuracion inalambrica) ---' -ForegroundColor Cyan
+            Write-Host 'En tu TV ve a: Ajustes -> Opciones de desarrollador -> Depuracion inalambrica -> Vincular con codigo.' -ForegroundColor Yellow
+            $pairAddr = (Read-Host 'IP:puerto de vinculacion (ej. 192.168.100.6:37123)').Trim()
+            $pairCode = (Read-Host 'Codigo de 6 digitos').Trim()
+            if ($pairAddr -and $pairCode) {
+                $pr = Invoke-Adb -AdbPath $adb -ArgList @('pair', $pairAddr, $pairCode) -TimeoutMs 15000
+                Write-Host $pr.Output -ForegroundColor Cyan
+                $connAddr = (Read-Host 'Ahora escribe IP:puerto principal de Depuracion inalambrica (ej. 192.168.100.6:41289)').Trim()
+                if ($connAddr) {
+                    $p = Probe-AdbCandidate -AdbPath $adb -Serial $connAddr -PkgId $appId
+                    if ($p.Ready) {
+                        [void]$readyDevices.Add($p)
+                        Write-Host ("[OK] TV emparejado y listo: " + $p.Model + " (" + $p.Serial + ")") -ForegroundColor Green
+                    } else {
+                        Write-Host ("[ERROR] " + $p.StatusText) -ForegroundColor Red
                     }
                 }
             }
+            continue
         }
-        if ($selectedDevices.Count -eq 0) {
-            foreach ($d in $discoveredDevices) { $selectedDevices.Add($d) }
+        if ($up -eq 'M') {
+            $typed = (Read-Host "Escribe IP o IP:puerto (ej. 192.168.100.6 o 192.168.100.6:$port)").Trim()
+            if ($typed) {
+                $cand = if ($typed -match ':\d+$') { $typed } else { "${typed}:${port}" }
+                Write-Host "Probando $cand..." -ForegroundColor Cyan
+                $p = Probe-AdbCandidate -AdbPath $adb -Serial $cand -PkgId $appId
+                if ($p.Ready) {
+                    $exists = $false
+                    foreach ($x in $readyDevices) { if ($x.Serial -eq $p.Serial) { $exists = $true } }
+                    if (-not $exists) { [void]$readyDevices.Add($p) }
+                    Write-Host ("[OK] Conectado: " + $p.Model + " (Android " + $p.AndroidRel + ") en " + $p.Serial) -ForegroundColor Green
+                } else {
+                    Write-Host ("[ERROR] No se pudo conectar a $cand -> " + $p.StatusText) -ForegroundColor Red
+                }
+            }
+            continue
         }
-    }
-}
 
-# 4) Descargar y verificar SHA-256 del APK UNA sola vez (si algun TV lo necesita)
-$apkFile = Join-Path $env:TEMP "Neralu-TV-Launcher-v$appVersion-release.apk"
-$anyNeedsApk = $false
-if ($doInstall -and -not $doRestore) {
-    foreach ($d in $selectedDevices) {
-        if ($forceInstall -or $d.TvCode -lt $remoteCode) { $anyNeedsApk = $true; break }
-    }
-}
-
-if ($anyNeedsApk) {
-    Write-Host ''
-    Write-Host "[3/5] Descargando APK oficial v$appVersion (1 sola descarga para todos tus TVs)..." -ForegroundColor Cyan
-    $downloadUri = if ($apkUrl -match '\?') { "${apkUrl}&v=$appVersion" } else { "${apkUrl}?v=$appVersion" }
-    Invoke-WebRequest -UseBasicParsing -Uri $downloadUri -OutFile $apkFile
-    if (-not (Test-Path $apkFile)) {
-        Write-Host 'ERROR CRITICO: No se pudo descargar el APK.' -ForegroundColor Red
-        exit 1
-    }
-    $size = (Get-Item $apkFile).Length
-    if ($size -lt 10000000) {
-        Write-Host "ERROR CRITICO: APK descargado invalido ($size bytes). Verifica tu conexion a Internet." -ForegroundColor Red
-        exit 1
-    }
-    if ($manifest -and $manifest.sha256 -and -not $env:NERALU_APK_URL) {
-        $expectedHash = ([string]$manifest.sha256).Trim().ToLower()
-        $actualHash = (Get-FileHash -Path $apkFile -Algorithm SHA256).Hash.ToLower()
-        if ($actualHash -ne $expectedHash) {
-            Write-Host "ERROR CRITICO: SHA256 no coincide con version.json (esperado: $expectedHash, actual: $actualHash)." -ForegroundColor Red
-            exit 1
+        if ($readyDevices.Count -eq 0) {
+            Write-Host 'No hay TVs listos por ADB aun. Usa [P], [M] o [R].' -ForegroundColor Yellow
+            continue
         }
-        Write-Host ("[OK] APK v$appVersion descargado (" + [math]::Round($size / 1MB, 1) + " MB) y SHA-256 verificado.") -ForegroundColor Green
-    } else {
-        Write-Host ("[OK] APK v$appVersion descargado (" + [math]::Round($size / 1MB, 1) + " MB).") -ForegroundColor Green
-    }
-}
 
-function Install-NeraluOnDevice {
-    param([PSCustomObject]$Device)
-
-    $target = $Device.Serial
-    Write-Host ''
-    Write-Host "----------------------------------------------------------------" -ForegroundColor DarkCyan
-    Write-Host ("  Procesando: " + $Device.Model + " (Android " + $Device.AndroidRel + ") en $target") -ForegroundColor Cyan
-    Write-Host "----------------------------------------------------------------" -ForegroundColor DarkCyan
-
-    if ($doRestore) {
-        Write-Host 'Restaurando launchers originales de fabrica...' -ForegroundColor Yellow
-        foreach ($p in $stockPkgs) {
-            & $adb -s $target shell pm enable $p 2>$null | Out-Null
-            & $adb -s $target shell pm install-existing $p 2>$null | Out-Null
-        }
-        Write-Host "[OK] Launchers originales restaurados en $target." -ForegroundColor Green
-        return [PSCustomObject]@{ Device = $target; Model = $Device.Model; Status = 'RESTAURADO'; Note = 'Launchers stock activos' }
-    }
-
-    if ($doInstall) {
-        $needsPush = $forceInstall -or ($Device.TvCode -lt $remoteCode)
-        if (-not $needsPush) {
-            Write-Host "[3/5] Ya esta actualizado en v$($Device.TvName) (code $($Device.TvCode) >= $remoteCode)." -ForegroundColor Green
+        if ($up -in @('', 'T', 'ALL', 'TODOS', '*')) {
+            foreach ($d in $readyDevices) { [void]$selectedDevices.Add($d) }
         } else {
-            Write-Host "[3/5] Instalando APK v$appVersion en $target..." -ForegroundColor Cyan
-            $installOut = (& $adb -s $target install -r -g $apkFile 2>&1 | Out-String)
-            if ($installOut -notmatch 'Success' -and $installOut -notmatch 'INSTALL_FAILED_UPDATE_INCOMPATIBLE') {
-                $installOut = (& $adb -s $target install -r $apkFile 2>&1 | Out-String)
-            }
-
-            if ($installOut -match 'INSTALL_FAILED_UPDATE_INCOMPATIBLE') {
-                Write-Host '[AVISO] Firma anterior incompatible (INSTALL_FAILED_UPDATE_INCOMPATIBLE).' -ForegroundColor Yellow
-                Write-Host '[Anti-Brick] Asegurando launchers de fabrica antes de migrar firma (1 sola vez)...' -ForegroundColor Yellow
-                foreach ($p in $stockPkgs) {
-                    & $adb -s $target shell pm enable $p 2>$null | Out-Null
-                }
-                Write-Host "[3/5] Desinstalando firma antigua e instalando v$appVersion limpio..." -ForegroundColor Yellow
-                & $adb -s $target uninstall $appId 2>&1 | Out-Null
-                $installOut = (& $adb -s $target install -g $apkFile 2>&1 | Out-String)
-                if ($installOut -notmatch 'Success') {
-                    $installOut = (& $adb -s $target install $apkFile 2>&1 | Out-String)
+            foreach ($part in ($choice -split '[,\s]+')) {
+                $idx = 0
+                if ([int]::TryParse($part, [ref]$idx)) {
+                    $pos = $idx - 1
+                    if ($pos -ge 0 -and $pos -lt $readyDevices.Count) {
+                        $candDev = $readyDevices[$pos]
+                        $dup = $false
+                        foreach ($s in $selectedDevices) { if ($s.Serial -eq $candDev.Serial) { $dup = $true } }
+                        if (-not $dup) { [void]$selectedDevices.Add($candDev) }
+                    }
                 }
             }
-
-            if ($installOut -notmatch 'Success') {
-                Write-Host "ERROR CRITICO en $target : adb install fallo." -ForegroundColor Red
-                Write-Host $installOut.Trim() -ForegroundColor Red
-                return [PSCustomObject]@{ Device = $target; Model = $Device.Model; Status = 'ERROR'; Note = 'adb install fallo' }
+            if ($selectedDevices.Count -eq 0) {
+                Write-Host 'Seleccion invalida. Escribe un numero de la lista, T para todos, P, M, R o S.' -ForegroundColor Yellow
             }
-
-            $verifyDump = (& $adb -s $target shell dumpsys package $appId 2>$null | Out-String)
-            $finalCode = 0
-            $finalName = ''
-            if ($verifyDump -match 'versionCode=(\d+)') { $finalCode = [int]$Matches[1] }
-            if ($verifyDump -match 'versionName=([^\s]+)') { $finalName = $Matches[1].Trim() }
-            if ($finalCode -lt $remoteCode) {
-                Write-Host "ERROR CRITICO: $target sigue en v$finalName (code $finalCode) en vez de v$appVersion (code $remoteCode)." -ForegroundColor Red
-                return [PSCustomObject]@{ Device = $target; Model = $Device.Model; Status = 'ERROR'; Note = "Version quedo en v$finalName" }
-            }
-            Write-Host "[OK] Verificado en TV: versionName=$finalName (versionCode=$finalCode)" -ForegroundColor Green
         }
     }
 
-    if ($doPerms) {
-        Write-Host '[4/5] Aplicando permisos TV completos (Seguir viendo, EPG, anti-cierre OEM)...' -ForegroundColor Cyan
-        & $adb -s $target shell appops set $appId GET_USAGE_STATS allow 2>$null | Out-Null
-        & $adb -s $target shell appops set $appId WRITE_SETTINGS allow 2>$null | Out-Null
-        & $adb -s $target shell appops set $appId SYSTEM_ALERT_WINDOW allow 2>$null | Out-Null
-        & $adb -s $target shell appops set $appId ACCESS_RESTRICTED_SETTINGS allow 2>$null | Out-Null
-        & $adb -s $target shell appops set $appId AUTO_START allow 2>$null | Out-Null
-        & $adb -s $target shell appops set $appId RUN_IN_BACKGROUND allow 2>$null | Out-Null
-        & $adb -s $target shell appops set $appId RUN_ANY_IN_BACKGROUND allow 2>$null | Out-Null
-        & $adb -s $target shell dumpsys deviceidle whitelist "+$appId" 2>$null | Out-Null
-        & $adb -s $target shell pm grant $appId android.permission.WRITE_SECURE_SETTINGS 2>$null | Out-Null
-        & $adb -s $target shell pm grant $appId android.permission.POST_NOTIFICATIONS 2>$null | Out-Null
-        & $adb -s $target shell pm grant $appId android.permission.READ_TV_LISTINGS 2>$null | Out-Null
-        & $adb -s $target shell pm grant $appId com.android.providers.tv.permission.READ_EPG_DATA 2>$null | Out-Null
-        & $adb -s $target shell pm grant $appId com.android.providers.tv.permission.WRITE_EPG_DATA 2>$null | Out-Null
-    }
-
-    if ($doServices) {
-        # Coexistencia segura: conserva servicios ya activos (ej. Couch TV) y anexa Neralu TV
-        $curA11y = (& $adb -s $target shell settings get secure enabled_accessibility_services 2>$null | Out-String).Trim()
-        $a11yList = @()
-        if ($curA11y -and $curA11y -ne 'null') {
-            $a11yList = @($curA11y -split ':' | Where-Object { $_ -and $_.Trim() -ne '' })
+    # 4) Descargar y verificar SHA-256 del APK UNA sola vez
+    $apkFile = Join-Path $env:TEMP "Neralu-TV-Launcher-v$appVersion-release.apk"
+    $anyNeedsApk = $false
+    if ($doInstall -and -not $doRestore) {
+        foreach ($d in $selectedDevices) {
+            if ($forceInstall -or $d.TvCode -lt $remoteCode) { $anyNeedsApk = $true; break }
         }
-        if ($a11yList -notcontains $a11y) { $a11yList += $a11y }
-        $mergedA11y = ($a11yList -join ':')
-        & $adb -s $target shell settings put secure enabled_accessibility_services $mergedA11y 2>$null | Out-Null
-        & $adb -s $target shell settings put secure accessibility_enabled 1 2>$null | Out-Null
-        & $adb -s $target shell cmd notification allow_listener $media 2>$null | Out-Null
     }
 
-    if ($doHome) {
-        Write-Host '[5/5] Fijando Neralu TV Launcher como Inicio...' -ForegroundColor Cyan
-        & $adb -s $target shell cmd role add-role-holder android.app.role.HOME $appId 2>$null | Out-Null
-        & $adb -s $target shell pm set-home-activity $mainAct 2>$null | Out-Null
+    if ($anyNeedsApk) {
+        Write-Host ''
+        Write-Host "[3/5] Descargando APK oficial v$appVersion (1 sola descarga para todos tus TVs)..." -ForegroundColor Cyan
+        $downloadUri = if ($apkUrl -match '\?') { "${apkUrl}&v=$appVersion" } else { "${apkUrl}?v=$appVersion" }
+        try {
+            Invoke-WebRequest -UseBasicParsing -Uri $downloadUri -OutFile $apkFile
+        } catch {
+            Write-Host ("[ERROR CRITICO] Fallo la descarga del APK: " + $_.Exception.Message) -ForegroundColor Red
+            return
+        }
+        if (-not (Test-Path $apkFile)) {
+            Write-Host 'ERROR CRITICO: No se encontro el archivo APK descargado.' -ForegroundColor Red
+            return
+        }
+        $size = (Get-Item $apkFile).Length
+        if ($size -lt 10000000) {
+            Write-Host "ERROR CRITICO: APK descargado invalido ($size bytes). Verifica tu conexion a Internet." -ForegroundColor Red
+            return
+        }
+        if ($manifest -and $manifest.sha256 -and -not $env:NERALU_APK_URL) {
+            $expectedHash = ([string]$manifest.sha256).Trim().ToLower()
+            $actualHash = (Get-FileHash -Path $apkFile -Algorithm SHA256).Hash.ToLower()
+            if ($actualHash -ne $expectedHash) {
+                Write-Host "ERROR CRITICO: SHA256 no coincide con version.json (esperado: $expectedHash, actual: $actualHash)." -ForegroundColor Red
+                return
+            }
+            Write-Host ("[OK] APK v$appVersion descargado (" + [math]::Round($size / 1MB, 1) + ' MB) y SHA-256 verificado.') -ForegroundColor Green
+        } else {
+            Write-Host ("[OK] APK v$appVersion descargado (" + [math]::Round($size / 1MB, 1) + ' MB).') -ForegroundColor Green
+        }
     }
 
-    if ($doLock) {
-        $check = (& $adb -s $target shell pm path $appId 2>$null | Out-String)
-        if ($check -match 'package:') {
-            Write-Host '[Anti-Brick OK] Desactivando launcher stock de forma reversible (Couch TV y Claro TV intactos)...' -ForegroundColor Yellow
+    # Helper para instalar APK con 3 niveles de respaldo (streamed -r -g -> streamed -r -> push + pm install)
+    function Push-ApkReliable {
+        param([string]$Target, [string]$LocalApk, [bool]$AllowReplace)
+        $flags1 = if ($AllowReplace) { @('-s', $Target, 'install', '-r', '-g', $LocalApk) } else { @('-s', $Target, 'install', '-g', $LocalApk) }
+        $r = Invoke-Adb -AdbPath $adb -ArgList $flags1 -TimeoutMs 120000
+        if ($r.Output -match 'Success' -or $r.Output -match 'INSTALL_FAILED_UPDATE_INCOMPATIBLE') { return $r.Output }
+
+        $flags2 = if ($AllowReplace) { @('-s', $Target, 'install', '-r', $LocalApk) } else { @('-s', $Target, 'install', $LocalApk) }
+        $r = Invoke-Adb -AdbPath $adb -ArgList $flags2 -TimeoutMs 120000
+        if ($r.Output -match 'Success' -or $r.Output -match 'INSTALL_FAILED_UPDATE_INCOMPATIBLE') { return $r.Output }
+
+        # Respaldo 3: push a /data/local/tmp + pm install (resuelve fallos de streaming Wi-Fi en Android 9-11)
+        Write-Host '  -> Reintentando por metodo seguro (push + pm install)...' -ForegroundColor Yellow
+        $remoteTmp = '/data/local/tmp/neralu-update.apk'
+        $pushRes = Invoke-Adb -AdbPath $adb -ArgList @('-s', $Target, 'push', $LocalApk, $remoteTmp) -TimeoutMs 120000
+        if ($pushRes.ExitCode -ne 0) { return ("push fallo: " + $pushRes.Output) }
+        $pmArgs = if ($AllowReplace) { @('-s', $Target, 'shell', 'pm', 'install', '-r', $remoteTmp) } else { @('-s', $Target, 'shell', 'pm', 'install', $remoteTmp) }
+        $pmRes = Invoke-Adb -AdbPath $adb -ArgList $pmArgs -TimeoutMs 120000
+        [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $Target, 'shell', 'rm', '-f', $remoteTmp) -TimeoutMs 8000)
+        return $pmRes.Output
+    }
+
+    # 5) Procesar CADA TV seleccionado
+    $results = New-Object System.Collections.ArrayList
+    foreach ($dev in $selectedDevices) {
+        $target = $dev.Serial
+        Write-Host ''
+        Write-Host '----------------------------------------------------------------' -ForegroundColor DarkCyan
+        Write-Host ("  Procesando: " + $dev.Model + " (Android " + $dev.AndroidRel + ") en $target") -ForegroundColor Cyan
+        Write-Host '----------------------------------------------------------------' -ForegroundColor DarkCyan
+
+        if ($doRestore) {
+            Write-Host 'Restaurando launchers originales de fabrica...' -ForegroundColor Yellow
             foreach ($p in $stockPkgs) {
-                & $adb -s $target shell pm disable-user --user 0 $p 2>$null | Out-Null
+                [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'pm', 'enable', $p) -TimeoutMs 8000)
+                [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'pm', 'install-existing', $p) -TimeoutMs 8000)
+            }
+            Write-Host "[OK] Launchers originales restaurados en $target." -ForegroundColor Green
+            [void]$results.Add([PSCustomObject]@{ Device = $target; Model = $dev.Model; Status = 'RESTAURADO'; Note = 'Launchers stock activos' })
+            continue
+        }
+
+        if ($doInstall) {
+            $needsPush = $forceInstall -or ($dev.TvCode -lt $remoteCode)
+            if (-not $needsPush) {
+                Write-Host "[3/5] Ya esta actualizado en v$($dev.TvName) (code $($dev.TvCode) >= $remoteCode)." -ForegroundColor Green
+            } else {
+                Write-Host "[3/5] Instalando APK v$appVersion en $target..." -ForegroundColor Cyan
+                $installOut = Push-ApkReliable -Target $target -LocalApk $apkFile -AllowReplace $true
+
+                if ($installOut -match 'INSTALL_FAILED_UPDATE_INCOMPATIBLE') {
+                    Write-Host '[AVISO] Firma anterior incompatible (INSTALL_FAILED_UPDATE_INCOMPATIBLE).' -ForegroundColor Yellow
+                    Write-Host '[Anti-Brick] Asegurando launchers de fabrica antes de migrar firma (1 sola vez)...' -ForegroundColor Yellow
+                    foreach ($p in $stockPkgs) {
+                        [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'pm', 'enable', $p) -TimeoutMs 8000)
+                    }
+                    Write-Host "[3/5] Desinstalando firma antigua e instalando v$appVersion limpio..." -ForegroundColor Yellow
+                    [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'uninstall', $appId) -TimeoutMs 25000)
+                    $installOut = Push-ApkReliable -Target $target -LocalApk $apkFile -AllowReplace $false
+                }
+
+                if ($installOut -notmatch 'Success') {
+                    Write-Host "ERROR CRITICO en $target : adb install fallo." -ForegroundColor Red
+                    Write-Host $installOut.Trim() -ForegroundColor Red
+                    [void]$results.Add([PSCustomObject]@{ Device = $target; Model = $dev.Model; Status = 'ERROR'; Note = 'adb install fallo' })
+                    continue
+                }
+
+                $vRes = Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'dumpsys', 'package', $appId) -TimeoutMs 10000
+                $finalCode = 0
+                $finalName = ''
+                if ($vRes.Output -match 'versionCode=(\d+)') { $finalCode = [int]$Matches[1] }
+                if ($vRes.Output -match 'versionName=([^\s]+)') { $finalName = $Matches[1].Trim() }
+                if ($finalCode -lt $remoteCode) {
+                    Write-Host "ERROR CRITICO: $target sigue en v$finalName (code $finalCode) en vez de v$appVersion (code $remoteCode)." -ForegroundColor Red
+                    [void]$results.Add([PSCustomObject]@{ Device = $target; Model = $dev.Model; Status = 'ERROR'; Note = "Version quedo en v$finalName" })
+                    continue
+                }
+                Write-Host "[OK] Verificado en TV: versionName=$finalName (versionCode=$finalCode)" -ForegroundColor Green
             }
         }
+
+        if ($doPerms) {
+            Write-Host '[4/5] Aplicando permisos TV completos (Seguir viendo, EPG, anti-cierre OEM)...' -ForegroundColor Cyan
+            $permCmds = @(
+                @('appops', 'set', $appId, 'GET_USAGE_STATS', 'allow'),
+                @('appops', 'set', $appId, 'WRITE_SETTINGS', 'allow'),
+                @('appops', 'set', $appId, 'SYSTEM_ALERT_WINDOW', 'allow'),
+                @('appops', 'set', $appId, 'ACCESS_RESTRICTED_SETTINGS', 'allow'),
+                @('appops', 'set', $appId, 'AUTO_START', 'allow'),
+                @('appops', 'set', $appId, 'RUN_IN_BACKGROUND', 'allow'),
+                @('appops', 'set', $appId, 'RUN_ANY_IN_BACKGROUND', 'allow'),
+                @('dumpsys', 'deviceidle', 'whitelist', "+$appId"),
+                @('pm', 'grant', $appId, 'android.permission.WRITE_SECURE_SETTINGS'),
+                @('pm', 'grant', $appId, 'android.permission.POST_NOTIFICATIONS'),
+                @('pm', 'grant', $appId, 'android.permission.READ_TV_LISTINGS'),
+                @('pm', 'grant', $appId, 'com.android.providers.tv.permission.READ_EPG_DATA'),
+                @('pm', 'grant', $appId, 'com.android.providers.tv.permission.WRITE_EPG_DATA')
+            )
+            foreach ($cmd in $permCmds) {
+                [void](Invoke-Adb -AdbPath $adb -ArgList (@('-s', $target, 'shell') + $cmd) -TimeoutMs 8000)
+            }
+        }
+
+        if ($doServices) {
+            $aRes = Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'settings', 'get', 'secure', 'enabled_accessibility_services') -TimeoutMs 8000
+            $curA11y = $aRes.Output.Trim()
+            $a11yList = @()
+            if ($curA11y -and $curA11y -ne 'null') {
+                $a11yList = @($curA11y -split ':' | Where-Object { $_ -and $_.Trim() -ne '' })
+            }
+            if ($a11yList -notcontains $a11y) { $a11yList += $a11y }
+            $mergedA11y = ($a11yList -join ':')
+            [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'settings', 'put', 'secure', 'enabled_accessibility_services', $mergedA11y) -TimeoutMs 8000)
+            [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'settings', 'put', 'secure', 'accessibility_enabled', '1') -TimeoutMs 8000)
+            [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'cmd', 'notification', 'allow_listener', $media) -TimeoutMs 8000)
+        }
+
+        if ($doHome) {
+            Write-Host '[5/5] Fijando Neralu TV Launcher como Inicio...' -ForegroundColor Cyan
+            [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'cmd', 'role', 'add-role-holder', 'android.app.role.HOME', $appId) -TimeoutMs 8000)
+            [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'pm', 'set-home-activity', $mainAct) -TimeoutMs 8000)
+        }
+
+        if ($doLock) {
+            $chk = Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'pm', 'path', $appId) -TimeoutMs 8000
+            if ($chk.Output -match 'package:') {
+                Write-Host '[Anti-Brick OK] Desactivando launcher stock de forma reversible (Couch TV y Claro TV intactos)...' -ForegroundColor Yellow
+                foreach ($p in $stockPkgs) {
+                    [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'pm', 'disable-user', '--user', '0', $p) -TimeoutMs 8000)
+                }
+            }
+        }
+
+        if ($doHome) {
+            [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'am', 'start', '-n', $mainAct) -TimeoutMs 8000)
+        }
+
+        # Diagnostico final en vivo
+        $opsOut = (Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'appops', 'get', $appId) -TimeoutMs 8000).Output
+        $usageOk = if ($opsOut -match 'GET_USAGE_STATS:\s*allow') { 'OK' } else { 'Revisar' }
+        $writeOk = if ($opsOut -match 'WRITE_SETTINGS:\s*allow') { 'OK' } else { 'Revisar' }
+        $overOk  = if ($opsOut -match 'SYSTEM_ALERT_WINDOW:\s*allow') { 'OK' } else { 'Revisar' }
+        $a11yNow = (Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'settings', 'get', 'secure', 'enabled_accessibility_services') -TimeoutMs 8000).Output
+        $a11yOk  = if ($a11yNow -match [regex]::Escape($appId)) { 'OK' } else { 'Revisar' }
+        $pkgDumpFinal = (Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'dumpsys', 'package', $appId) -TimeoutMs 10000).Output
+        $tvListOk = if ($pkgDumpFinal -match 'android\.permission\.READ_TV_LISTINGS:\s*granted=true') { 'OK' } else { 'Revisar' }
+        $pkgsOut = (Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'pm', 'list', 'packages') -TimeoutMs 10000).Output
+        $detectedApps = @()
+        if ($pkgsOut -match 'youtube|smarttube') { $detectedApps += 'YouTube' }
+        if ($pkgsOut -match 'movio') { $detectedApps += 'Movio' }
+        if ($pkgsOut -match 'claro|com\.dla\.android') { $detectedApps += 'Claro TV/Video' }
+        if ($pkgsOut -match 'couchtv') { $detectedApps += 'Couch TV (coexistencia segura OK)' }
+        Write-Host "  READ_TV_LISTINGS: $tvListOk | USAGE: $usageOk | WRITE: $writeOk | OVERLAY: $overOk | A11Y: $a11yOk" -ForegroundColor Green
+        if ($detectedApps.Count -gt 0) {
+            Write-Host ('  Apps detectadas: ' + ($detectedApps -join ', ')) -ForegroundColor Cyan
+        }
+        [void]$results.Add([PSCustomObject]@{ Device = $target; Model = $dev.Model; Status = 'OK'; Note = "v$appVersion verificada" })
     }
 
-    if ($doHome) {
-        & $adb -s $target shell am start -n $mainAct 2>$null | Out-Null
+    Write-Host ''
+    Write-Host '================================================================' -ForegroundColor Cyan
+    Write-Host "  RESUMEN MULTI-TV (Neralu TV Launcher v$appVersion)" -ForegroundColor Cyan
+    Write-Host '================================================================' -ForegroundColor Cyan
+    $okCount = 0
+    foreach ($r in $results) {
+        $color = if ($r.Status -eq 'ERROR') { 'Red' } else { 'Green' }
+        if ($r.Status -ne 'ERROR') { $okCount++ }
+        Write-Host ("  [{0}] {1} ({2}) - {3}" -f $r.Status, $r.Model, $r.Device, $r.Note) -ForegroundColor $color
     }
-
-    # Diagnostico final en vivo del televisor
-    $opsOut = (& $adb -s $target shell appops get $appId 2>$null | Out-String)
-    $usageOk = if ($opsOut -match 'GET_USAGE_STATS:\s*allow') { 'OK' } else { 'Revisar' }
-    $writeOk = if ($opsOut -match 'WRITE_SETTINGS:\s*allow') { 'OK' } else { 'Revisar' }
-    $overOk  = if ($opsOut -match 'SYSTEM_ALERT_WINDOW:\s*allow') { 'OK' } else { 'Revisar' }
-    $a11yNow = (& $adb -s $target shell settings get secure enabled_accessibility_services 2>$null | Out-String).Trim()
-    $a11yOk  = if ($a11yNow -match [regex]::Escape($appId)) { 'OK' } else { 'Revisar' }
-    $pkgDumpFinal = (& $adb -s $target shell dumpsys package $appId 2>$null | Out-String)
-    $tvListOk = if ($pkgDumpFinal -match 'android\.permission\.READ_TV_LISTINGS:\s*granted=true') { 'OK' } else { 'Revisar' }
-    $pkgsOut = (& $adb -s $target shell pm list packages 2>$null | Out-String)
-    $detectedApps = @()
-    if ($pkgsOut -match 'youtube|smarttube') { $detectedApps += 'YouTube' }
-    if ($pkgsOut -match 'movio') { $detectedApps += 'Movio' }
-    if ($pkgsOut -match 'claro|com\.dla\.android') { $detectedApps += 'Claro TV/Video' }
-    if ($pkgsOut -match 'couchtv') { $detectedApps += 'Couch TV (coexistencia segura OK)' }
-    Write-Host "  READ_TV_LISTINGS: $tvListOk | USAGE: $usageOk | WRITE: $writeOk | OVERLAY: $overOk | A11Y: $a11yOk" -ForegroundColor Green
-    if ($detectedApps.Count -gt 0) {
-        Write-Host ("  Apps detectadas: " + ($detectedApps -join ', ')) -ForegroundColor Cyan
+    Write-Host ''
+    if ($okCount -eq $results.Count) {
+        Write-Host "LISTO! $okCount/$($results.Count) TV(s) configurado(s) con Neralu TV Launcher v$appVersion." -ForegroundColor Green
+    } else {
+        Write-Host "COMPLETADO CON AVISOS: $okCount/$($results.Count) TV(s) OK." -ForegroundColor Yellow
     }
-
-    return [PSCustomObject]@{ Device = $target; Model = $Device.Model; Status = 'OK'; Note = "v$appVersion verificada" }
+    Write-Host 'Consejo: en cada TV, pulsa "Sincronizar videos TV" y acepta el aviso ADB una sola vez.' -ForegroundColor Cyan
 }
 
-# 5) Ejecutar instalacion/configuracion en TODOS los dispositivos seleccionados
-$results = [System.Collections.Generic.List[object]]::new()
-foreach ($dev in $selectedDevices) {
-    $res = Install-NeraluOnDevice -Device $dev
-    $results.Add($res)
+try {
+    Invoke-NeraluInstaller
+} catch {
+    Write-Host ''
+    Write-Host '[ERROR INESPERADO] El instalador detecto un fallo:' -ForegroundColor Red
+    Write-Host $_.Exception.Message -ForegroundColor Red
+    if ($_.InvocationInfo -and $_.InvocationInfo.PositionMessage) {
+        Write-Host $_.InvocationInfo.PositionMessage -ForegroundColor DarkYellow
+    }
+} finally {
+    if ($env:NERALU_FROM_BAT -ne 'true') {
+        Write-Host ''
+        try { [void](Read-Host 'Presiona Enter para cerrar') } catch {}
+    }
 }
-
-Write-Host ''
-Write-Host '================================================================' -ForegroundColor Cyan
-Write-Host "  RESUMEN MULTI-TV (Neralu TV Launcher v$appVersion)" -ForegroundColor Cyan
-Write-Host '================================================================' -ForegroundColor Cyan
-$okCount = 0
-foreach ($r in $results) {
-    $color = if ($r.Status -eq 'ERROR') { 'Red' } else { 'Green' }
-    if ($r.Status -ne 'ERROR') { $okCount++ }
-    Write-Host ("  [{0}] {1} ({2}) - {3}" -f $r.Status, $r.Model, $r.Device, $r.Note) -ForegroundColor $color
-}
-Write-Host ''
-if ($okCount -eq $results.Count) {
-    Write-Host "LISTO! $okCount/$($results.Count) TV(s) configurado(s) con Neralu TV Launcher v$appVersion." -ForegroundColor Green
-} else {
-    Write-Host "COMPLETADO CON AVISOS: $okCount/$($results.Count) TV(s) OK." -ForegroundColor Yellow
-}
-Write-Host 'Consejo: en cada TV, pulsa "Sincronizar videos TV" y acepta el aviso ADB una sola vez.' -ForegroundColor Cyan
-Write-Host ''
