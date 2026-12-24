@@ -1,8 +1,8 @@
 {
-  "versionCode": 8,
-  "versionName": "2.2.4",
-  "apkUrl": "https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-v2.2.4-release.apk",
-  "changelogEs": "Nuevo ícono 3D Liquid Glass y banner Android TV (sin rastros antiguos), ejecutable real Instalar-Neralu-TV.bat con auto-detección Wi-Fi multi-TV (ADB, mDNS, subred física y ARP), y portal web 3D renovado con todos los efectos de partículas para Neralu TV.",
-  "changelogEn": "New 3D Liquid Glass icon and Android TV banner, real Windows executable Instalar-Neralu-TV.bat with full multi-TV Wi-Fi auto-discovery (ADB, mDNS, physical subnet scan, and ARP), and rebuilt 3D particle web portal for Neralu TV.",
-  "sha256": "23f6ac446cb5873b9be1f6f83655311e6508fc5349011140cea29bd05b9502ff"
+  "versionCode": 9,
+  "versionName": "2.2.5",
+  "apkUrl": "https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-v2.2.5-release.apk",
+  "changelogEs": "Solo portadas reales en Seguir viendo y Hero (bloqueo total de '¿Quién está viendo?' y banners de apps), los 6 diseños de inicio adaptados 100% en 1 sola pantalla sin scroll vertical, y corrección de desconexiones Bluetooth y trabas en Android TV (sin WifiLock/MulticastLock, Accesibilidad ultra ligera y 0% CPU en reposo).",
+  "changelogEn": "Strict real-poster-only Continue Watching and Hero (blocks 'Who's watching?' and app-banner fallbacks), all 6 Home layouts fitted 100% on a single screen with zero vertical scroll, and fix for Bluetooth disconnects and lag on Android TV (removed WifiLock/MulticastLock, lightweight Accessibility probing, and zero idle CPU).",
+  "sha256": "e7feb8687258c4d2cc8ebf085dca02b58b92021e07f9f643ab73edf65f897ed3"
 }
