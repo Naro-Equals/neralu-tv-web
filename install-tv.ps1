@@ -1,7 +1,7 @@
-# Neralu TV Launcher v2.2.8 - Instalador Automatico Multi-TV Wi-Fi (PowerShell 5.1 / 7+)
+# Neralu TV Launcher v2.2.9 - Instalador Automatico Multi-TV Wi-Fi (PowerShell 5.1 / 7+)
 # Ejecucion recomendada: doble clic en Instalar-Neralu-TV.bat
 # Ejecucion en 1 linea:
-#   irm 'https://naro-equals.github.io/neralu-tv-web/install-tv.ps1?v=2.2.8' | iex
+#   irm 'https://naro-equals.github.io/neralu-tv-web/install-tv.ps1?v=2.2.9' | iex
 
 $ErrorActionPreference = 'Continue'
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
@@ -492,8 +492,8 @@ function Find-AllNetworkDevices {
 }
 
 function Invoke-NeraluInstaller {
-    $appVersion   = '2.2.8'
-    $remoteCode   = 12
+    $appVersion   = '2.2.9'
+    $remoteCode   = 13
     $appId        = 'com.MundoN.NeraluTVLauncher'
     $mainAct      = 'com.MundoN.NeraluTVLauncher/com.MundoN.NeraluTVLauncher.MainActivity'
     $a11y         = 'com.MundoN.NeraluTVLauncher/com.MundoN.NeraluTVLauncher.system.NeraluRemoteAccessibilityService'
