@@ -1,7 +1,7 @@
-# Neralu TV Launcher v2.2.6 - Instalador Automatico Multi-TV Wi-Fi (PowerShell 5.1 / 7+)
+# Neralu TV Launcher v2.2.7 - Instalador Automatico Multi-TV Wi-Fi (PowerShell 5.1 / 7+)
 # Ejecucion recomendada: doble clic en Instalar-Neralu-TV.bat
 # Ejecucion en 1 linea:
-#   irm 'https://naro-equals.github.io/neralu-tv-web/install-tv.ps1?v=2.2.6' | iex
+#   irm 'https://naro-equals.github.io/neralu-tv-web/install-tv.ps1?v=2.2.7' | iex
 
 $ErrorActionPreference = 'Continue'
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
@@ -492,8 +492,8 @@ function Find-AllNetworkDevices {
 }
 
 function Invoke-NeraluInstaller {
-    $appVersion   = '2.2.6'
-    $remoteCode   = 10
+    $appVersion   = '2.2.7'
+    $remoteCode   = 11
     $appId        = 'com.MundoN.NeraluTVLauncher'
     $mainAct      = 'com.MundoN.NeraluTVLauncher/com.MundoN.NeraluTVLauncher.MainActivity'
     $a11y         = 'com.MundoN.NeraluTVLauncher/com.MundoN.NeraluTVLauncher.system.NeraluRemoteAccessibilityService'
@@ -883,21 +883,44 @@ function Invoke-NeraluInstaller {
             }
         }
 
+        $disabledOut = (Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'pm', 'list', 'packages', '-d') -TimeoutMs 10000).Output
+        $disabledSet = @{}
+        foreach ($dLine in ($disabledOut -split "`r?`n")) {
+            if ($dLine -match 'package:([^\s]+)') {
+                $disabledSet[$Matches[1].Trim().ToLowerInvariant()] = $true
+            }
+        }
+
+        # Auto-reparacion OEM: rehabilitar solo recursos criticos del mando si fueron deshabilitados antes
+        $criticalRemotePkgs = @('com.xiaomi.mitv.res', 'com.google.android.tv.remote.service')
+        foreach ($cPkg in $criticalRemotePkgs) {
+            if ($disabledSet.ContainsKey($cPkg)) {
+                Write-Host "[Auto-Check] Rehabilitando recurso critico del control remoto ($cPkg)..." -ForegroundColor Yellow
+                [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'pm', 'enable', $cPkg) -TimeoutMs 8000)
+                $disabledSet.Remove($cPkg)
+            }
+        }
+
         if ($doServices) {
-            # Modo Video 0% Conflicto: desacoplar Accesibilidad de Neralu en reposo (preserva Couch TV u otros)
+            # Modo Video 0% Conflicto: desacoplar Neralu A11y y purgar servicios fantasma de apps deshabilitadas
             $aRes = Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'settings', 'get', 'secure', 'enabled_accessibility_services') -TimeoutMs 8000
             $curA11y = $aRes.Output.Trim()
             $otherA11y = @()
             if ($curA11y -and $curA11y -ne 'null') {
                 $otherA11y = @($curA11y -split ':' | Where-Object {
                     $entry = $_.Trim()
-                    $entry -ne '' -and $entry -notmatch [regex]::Escape('NeraluRemoteAccessibilityService')
+                    if ($entry -eq '' -or $entry -match [regex]::Escape('NeraluRemoteAccessibilityService')) { return $false }
+                    $entryPkg = ($entry -split '/')[0].Trim().ToLowerInvariant()
+                    if ($entryPkg -and $disabledSet.ContainsKey($entryPkg)) { return $false }
+                    return $true
                 })
             }
-            $mergedA11y = ($otherA11y -join ':')
-            [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'settings', 'put', 'secure', 'enabled_accessibility_services', $mergedA11y) -TimeoutMs 8000)
             if ($otherA11y.Count -eq 0) {
+                [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'settings', 'delete', 'secure', 'enabled_accessibility_services') -TimeoutMs 8000)
                 [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'settings', 'put', 'secure', 'accessibility_enabled', '0') -TimeoutMs 8000)
+            } else {
+                $mergedA11y = ($otherA11y -join ':')
+                [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'settings', 'put', 'secure', 'enabled_accessibility_services', $mergedA11y) -TimeoutMs 8000)
             }
             [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'cmd', 'notification', 'allow_listener', $media) -TimeoutMs 8000)
         }
@@ -919,16 +942,61 @@ function Invoke-NeraluInstaller {
         }
 
         if ($doHome) {
-            [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'am', 'start', '-n', $mainAct) -TimeoutMs 8000)
+            [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'am', 'start', '-W', '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.HOME', '-n', $mainAct) -TimeoutMs 10000)
+            [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'input', 'keyevent', '3') -TimeoutMs 6000)
+            Start-Sleep -Milliseconds 900
         }
+
+        # Verificacion automatica post-actualizacion: foco D-Pad, control remoto y Bluetooth
+        Write-Host '[Auto-Check] Comprobando foco de pantalla, control remoto y Bluetooth...' -ForegroundColor Cyan
+        $winOut = (Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'dumpsys', 'window', 'windows') -TimeoutMs 10000).Output
+        $focusLine = ($winOut -split "`r?`n" | Where-Object { $_ -match 'mCurrentFocus=' } | Select-Object -First 1)
+        if ($doHome -and ($focusLine -notmatch [regex]::Escape($appId))) {
+            Write-Host '[Auto-Check] Otra ventana retenia el foco; trayendo Neralu TV al frente...' -ForegroundColor Yellow
+            [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'input', 'keyevent', '3') -TimeoutMs 6000)
+            [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'am', 'start', '-W', '-n', $mainAct) -TimeoutMs 10000)
+            Start-Sleep -Milliseconds 800
+            $winOut = (Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'dumpsys', 'window', 'windows') -TimeoutMs 10000).Output
+            $focusLine = ($winOut -split "`r?`n" | Where-Object { $_ -match 'mCurrentFocus=' } | Select-Object -First 1)
+        }
+        $focusOk = if ($focusLine -match [regex]::Escape($appId)) { 'OK (Neralu TV)' } else { 'Revisar' }
+
+        # Activar foco D-Pad limpio dentro de Neralu TV
+        if ($doHome) {
+            [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'input', 'keyevent', '20') -TimeoutMs 6000)
+        }
+
+        $btOut = (Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'dumpsys', 'bluetooth_manager') -TimeoutMs 10000).Output
+        $inOut = (Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'dumpsys', 'input') -TimeoutMs 10000).Output
+        $btOn = ($btOut -match 'enabled:\s*true' -or $btOut -match 'state:\s*ON')
+        $hasBondedRemote = ($btOut -match 'Xiaomi RC|Mi Remote|TV Remote|Remote|RC\b')
+        $remoteDeviceLine = ($inOut -split "`r?`n" | Where-Object { $_ -match 'Device \d+:\s*.*(Xiaomi RC|Mi Remote|Remote|cec_input|keypad)' } | Select-Object -First 1)
+        $hasBtRemoteInInput = ($inOut -match 'Xiaomi RC|Mi Remote|TV Remote|Bluetooth.*Remote')
+
+        if ((-not $btOn) -or ($hasBondedRemote -and (-not $hasBtRemoteInInput))) {
+            Write-Host '[Auto-Check] Reiniciando servicio Bluetooth del TV para reconectar tu control remoto...' -ForegroundColor Yellow
+            [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'svc', 'bluetooth', 'disable') -TimeoutMs 8000)
+            Start-Sleep -Seconds 2
+            [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'svc', 'bluetooth', 'enable') -TimeoutMs 8000)
+            Start-Sleep -Seconds 2
+            $btOut = (Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'dumpsys', 'bluetooth_manager') -TimeoutMs 10000).Output
+            $inOut = (Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'dumpsys', 'input') -TimeoutMs 10000).Output
+            $btOn = ($btOut -match 'enabled:\s*true' -or $btOut -match 'state:\s*ON')
+            $hasBtRemoteInInput = ($inOut -match 'Xiaomi RC|Mi Remote|TV Remote|Bluetooth.*Remote')
+            $remoteDeviceLine = ($inOut -split "`r?`n" | Where-Object { $_ -match 'Device \d+:\s*.*(Xiaomi RC|Mi Remote|Remote|cec_input|keypad)' } | Select-Object -First 1)
+        }
+
+        $btStatusTxt = if ($btOn) { 'ON' } else { 'OFF' }
+        $remoteTxt = if ($hasBtRemoteInInput) { 'OK (Bluetooth detectado)' } elseif ($remoteDeviceLine) { 'OK (CEC/IR activo)' } else { 'Revisar pilas/BT' }
+        $hasA2dpSpeaker = ($btOut -match 'A2dpOffloadEnabled:\s*false' -and $btOut -match 'ConnectionState:\s*STATE_CONNECTED')
 
         # Diagnostico final en vivo
         $opsOut = (Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'appops', 'get', $appId) -TimeoutMs 8000).Output
         $usageOk = if ($opsOut -match 'GET_USAGE_STATS:\s*allow') { 'OK' } else { 'Revisar' }
         $writeOk = if ($opsOut -match 'WRITE_SETTINGS:\s*allow') { 'OK' } else { 'Revisar' }
         $overOk  = if ($opsOut -match 'SYSTEM_ALERT_WINDOW:\s*allow') { 'OK' } else { 'Revisar' }
-        $a11yNow = (Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'settings', 'get', 'secure', 'enabled_accessibility_services') -TimeoutMs 8000).Output
-        $a11yOk  = if ($a11yNow -match 'NeraluRemoteAccessibilityService') { 'Activa' } else { 'Bajo demanda (0% conflicto video)' }
+        $a11yEnabledVal = (Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'settings', 'get', 'secure', 'accessibility_enabled') -TimeoutMs 8000).Output.Trim()
+        $a11yOk  = if ($a11yEnabledVal -eq '0' -or $a11yEnabledVal -eq 'null' -or $a11yEnabledVal -eq '') { 'Bajo demanda (0% conflicto video)' } else { 'Activa externa' }
         $pkgDumpFinal = (Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'dumpsys', 'package', $appId) -TimeoutMs 10000).Output
         $tvListOk = if ($pkgDumpFinal -match 'android\.permission\.READ_TV_LISTINGS:\s*granted=true') { 'OK' } else { 'Revisar' }
         $pkgsOut = (Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'pm', 'list', 'packages') -TimeoutMs 10000).Output
@@ -938,10 +1006,14 @@ function Invoke-NeraluInstaller {
         if ($pkgsOut -match 'claro|com\.dla\.android') { $detectedApps += 'Claro TV/Video' }
         if ($pkgsOut -match 'couchtv') { $detectedApps += 'Couch TV (coexistencia segura OK)' }
         Write-Host "  READ_TV_LISTINGS: $tvListOk | USAGE: $usageOk | WRITE: $writeOk | OVERLAY: $overOk | A11Y: $a11yOk" -ForegroundColor Green
+        Write-Host "  CONTROL REMOTO: $remoteTxt | FOCO: $focusOk | BLUETOOTH: $btStatusTxt" -ForegroundColor Green
+        if ($hasA2dpSpeaker) {
+            Write-Host '  [Aviso BT] Bocina/audio Bluetooth conectado (A2DP software): si notas tirones en video o en el mando, prueba desconectar la bocina BT.' -ForegroundColor Yellow
+        }
         if ($detectedApps.Count -gt 0) {
             Write-Host ('  Apps detectadas: ' + ($detectedApps -join ', ')) -ForegroundColor Cyan
         }
-        [void]$results.Add([PSCustomObject]@{ Device = $target; Model = $dev.Model; Status = 'OK'; Note = "v$appVersion verificada" })
+        [void]$results.Add([PSCustomObject]@{ Device = $target; Model = $dev.Model; Status = 'OK'; Note = "v$appVersion verificada ($remoteTxt)" })
     }
 
     Write-Host ''

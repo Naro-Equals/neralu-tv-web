@@ -1,8 +1,8 @@
 {
-  "versionCode": 10,
-  "versionName": "2.2.6",
-  "apkUrl": "https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-v2.2.6-release.apk",
-  "changelogEs": "Modo Video 0% Conflicto: Accesibilidad bajo demanda (se apaga al abrir apps de video y preserva Couch TV), MediaSession silencioso sin recomprimir portadas ni saturar disco, eliminación de consultas ADB automáticas (content query), reposo total de receptores/bucles en segundo plano y liberación de cachés de pósters en RAM.",
-  "changelogEn": "Zero-Conflict Video Mode: on-demand Accessibility (detached while video apps run, preserves Couch TV), silent throttled MediaSession with disk poster reuse, removed automatic local ADB content queries, paused background receivers/loops, and evicted poster RAM caches while watching video.",
-  "sha256": "999358cfee2933e12c06b7ca320045cc037e51558276136cfe22f50cd3238ca9"
+  "versionCode": 11,
+  "versionName": "2.2.7",
+  "apkUrl": "https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-v2.2.7-release.apk",
+  "changelogEs": "Verificación y auto-reparación automática post-actualización: recupera foco D-Pad/teclado al volver a Inicio o tras actualizar (MY_PACKAGE_REPLACED), purga servicios de accesibilidad fantasma de apps deshabilitadas, arregla el acceso a Bluetooth/Controles en Android TV 9-14 y verifica automáticamente el mando Bluetooth, foco y recursos Xiaomi desde el instalador.",
+  "changelogEn": "Automatic post-update verification and self-healing: restores D-Pad keyboard focus on resume and MY_PACKAGE_REPLACED, purges ghost accessibility services from disabled packages, fixes Android TV 9-14 Bluetooth/Remote settings intent, and automatically checks/recovers remote focus, Xiaomi remote resources, and Bluetooth in the installer.",
+  "sha256": "edbf15f209f047b3121f3278ad37102f2c94049100977872f6260007766a0da4"
 }
