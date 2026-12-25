@@ -1,7 +1,7 @@
-# Neralu TV Launcher v2.2.7 - Instalador Automatico Multi-TV Wi-Fi (PowerShell 5.1 / 7+)
+# Neralu TV Launcher v2.2.8 - Instalador Automatico Multi-TV Wi-Fi (PowerShell 5.1 / 7+)
 # Ejecucion recomendada: doble clic en Instalar-Neralu-TV.bat
 # Ejecucion en 1 linea:
-#   irm 'https://naro-equals.github.io/neralu-tv-web/install-tv.ps1?v=2.2.7' | iex
+#   irm 'https://naro-equals.github.io/neralu-tv-web/install-tv.ps1?v=2.2.8' | iex
 
 $ErrorActionPreference = 'Continue'
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
@@ -492,8 +492,8 @@ function Find-AllNetworkDevices {
 }
 
 function Invoke-NeraluInstaller {
-    $appVersion   = '2.2.7'
-    $remoteCode   = 11
+    $appVersion   = '2.2.8'
+    $remoteCode   = 12
     $appId        = 'com.MundoN.NeraluTVLauncher'
     $mainAct      = 'com.MundoN.NeraluTVLauncher/com.MundoN.NeraluTVLauncher.MainActivity'
     $a11y         = 'com.MundoN.NeraluTVLauncher/com.MundoN.NeraluTVLauncher.system.NeraluRemoteAccessibilityService'
@@ -973,10 +973,11 @@ function Invoke-NeraluInstaller {
         $remoteDeviceLine = ($inOut -split "`r?`n" | Where-Object { $_ -match 'Device \d+:\s*.*(Xiaomi RC|Mi Remote|Remote|cec_input|keypad)' } | Select-Object -First 1)
         $hasBtRemoteInInput = ($inOut -match 'Xiaomi RC|Mi Remote|TV Remote|Bluetooth.*Remote')
 
-        if ((-not $btOn) -or ($hasBondedRemote -and (-not $hasBtRemoteInInput))) {
-            Write-Host '[Auto-Check] Reiniciando servicio Bluetooth del TV para reconectar tu control remoto...' -ForegroundColor Yellow
-            [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'svc', 'bluetooth', 'disable') -TimeoutMs 8000)
-            Start-Sleep -Seconds 2
+        # NUNCA llamar 'svc bluetooth disable' cuando Bluetooth ya esta encendido:
+        # los mandos BLE (como Xiaomi RC) entran en reposo al no pulsar teclas y desaparecen
+        # temporalmente de 'dumpsys input'. Apagar BT desconectaria la bocina A2DP y el mando.
+        if (-not $btOn) {
+            Write-Host '[Auto-Check] Bluetooth estaba apagado en el TV; encendiendolo...' -ForegroundColor Yellow
             [void](Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'svc', 'bluetooth', 'enable') -TimeoutMs 8000)
             Start-Sleep -Seconds 2
             $btOut = (Invoke-Adb -AdbPath $adb -ArgList @('-s', $target, 'shell', 'dumpsys', 'bluetooth_manager') -TimeoutMs 10000).Output
@@ -986,8 +987,16 @@ function Invoke-NeraluInstaller {
             $remoteDeviceLine = ($inOut -split "`r?`n" | Where-Object { $_ -match 'Device \d+:\s*.*(Xiaomi RC|Mi Remote|Remote|cec_input|keypad)' } | Select-Object -First 1)
         }
 
-        $btStatusTxt = if ($btOn) { 'ON' } else { 'OFF' }
-        $remoteTxt = if ($hasBtRemoteInInput) { 'OK (Bluetooth detectado)' } elseif ($remoteDeviceLine) { 'OK (CEC/IR activo)' } else { 'Revisar pilas/BT' }
+        $btStatusTxt = if ($btOn) { 'ON (intacto)' } else { 'OFF' }
+        $remoteTxt = if ($hasBtRemoteInInput) {
+            'OK (Bluetooth activo)'
+        } elseif ($hasBondedRemote -and $btOn) {
+            'OK (BLE emparejado en reposo — pulsa una tecla del mando)'
+        } elseif ($remoteDeviceLine) {
+            'OK (CEC/IR activo)'
+        } else {
+            'Revisar pilas/BT'
+        }
         $hasA2dpSpeaker = ($btOut -match 'A2dpOffloadEnabled:\s*false' -and $btOut -match 'ConnectionState:\s*STATE_CONNECTED')
 
         # Diagnostico final en vivo

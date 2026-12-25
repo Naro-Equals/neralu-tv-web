@@ -1,8 +1,8 @@
 {
-  "versionCode": 11,
-  "versionName": "2.2.7",
-  "apkUrl": "https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-v2.2.7-release.apk",
-  "changelogEs": "Verificación y auto-reparación automática post-actualización: recupera foco D-Pad/teclado al volver a Inicio o tras actualizar (MY_PACKAGE_REPLACED), purga servicios de accesibilidad fantasma de apps deshabilitadas, arregla el acceso a Bluetooth/Controles en Android TV 9-14 y verifica automáticamente el mando Bluetooth, foco y recursos Xiaomi desde el instalador.",
-  "changelogEn": "Automatic post-update verification and self-healing: restores D-Pad keyboard focus on resume and MY_PACKAGE_REPLACED, purges ghost accessibility services from disabled packages, fixes Android TV 9-14 Bluetooth/Remote settings intent, and automatically checks/recovers remote focus, Xiaomi remote resources, and Bluetooth in the installer.",
-  "sha256": "edbf15f209f047b3121f3278ad37102f2c94049100977872f6260007766a0da4"
+  "versionCode": 12,
+  "versionName": "2.2.8",
+  "apkUrl": "https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-v2.2.8-release.apk",
+  "changelogEs": "Coexistencia Bluetooth 2.4 GHz (sin mDNS/NSD ni MulticastLock en sticks combo Android <=10 / A2DP / mando BT), MediaSession sin bloqueo en hilo principal ni retención de Bitmaps, cancelación instantánea de descargas al abrir apps de video, foco D-Pad automático al reconectar Xiaomi RC, sin diálogo runtime que robe foco en Android 9 y sin reinicio forzado de Bluetooth en el instalador.",
+  "changelogEn": "2.4 GHz Bluetooth coexistence guard (disables mDNS/NSD and MulticastLock on combo-chip TVs / Android <=10 / A2DP / BT remotes), non-blocking MediaSession fast-path throttle without Bitmap retention, instant background HTTP cancellation on video launch, automatic D-Pad focus rescue on Xiaomi RC reconnect, zero boot permission focus steal on Android 9, and non-disruptive Bluetooth checks in the installer.",
+  "sha256": "f787d7056f415665a186803334c9663398ad6cdc1feba14114d35f42cce2355a"
 }

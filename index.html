@@ -6,7 +6,7 @@
 <link rel="apple-touch-icon" href="icon-neralu.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700;800&family=Instrument+Serif:ital@1&display=swap">
 <style>
-/* Neralu TV v2.2.7 — Escultura 3D fija de partículas + 7 pantallas editoriales + páginas de vidrio */
+/* Neralu TV v2.2.8 — Escultura 3D fija de partículas + 7 pantallas editoriales + páginas de vidrio */
 :root{--ink:#080B14;--ice:#F4F7FC;--neon:#E6FF00;--blue:#1A7BFF;--mag:#FF2E7E;--amb:#FF9500;--bg:var(--ink);--fg:var(--ice);--acc:var(--neon);--on:var(--ink);--sheet:#101522f2;color-scheme:dark}
 :root[data-theme=light]{--bg:#EEF3FA;--fg:#0B1120;--sheet:#ffffffe6;color-scheme:light}
 *{box-sizing:border-box}
@@ -152,7 +152,7 @@ body::after{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;opac
 
 <canvas id="gl" aria-hidden="true"></canvas>
 <header>
-  <a href="#" class="brand"><img src="icon-neralu.png" alt="Neralu TV"><span>neralu tv®</span><span class="vbadge" id="vbadge">v2.2.7</span></a>
+  <a href="#" class="brand"><img src="icon-neralu.png" alt="Neralu TV"><span>neralu tv®</span><span class="vbadge" id="vbadge">v2.2.8</span></a>
   <div class="hright">
     <button class="b" id="theme" type="button">Claro / oscuro</button>
   </div>
@@ -192,15 +192,15 @@ const SITE_BASE='https://naro-equals.github.io/neralu-tv-web';
 const STOCK_LAUNCHERS=['com.google.android.apps.tv.launcherx','com.google.android.tvlauncher','com.google.android.leanbacklauncher','com.mitv.tvhome','com.xiaomi.mitv.tvhome','com.xiaomi.tv.launcher'];
 
 let LIVE={
-  versionName:'2.2.7',
-  versionCode:11,
-  apkUrl:`${SITE_BASE}/downloads/Neralu-TV-Launcher-v2.2.7-release.apk`,
+  versionName:'2.2.8',
+  versionCode:12,
+  apkUrl:`${SITE_BASE}/downloads/Neralu-TV-Launcher-v2.2.8-release.apk`,
   sha256:'verificando...',
-  changelogEs:'Verificacion automatica post-actualizacion: recupera foco D-Pad, verifica control remoto Bluetooth/Xiaomi RC, limpia accesibilidad fantasma y protege recursos del mando.'
+  changelogEs:'Coexistencia Bluetooth 2.4 GHz (sin mDNS/NSD ni MulticastLock en sticks combo, MediaSession sin bloqueo en hilo principal, cancelacion instantanea de red al ver video y sin reinicio forzado de BT).'
 };
 
 const ps1Url=()=>`${SITE_BASE}/install-tv.ps1?v=${encodeURIComponent(LIVE.versionName)}`;
-const batUrl=()=>`Instalar-Neralu-TV.bat?v=2.2.7`;
+const batUrl=()=>`Instalar-Neralu-TV.bat?v=2.2.8`;
 
 const ICONS=['','wifi','play','spark','cloud','usb','shield'];
 const ROUTES=['','instalar','video','temas','cuenta','webusb','mundon'];
@@ -414,7 +414,7 @@ const R=[null,
     ${list([['Producto','Neralu TV Launcher'],['Editorial','MundoN'],['Paquete',APP_ID],['Versión actual',`v${LIVE.versionName} (code ${LIVE.versionCode})`],['Compatibilidad','Android TV / Google TV 7.0 a 16'],['Firma permanente','MundoN TV (CN=Neralu TV Launcher)']])}
     <h4>novedades recientes</h4>
     <div class="tiles">
-      <div class="tile wm tilt">v2.2.7<small style="display:block;margin-top:4px;font-weight:400;letter-spacing:0">Auto-check post-actualizacion: mando, foco y BT</small></div>
+      <div class="tile wm tilt">v2.2.8<small style="display:block;margin-top:4px;font-weight:400;letter-spacing:0">Coexistencia Bluetooth 2.4 GHz + 0% conflicto video</small></div>
       <div class="tile wm tilt">v2.2.3<small style="display:block;margin-top:4px;font-weight:400;letter-spacing:0">Filtro solo video, diagnóstico y Cloud Sync</small></div>
       <div class="tile wm tilt">v2.2.2<small style="display:block;margin-top:4px;font-weight:400;letter-spacing:0">Blur tvOS, Ken Burns y 3 carriles</small></div>
     </div>
