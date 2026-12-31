@@ -1,0 +1,8 @@
+{
+  "versionCode": 15,
+  "versionName": "2.3.1",
+  "apkUrl": "https://naro-equals.github.io/neralu-tv-web/downloads/Neralu-TV-Launcher-v2.3.1-release.apk",
+  "changelogEs": "v2.3.1: Contraste corregido en botones amarillos/neón (tinta oscura legible), Hero minimalista (solo botón Ver), sin títulos repetidos entre Hero y Seguir viendo, eliminado texto 'Mantén OK para mover u opciones', pulsación larga de OK reparada (abre Opciones sin lanzar la app), panel de Herramientas rediseñado más visual con degradados e indicadores ON/OFF, 100% independiente sin Couch TV, OTA cada 15 min sin caché HTTP y tarjeta Web Oficial y Actualizaciones en Sistema y Sync.",
+  "changelogEn": "v2.3.1: Fixed contrast on bright/neon yellow pills (crisp dark ink), minimalist Hero (only Play button), no duplicate titles between Hero and Continue Watching, removed 'Hold OK to reorder' helper text, fixed D-Pad long-press OK (opens Options without launching app), redesigned visual Tools panel with gradients and ON/OFF badges, 100% independent without Couch TV, 15-min no-cache OTA checks, and Official Web & Updates card in System & Sync.",
+  "sha256": "8843ca7c5ccb1c25d2ae7110e8abb3ae0ece7527c287db6f49c789b736e385cd"
+}
