@@ -1,0 +1,24 @@
+name: copy-apks
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copiar APK desde repo origen
+        run: |
+          mkdir -p downloads
+          curl -fL -o downloads/Neralu-TV-Launcher-v2.3.1-release.apk https://raw.githubusercontent.com/Naro-Equals/neralu-tv-web-src/main/downloads/Neralu-TV-Launcher-v2.3.1-release.apk
+          curl -fL -o downloads/Neralu-TV-Launcher-latest.apk https://raw.githubusercontent.com/Naro-Equals/neralu-tv-web-src/main/downloads/Neralu-TV-Launcher-latest.apk
+          ls -lh downloads
+          sha256sum downloads/*.apk
+      - name: Commit APK
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads
+          git commit -m "Copiar APK v2.3.1 y latest a downloads/"
+          git push
